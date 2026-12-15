@@ -197,7 +197,7 @@ secs.forEach(s=>io.observe(s));
 {const ab=$('#about'),cs=$$('#about .cnt');let done=false;
  if(!reduce)cs.forEach(c=>c.textContent='2026');
  const run=()=>{if(done)return;done=true;if(reduce){ab.classList.add('cdone');return}const t0=performance.now(),D=2200;
-  const st=now=>{const k=Math.min(1,(now-t0)/D),v=Math.round(2026-26*(1-Math.pow(1-k,3)));cs.forEach(c=>c.textContent=k<1?v:2000);if(k<1)requestAnimationFrame(st);else ab.classList.add('cdone')};
+  const st=now=>{const k=Math.min(1,(now-t0)/D),v=Math.round(2026-26*(1-Math.pow(1-k,3)));cs.forEach(c=>c.textContent=k<1?v:2000);if(k>.5)ab.classList.add('cdone');if(k<1)requestAnimationFrame(st)};
   cs.forEach(c=>c.textContent='2026');requestAnimationFrame(st)};
  new MutationObserver(()=>{if(ab.classList.contains('in'))run()}).observe(ab,{attributes:true,attributeFilter:['class']});}
 window.EGH_GO=id=>{const i=secs.findIndex(s=>s.id==id);if(i<0)return false;go(i);return true};
