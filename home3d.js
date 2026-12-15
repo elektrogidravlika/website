@@ -24,6 +24,31 @@ function box3(x, y, z, w, d, h) {
   const side = [P(x + w, y, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x + w, y, z + h)];
   return poly(front, 'ff') + poly(side, 'fs') + poly(top, 'ft');
 }
+
+function rrect(x, y, w, d, r, z) { // rounded rectangle outline at height z, CCW in world
+  const o = [], c = [[x + w - r, y + r, -90], [x + w - r, y + d - r, 0], [x + r, y + d - r, 90], [x + r, y + r, 180]];
+  c.forEach(([cx, cy, a0]) => { for (let i = 0; i <= 6; i++) { const a = (a0 + i * 15) * Math.PI / 180; o.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, z]); } });
+  return o;
+}
+function rbox(x, y, z, w, d, h, r, cls = '') { // rounded prism with shaded side wall and a panel line on top
+  const bo = rrect(x, y, w, d, r, z), to = rrect(x, y, w, d, r, z + h);
+  let s = '';
+  for (let i = 0; i < bo.length; i++) {
+    const j = (i + 1) % bo.length, a = bo[i], b = bo[j];
+    const nx = b[1] - a[1], ny = -(b[0] - a[0]); // outward normal for CCW
+    const L = Math.hypot(nx, ny) || 1, vf = -ny / L, vs = nx / L; // facing front (-y) / right (+x)
+    if (vf <= 0.01 && vs <= 0.01) continue;
+    const q = [P(...a), P(...b), P(...to[j]), P(...to[i])];
+    const t = Math.max(0, vs) / (Math.max(0, vf) + Math.max(0, vs) + 1e-6), l = Math.round(16 + t * 10 + Math.max(0, vf) * 2);
+    s += `<polygon class="rw" style="fill:rgb(${l},${l},${l});stroke:rgb(${l},${l},${l})" points="${pts(track(q))}"/>`;
+  }
+  const sil = hull(bo.concat(to).map(p => P(...p)));
+  s += `<polygon class="${'rs ' + cls}" points="${pts(track(sil))}"/>`;
+  s += poly(to.map(p => P(...p)), 'ft ' + cls);
+  const ins = Math.min(4, r * .5), pi = rrect(x + ins, y + ins, w - 2 * ins, d - 2 * ins, Math.max(1, r - ins), z + h);
+  s += poly(pi.map(p => P(...p)), 'pl2');
+  return s;
+}
 function hull(p) {
   p = p.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
@@ -87,7 +112,7 @@ for (let y = -150; y <= 300; y += 40) { const a = P(-60, y), b = P(1100, y); lay
 {
   const x = 0, y = 0, W = 63, D = 146, H = 49;
   g(4, 'shadow', shadow(x, y, W, D));
-  let s = box3(x, y, 0, W, D, H);
+  let s = rbox(x, y, 0, W, D, H, 9);
   s += cyl([x + 19, y, 22], 'y', 6.5, -14) + cyl([x + 44, y, 22], 'y', 6.5, -14);
   s += text3(x + 22, y + 34, H, 'МП «ВИХОР»', 11);
   for (let i = 0; i < 4; i++) { const o = P(x + 50, y + 112 + i * 7, H); s += `<circle class="led" cx="${f(o[0])}" cy="${f(o[1])}" r="2.2"/>`; }
@@ -95,17 +120,20 @@ for (let y = -150; y <= 300; y += 40) { const a = P(-60, y), b = P(1100, y); lay
   label(4, x + 32, y + 120, H + 6, 'ВИХОР');
   dim(x, y + D, H + 22, x, y, H + 22, '146 мм', [-28, -6]);
 }
-/* ЦЕРБЕР: switching unit, 3 outputs (simplified until a top photo) */
+/* ЦЕРБЕР: ~70×100×24, lying face up; 3 channels: socket (line out), red ПІДКЛ., black ВІДКЛ.; cable from the near end to ВИХОР */
 {
-  const x = 150, y = 40, W = 70, D = 92, H = 30;
+  const x = 150, y = 30, W = 70, D = 100, H = 24;
   g(4, 'shadow', shadow(x, y, W, D));
-  let s = box3(x, y, 0, W, D, H);
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) s += cyl([x + 14 + j * 18, y + 18 + i * 26, H], 'z', 5, 9, 'tp');
+  let s = rbox(x, y, 0, W, D, H - 6, 12) + rbox(x + 6, y + 6, H - 6, W - 12, D - 12, 6, 7, 'pnl');
+  [24.5, 45.5].forEach(cx => { const a = P(x + cx, y + 12, H), b = P(x + cx, y + D - 10, H); s += `<line class="sep" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`; });
+  [14, 35, 56].forEach(cx => {
+    s += cyl([x + cx, y + 20, H], 'z', 5, 4, 'tp') + cyl([x + cx, y + 46, H], 'z', 5.5, 5, 'rb') + cyl([x + cx, y + 80, H], 'z', 4.5, 7, 'tp');
+  });
   g(4, 'dev', s, y + D / 2);
-  label(4, x + 35, y + 70, H + 14, 'ЦЕРБЕР');
+  label(4, x + 35, y + 70, H + 18, 'ЦЕРБЕР');
 }
-/* ВИХОР -> ЦЕРБЕР */
-wire(4, [[19, -14, 22], [30, -40, 0], [110, -30, 0], [150, 10, 0], [164, 44, 30]], { delay: 0 });
+/* ВИХОР -> ЦЕРБЕР cable (from ЦЕРБЕР near end to ВИХОР terminals) */
+wire(4, [[19, -14, 22], [30, -40, 0], [110, -40, 0], [185, -20, 0], [185, 30, 10]], { delay: 0 });
 /* ПЕТД-200 reel: black spool with flanges, axis along y */
 {
   const x = 330, y = 30, R = 30, L = 110;
@@ -116,16 +144,15 @@ wire(4, [[19, -14, 22], [30, -40, 0], [110, -30, 0], [150, 10, 0], [164, 44, 30]
   label(1, x, y + 60, 82, 'ПЕТД-200');
 }
 /* ЦЕРБЕР -> reel start, reel -> line to the protectors */
-wire(4, [[211, 70, 39], [240, 40, 0], [300, -10, 0], [330, -6, 38]], { delay: .3 });
+wire(4, [[206, 110, 31], [240, 112, 0], [285, 40, 0], [318, -4, 14], [330, -6, 38]], { delay: .3 });
 wire(1, [[330, -6, 38], [360, -40, 0], [470, -46, 0], [560, 10, 0], [600, 150, 0]], { delay: .6 });
 /* СЕНСОР-2: 105×53×28, lying face up, spring terminals at far end; dashed test leads to the line start */
 {
   const x = 450, y = 150, W = 53, D = 105, H = 28;
   g(2, 'shadow', shadow(x, y, W, D));
-  let s = box3(x, y, 0, W, D, H);
-  s += poly([P(x + 10, y + 34, H), P(x + 43, y + 34, H), P(x + 43, y + 70, H), P(x + 10, y + 70, H)], 'scr');
+  let s = rbox(x, y, 0, W, D, H, 12);
+  s += poly(rrect(x + 11, y + 36, 31, 30, 4, H + .1).map(p => P(...p)), 'scr');
   s += cyl([x + 16, y + D - 10, H], 'z', 4.5, 8, 'tp') + cyl([x + 37, y + D - 10, H], 'z', 4.5, 8, 'tp');
-  s += text3(x + 22, y + 40, H + .2, '0.30–900 Ом', 7, 'tx3');
   g(2, 'dev', s, y + D / 2);
   label(2, x + 26, y + 80, H + 16, 'СЕНСОР-2');
   wire(2, [[466, 245, 36], [430, 270, 0], [300, 160, 0], [300, 20, 0], [330, -6, 38]], { dash: 1 });
@@ -146,12 +173,12 @@ KX.forEach((x, i) => {
 });
 label(3, KX[1], KY, KH + 44, 'КРАТОС ×3');
 { const o = P(KX[2] + 10, -70, 0); layers.ann.push(`<text class="tx3" x="${f(o[0] + 14)}" y="${f(o[1] + 18)}">електродетонатори</text>`); track([[o[0] + 140, o[1] + 22]]); }
-dim(KX[0] - KR, KY + KR + 4, 0, KX[0] + KR, KY + KR + 4, 0, 'Ø25', [-30, 4]);
+dim(KX[0] - KR, KY + KR + 4, 0, KX[0] + KR, KY + KR + 4, 0, 'Ø25', [-34, -2]);
 /* СЕНСОР-1М: 70×50×22, brass pads on top; dashed check of a detonator before connecting */
 {
   const x = 960, y = -40, W = 50, D = 70, H = 22;
   g(2, 'shadow', shadow(x, y, W, D));
-  let s = box3(x, y, 0, W, D, H);
+  let s = rbox(x, y, 0, W, D, H, 13);
   s += cyl([x + 15, y + 48, H], 'z', 6, 1.5, 'br') + cyl([x + 35, y + 48, H], 'z', 6, 1.5, 'br');
   g(2, 'dev', s, y + D / 2);
   label(2, x + 25, y + 40, H + 14, 'СЕНСОР-1М');
