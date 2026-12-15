@@ -1,0 +1,80 @@
+/* EG site header for eg.ua (replaces the Weblium header block). Source: eg-site/weblium/header.js */
+(()=>{
+if(window.EG_HDR)return;
+const BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+const NAV=[['Головна','/'],['Каталог','/catalog'],['Про нас','/#about'],['Доставка й гарантія','/#buy'],['Контакти','/#contact']];
+const IC={
+ tg:'<path d="M21.5 3.6 2.9 10.8c-1.3.5-1.2 1.3-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.6ZM9.4 14l9.1-5.8-7.2 6.9-.3 3.2L9.4 14Z"/>',
+ vb:'<path d="M12 2.2C6.6 2.2 3 5.2 3 10.4c0 3 1.2 5.2 3.3 6.5v3.9c0 .5.6.8 1 .4l3-3c.6.1 1.1.1 1.7.1 5.4 0 9-3 9-8S17.4 2.2 12 2.2Zm4.3 11.6-.7.7c-.6.6-1.8.4-3.4-.6a12 12 0 0 1-3.9-4c-.8-1.4-.9-2.4-.3-3l.7-.7c.3-.3.8-.3 1 0l1 1.4c.2.3.2.7-.1 1l-.4.4c.3.8 1.4 2 2.4 2.5l.4-.4c.3-.3.7-.3 1-.1l1.4 1c.3.2.3.6 0 .9Z"/>',
+ ph:'<path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/>',
+ ml:'<path d="M3 5h18c.6 0 1 .4 1 1v12c0 .6-.4 1-1 1H3a1 1 0 0 1-1-1V6c0-.6.4-1 1-1Zm9 7.2L4 7.3V17h16V7.3l-8 4.9Z"/>'};
+const LINKS=[['tg','https://t.me/+380676100194','Telegram'],['vb','viber://chat?number=+380676100194','Viber'],['ph','tel:+380444656993','Подзвонити'],['ml','mailto:elektrogidravlika@gmail.com','Написати листа']];
+const svg=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">${IC[k]}</svg>`;
+if(!document.querySelector('link[data-eg-fonts]')){const l=document.createElement('link');l.rel='stylesheet';l.dataset.egFonts='1';
+ l.href='https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600;800;900&family=Geologica:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap';document.head.appendChild(l)}
+
+/* hide the Weblium header block (only while this script runs: remove the script = old header back) */
+const hs=document.createElement('style');hs.textContent='.eg-wb-hdr{display:none!important}';document.head.appendChild(hs);
+function hideWb(){document.querySelectorAll('header[data-block-content-type="header"]').forEach(h=>{const w=h.closest('.w-block-wrapper')||h.closest('[data-block-name]')||h;w.classList.add('eg-wb-hdr')})}
+hideWb();new MutationObserver(hideWb).observe(document.documentElement,{childList:true,subtree:true});
+
+const host=document.createElement('div');host.id='eg-hdr';
+const root=host.attachShadow({mode:'open'});
+root.innerHTML=`<style>
+:host{all:initial}
+.h{position:fixed;inset:0 0 auto;z-index:2147483000;color:#fff;font:400 14px/1.4 Geologica,system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:color .5s,background .4s,backdrop-filter .4s;}
+.h.solid{background:rgba(12,12,12,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.h.lt{color:#111;background:rgba(236,236,232,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.w{max-width:1400px;margin:0 auto;padding:0 40px;display:flex;align-items:center;gap:28px;height:76px;box-sizing:border-box}
+.logo{display:block;height:34px}.logo img{height:34px;width:auto;display:block}.lc{display:none!important}.h.lt .lc{display:block!important}.h.lt .ld{display:none!important}
+nav{display:flex;gap:26px;margin-left:auto}
+a{color:inherit;text-decoration:none}
+nav a{opacity:.72;transition:opacity .2s}nav a:hover,nav a[aria-current=true]{opacity:1}
+.ic{display:flex;gap:4px;margin-left:8px}
+.ic a{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid transparent;opacity:.8;transition:opacity .2s,border-color .2s}
+.ic a:hover{opacity:1;border-color:currentColor}
+.bg{display:none;margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid currentColor;background:none;color:inherit;cursor:pointer;place-items:center;padding:0}
+.bg i,.bg i:before,.bg i:after{display:block;width:16px;height:1.5px;background:currentColor;position:relative;transition:transform .3s,background .3s}
+.bg i:before,.bg i:after{content:"";position:absolute;left:0}.bg i:before{top:-5px}.bg i:after{top:5px}
+.h.open .bg i{background:transparent}.h.open .bg i:before{transform:translateY(5px) rotate(45deg)}.h.open .bg i:after{transform:translateY(-5px) rotate(-45deg)}
+.mm{display:none}
+@media(max-width:1000px){
+ .w{padding:0 20px;height:64px}nav,.ic{display:none}.bg{display:grid}.logo,.logo img{height:28px}
+ .mm{position:fixed;inset:64px 0 auto;background:#0c0c0c;color:#fff;padding:12px 20px 28px;display:grid;gap:4px;transform:translateY(-8px);opacity:0;pointer-events:none;transition:.3s}
+ .h.open .mm{opacity:1;transform:none;pointer-events:auto}
+ .h.open{color:#fff;background:#0c0c0c}.h.open .lc{display:none!important}.h.open .ld{display:block!important}
+ .mm a{font:800 34px/1.15 "Sofia Sans Extra Condensed",sans-serif;text-transform:uppercase;padding:6px 0;border-bottom:1px solid #222}
+ .mm .ic{display:flex;margin:18px 0 0;gap:10px}.mm .ic a{border-color:#333;width:46px;height:46px;font:inherit;padding:0}
+}
+</style>
+<div class="h" id="h"><div class="w">
+ <a class="logo" href="/" aria-label="Електрогідравліка, головна"><img class="ld" src="${BASE}logo-on-dark.png" alt="EG Електрогідравліка"><img class="lc" src="${BASE}logo-color.png" alt="EG Електрогідравліка"></a>
+ <nav aria-label="Головне меню">${NAV.map(([t,u])=>`<a href="${u}">${t}</a>`).join('')}</nav>
+ <div class="ic">${LINKS.map(([k,u,t])=>`<a href="${u}" aria-label="${t}" title="${t}">${svg(k)}</a>`).join('')}</div>
+ <button class="bg" aria-label="Меню" aria-expanded="false"><i></i></button>
+</div>
+<div class="mm">${NAV.map(([t,u])=>`<a href="${u}">${t}</a>`).join('')}<div class="ic">${LINKS.map(([k,u,t])=>`<a href="${u}" aria-label="${t}">${svg(k)}</a>`).join('')}</div></div>
+</div>`;
+const h=root.getElementById('h'),bg=root.querySelector('.bg');
+bg.addEventListener('click',()=>{const o=h.classList.toggle('open');bg.setAttribute('aria-expanded',o)});
+
+/* home block present -> transparent header over its screens; elsewhere solid + spacer */
+const home=()=>document.getElementById('eg-home');
+let tone=null,spacer=null;
+function setTone(t){if(t===tone)return;tone=t;h.classList.toggle('solid',t=='solid');h.classList.toggle('lt',t=='lt')}
+function mode(){
+ if(home()){if(spacer){spacer.remove();spacer=null}if(tone==null)setTone('dk')}
+ else{setTone('solid');if(!spacer){spacer=document.createElement('div');spacer.style.height='76px';spacer.className='eg-hdr-sp';host.after(spacer)}spacer.style.height=(innerWidth<=1000?64:76)+'px'}
+}
+/* in-page links: /#about etc. go to the home block's screens */
+root.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="/#"]');if(!a)return;
+ const id=a.getAttribute('href').slice(2);
+ if(home()&&window.EGH_GO&&EGH_GO(id)){e.preventDefault();h.classList.remove('open')}
+});
+root.addEventListener('click',e=>{if(e.target.closest('.mm a'))h.classList.remove('open')});
+/* fallback tone on pages without the home block: none needed (solid) */
+window.EG_HDR={tone:t=>{if(home())setTone(t)},el:host,height:()=>innerWidth<=1000?64:76};
+document.body.prepend(host);mode();addEventListener('resize',mode);
+document.addEventListener('DOMContentLoaded',mode);addEventListener('load',mode);
+})();
