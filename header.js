@@ -15,7 +15,9 @@ if(!document.querySelector('link[data-eg-fonts]')){const l=document.createElemen
 
 /* hide the Weblium header block (only while this script runs: remove the script = old header back) */
 const hs=document.createElement('style');hs.textContent='.eg-wb-hdr{display:none!important}';document.head.appendChild(hs);
-function hideWb(){document.querySelectorAll('header[data-block-content-type="header"]').forEach(h=>{const w=h.closest('.w-block-wrapper')||h.closest('[data-block-name]')||h;w.classList.add('eg-wb-hdr')})}
+function hideWb(){document.querySelectorAll('header[data-block-content-type="header"]').forEach(h=>{const w=h.closest('.w-block-wrapper')||h.closest('[data-block-name]')||h;w.classList.add('eg-wb-hdr')});
+ /* the home block has its own footer: hide Weblium's there */
+ if(document.getElementById('eg-home'))document.querySelectorAll('[data-block-name$="-footer"],[data-block-content-type="footer"]').forEach(f=>(f.closest('.w-block-wrapper')||f).classList.add('eg-wb-hdr'))}
 hideWb();new MutationObserver(hideWb).observe(document.documentElement,{childList:true,subtree:true});
 
 const host=document.createElement('div');host.id='eg-hdr';
