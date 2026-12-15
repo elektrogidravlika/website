@@ -1,201 +1,111 @@
-// Axonometric line drawing of an electric blasting network built from EG devices (replaces the three.js scene).
-// Real dimensions in mm (small parts enlarged for legibility). Stages: 1 lay, 2 test, 3 protect, 4 fire.
+// Front-view outline drawing of an electric blasting network from EG devices.
+// Outlines traced from Daniel's straight-on photos (ВИХОР, ЦЕРБЕР) and his КРАТОС sketch; labels are real text.
+// Stages: 1 lay (ПЕТД-200 + line), 2 test (СЕНСОР-2, СЕНСОР-1М), 3 protect (КРАТОС), 4 fire (ВИХОР, ЦЕРБЕР).
 // window.EG3D.setStage(n) highlights a stage (same API as the old 3D scene).
 (() => {
 const box = window.EGH_ROOT.getElementById('diag');
 if (!box) return;
-const NS = 'http://www.w3.org/2000/svg';
-const X = [1, 0.13], Y = [0.56, -0.31], Z = [0, -1];
-const P = (x, y, z = 0) => [x * X[0] + y * Y[0] + z * Z[0], x * X[1] + y * Y[1] + z * Z[1]];
-const f = n => Math.round(n * 10) / 10;
-const pts = a => a.map(p => f(p[0]) + ',' + f(p[1])).join(' ');
-const all = [];
-const track = a => { a.forEach(p => all.push(p)); return a; };
-const layers = { grid: [], shadow: [], wire: [], dev: [], ann: [], lbl: [] };
-const groups = {}; // stage -> list of svg snippets ids
-let uid = 0;
+const T = (s, x, y, size, cls = 'tw', extra = '') => `<text class="${cls}" x="${x}" y="${y}" font-size="${size}" ${extra}>${s}</text>`;
+const C = (x, y, r, cls) => `<circle class="${cls}" cx="${x}" cy="${y}" r="${r}"/>`;
+const knurl = (x, y, r, cls) => { let s = C(x, y, r, cls); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; s += `<line class="kn" x1="${(x + Math.cos(a) * r * .78).toFixed(1)}" y1="${(y + Math.sin(a) * r * .78).toFixed(1)}" x2="${(x + Math.cos(a) * r).toFixed(1)}" y2="${(y + Math.sin(a) * r).toFixed(1)}"/>`; } return s + C(x, y, r * .42, 'brs') + C(x, y, r * .2, 'hole'); };
 
-function g(stage, layer, html, d = 0) { layers[layer].push({ d, h: `<g class="s${stage}">${html}</g>` }); }
-function poly(a, cls) { return `<polygon class="${cls}" points="${pts(track(a))}"/>`; }
-
-function box3(x, y, z, w, d, h) {
-  const top = [P(x, y, z + h), P(x + w, y, z + h), P(x + w, y + d, z + h), P(x, y + d, z + h)];
-  const front = [P(x, y, z), P(x + w, y, z), P(x + w, y, z + h), P(x, y, z + h)];
-  const side = [P(x + w, y, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x + w, y, z + h)];
-  return poly(front, 'ff') + poly(side, 'fs') + poly(top, 'ft');
-}
-
-function rrect(x, y, w, d, r, z) { // rounded rectangle outline at height z, CCW in world
-  const o = [], c = [[x + w - r, y + r, -90], [x + w - r, y + d - r, 0], [x + r, y + d - r, 90], [x + r, y + r, 180]];
-  c.forEach(([cx, cy, a0]) => { for (let i = 0; i <= 6; i++) { const a = (a0 + i * 15) * Math.PI / 180; o.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, z]); } });
-  return o;
-}
-function rbox(x, y, z, w, d, h, r, cls = '') { // rounded prism with shaded side wall and a panel line on top
-  const bo = rrect(x, y, w, d, r, z), to = rrect(x, y, w, d, r, z + h);
+/* ВИХОР — local coords of the front photo crop (400×950 px) */
+function vykhor() {
   let s = '';
-  for (let i = 0; i < bo.length; i++) {
-    const j = (i + 1) % bo.length, a = bo[i], b = bo[j];
-    const nx = b[1] - a[1], ny = -(b[0] - a[0]); // outward normal for CCW
-    const L = Math.hypot(nx, ny) || 1, vf = -ny / L, vs = nx / L; // facing front (-y) / right (+x)
-    if (vf <= 0.01 && vs <= 0.01) continue;
-    const q = [P(...a), P(...b), P(...to[j]), P(...to[i])];
-    const t = Math.max(0, vs) / (Math.max(0, vf) + Math.max(0, vs) + 1e-6), l = Math.round(16 + t * 10 + Math.max(0, vf) * 2);
-    s += `<polygon class="rw" style="fill:rgb(${l},${l},${l});stroke:rgb(${l},${l},${l})" points="${pts(track(q))}"/>`;
-  }
-  const sil = hull(bo.concat(to).map(p => P(...p)));
-  s += `<polygon class="${'rs ' + cls}" points="${pts(track(sil))}"/>`;
-  s += poly(to.map(p => P(...p)), 'ft ' + cls);
-  const ins = Math.min(4, r * .5), pi = rrect(x + ins, y + ins, w - 2 * ins, d - 2 * ins, Math.max(1, r - ins), z + h);
-  s += poly(pi.map(p => P(...p)), 'pl2');
+  s += `<path class="o" d="M63 160 C40 160 22 170 20 190 L18 730 C18 750 40 760 63 760 Z"/>`; // grip
+  s += `<path class="gr" d="M22 255 C40 262 52 262 62 258 M22 290 C40 296 52 296 62 292 M22 370 C40 377 52 377 62 373 M22 400 C40 406 52 406 62 402"/>`;
+  s += C(40, 222, 17, 'btr') + C(40, 337, 17, 'btk');
+  s += `<path class="o" d="M72 770 L118 770 L118 905 C118 925 108 935 95 935 C82 935 72 925 72 905 Z M327 770 L375 770 L375 905 C375 925 365 935 351 935 C337 935 327 925 327 905 Z"/>`; // guard legs
+  s += `<rect class="o" x="63" y="16" width="320" height="754" rx="22"/>`;
+  [[90, 42], [355, 42], [90, 742], [355, 742]].forEach(([x, y]) => s += C(x, y, 14, 'hl'));
+  [[168, 790], [238, 790]].forEach(([x, y]) => s += `<rect class="tm" x="${x}" y="${y}" width="56" height="128" rx="14"/><line class="kn" x1="${x}" y1="${y + 30}" x2="${x + 56}" y2="${y + 30}"/><rect class="hole" x="${x + 24}" y="${y + 80}" width="8" height="24" rx="3"/>`);
+  [137, 160, 183, 234].forEach(x => s += C(x, 147, 7, 'led'));
+  [148, 172, 196, 220].forEach(y => s += C(298, y, 6.5, 'led'));
+  s += `<rect class="dsh" x="216" y="20" width="38" height="146" rx="6"/>`;
+  [['ГОТОВ', 137], ['ЖИВЛЕННЯ', 160], ['МЕРЕЖА', 183], ['ЗАРЯД АКБ', 234]].forEach(([t, x]) => s += T(t, 0, 0, 15, 'tw b', `transform="translate(${x + 5} 128) rotate(-90)"`));
+  s += T('АКБ %', 293, 124, 16, 'tw b');
+  ['100', '75', '50', '25'].forEach((t, i) => s += T(t, 312, 154 + i * 24, 16, 'tw b'));
+  s += T('◄ ПІДРИВ', 76, 230, 22, 'tr b') + T('◄ ЗАРЯД', 78, 325, 22, 'tw b') + T('ТРИМАТИ', 104, 346, 14, 'tw b');
+  s += T('МП «ВИХОР»', 222, 462, 34, 'tw b', 'text-anchor="middle"');
+  s += T('Rмер.: 2.4-150 Ом', 110, 700, 13, 'tw b') + T('IP65', 296, 700, 14, 'tw b') + T('–', 184, 737, 16, 'tw b') + T('+', 258, 737, 16, 'tw b');
   return s;
 }
-function hull(p) {
-  p = p.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lo = [], up = [];
-  for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
-  for (const q of p.slice().reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
-  return lo.slice(0, -1).concat(up.slice(0, -1));
-}
-function rim(c, ax, r, t) {
-  const o = [];
-  for (let i = 0; i < 40; i++) {
-    const a = i / 40 * Math.PI * 2, u = Math.cos(a) * r, v = Math.sin(a) * r;
-    o.push(ax === 'x' ? P(c[0] + t, c[1] + u, c[2] + v) : ax === 'y' ? P(c[0] + u, c[1] + t, c[2] + v) : P(c[0] + u, c[1] + v, c[2] + t));
-  }
-  return o;
-}
-// cylinder from c along axis for len; visible cap: x -> far end (+len), y -> near end (0), z -> top (+len)
-function cyl(c, ax, r, len, cls = '') {
-  const a = rim(c, ax, r, 0), b = rim(c, ax, r, len);
-  const cap = ax === 'y' ? a : b;
-  return poly(hull(a.concat(b)), 'cb ' + cls) + poly(cap, 'cc ' + cls);
-}
-function shadow(x, y, w, d, s = 1) {
-  const a = [P(x - 4 * s, y - 2 * s), P(x + w + 10 * s, y - 2 * s), P(x + w + 10 * s, y + d + 6 * s), P(x - 4 * s, y + d + 6 * s)];
-  return `<polygon class="sh" points="${pts(a)}"/>`;
-}
-function spline(p3) { // Catmull-Rom through 3D points (projected) -> path d
-  const p = p3.map(q => P(q[0], q[1], q[2] || 0)); track(p);
-  let d = `M${f(p[0][0])} ${f(p[0][1])}`;
-  for (let i = 0; i < p.length - 1; i++) {
-    const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], q = p[i + 2] || p2;
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (q[0] - p1[0]) / 6, p2[1] - (q[1] - p1[1]) / 6];
-    d += `C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(p2[0])} ${f(p2[1])}`;
-  }
-  return d;
-}
-function wire(stage, p3, opt = {}) {
-  const d = spline(p3), del = opt.delay || 0;
-  g(stage, 'wire', `<path class="w${opt.dash ? ' wd' : ''}" d="${d}"/>` + (opt.dash ? '' : `<path class="pl" pathLength="100" style="animation-delay:${del}s" d="${d}"/>`));
-}
-function text3(x, y, z, s, size, cls = 'tx') { // text lying on a top face, running along +y
-  const o = P(x, y, z);
-  return `<text class="${cls}" font-size="${size}" transform="matrix(${Y[0]},${Y[1]},${X[0]},${X[1]},${f(o[0])},${f(o[1])})">${s}</text>`;
-}
-function label(stage, x, y, z, s) {
-  const o = P(x, y, z); track([[o[0] - 50, o[1] - 30], [o[0] + 50, o[1]]]);
-  const w = s.length * 7.4 + 22;
-  g(stage, 'lbl', `<line class="ll" x1="${f(o[0])}" y1="${f(o[1])}" x2="${f(o[0])}" y2="${f(o[1] - 22)}"/><rect class="lr" x="${f(o[0] - w / 2)}" y="${f(o[1] - 44)}" width="${f(w)}" height="22" rx="11"/><text class="lt" x="${f(o[0])}" y="${f(o[1] - 29)}">${s}</text>`);
-}
-function dim(x1, y1, z1, x2, y2, z2, s, off) { // dimension line with ticks
-  const a = P(x1, y1, z1), b = P(x2, y2, z2); track([a, b]);
-  const m = [(a[0] + b[0]) / 2 + off[0], (a[1] + b[1]) / 2 + off[1]];
-  layers.ann.push(`<g class="dm"><line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/><circle cx="${f(a[0])}" cy="${f(a[1])}" r="2"/><circle cx="${f(b[0])}" cy="${f(b[1])}" r="2"/><text x="${f(m[0])}" y="${f(m[1])}">${s}</text></g>`);
-}
-
-/* ground grid */
-for (let x = -60; x <= 1100; x += 40) { const a = P(x, -150), b = P(x, 300); layers.grid.push(`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`); }
-for (let y = -150; y <= 300; y += 40) { const a = P(-60, y), b = P(1100, y); layers.grid.push(`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`); }
-
-/* ВИХОР: body 63×146×39 + back cover 10, lying face up, terminals at the near end */
-{
-  const x = 0, y = 0, W = 63, D = 146, H = 49;
-  g(4, 'shadow', shadow(x, y, W, D));
-  let s = rbox(x, y, 0, W, D, H, 9);
-  s += cyl([x + 19, y, 22], 'y', 6.5, -14) + cyl([x + 44, y, 22], 'y', 6.5, -14);
-  s += text3(x + 22, y + 34, H, 'МП «ВИХОР»', 11);
-  for (let i = 0; i < 4; i++) { const o = P(x + 50, y + 112 + i * 7, H); s += `<circle class="led" cx="${f(o[0])}" cy="${f(o[1])}" r="2.2"/>`; }
-  g(4, 'dev', s, y + D / 2);
-  label(4, x + 32, y + 120, H + 6, 'ВИХОР');
-  dim(x, y + D, H + 22, x, y, H + 22, '146 мм', [-28, -6]);
-}
-/* ЦЕРБЕР: ~70×100×24, lying face up; 3 channels: socket (line out), red ПІДКЛ., black ВІДКЛ.; cable from the near end to ВИХОР */
-{
-  const x = 150, y = 30, W = 70, D = 100, H = 24;
-  g(4, 'shadow', shadow(x, y, W, D));
-  let s = rbox(x, y, 0, W, D, H - 6, 12) + rbox(x + 6, y + 6, H - 6, W - 12, D - 12, 6, 7, 'pnl');
-  [24.5, 45.5].forEach(cx => { const a = P(x + cx, y + 12, H), b = P(x + cx, y + D - 10, H); s += `<line class="sep" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`; });
-  [14, 35, 56].forEach(cx => {
-    s += cyl([x + cx, y + 20, H], 'z', 5, 4, 'tp') + cyl([x + cx, y + 46, H], 'z', 5.5, 5, 'rb') + cyl([x + cx, y + 80, H], 'z', 4.5, 7, 'tp');
+/* ЦЕРБЕР — local coords of the photo crop (460×620 px) */
+function cerber() {
+  let s = `<path class="o" d="M80 38 L365 38 C395 38 415 60 415 95 L415 535 C415 565 395 585 360 585 L85 585 C50 585 30 565 30 535 L30 95 C30 60 50 38 80 38 Z"/>`;
+  s += `<rect class="pn" x="66" y="98" width="314" height="420" rx="14"/><rect class="pb" x="76" y="106" width="294" height="400" rx="6"/>`;
+  s += `<line class="sp" x1="172" y1="118" x2="172" y2="490"/><line class="sp" x1="270" y1="118" x2="270" y2="490"/>`;
+  [122, 220, 318].forEach((x, i) => {
+    s += knurl(x, 150, 28, 'btk') + T(String(i + 1), x, 245, 40, 'tw b', 'text-anchor="middle"');
+    s += knurl(x, 287, 31, 'btr') + T('ПІДКЛ.', x, 368, 24, 'tr b', 'text-anchor="middle"');
+    s += C(x, 412, 28, 'btk') + `<rect class="hole" x="${x - 5}" y="396" width="10" height="32" rx="4"/>` + T('ВІДКЛ.', x, 472, 24, 'tw b', 'text-anchor="middle"');
   });
-  g(4, 'dev', s, y + D / 2);
-  label(4, x + 35, y + 70, H + 18, 'ЦЕРБЕР');
+  return s;
 }
-/* ВИХОР -> ЦЕРБЕР cable (from ЦЕРБЕР near end to ВИХОР terminals) */
-wire(4, [[19, -14, 22], [30, -40, 0], [110, -40, 0], [185, -20, 0], [185, 30, 10]], { delay: 0 });
-/* ПЕТД-200 reel: black spool with flanges, axis along y */
-{
-  const x = 330, y = 30, R = 30, L = 110;
-  g(1, 'shadow', shadow(x - 38, y, 76, L));
-  let s = cyl([x, y + L - 7, 38], 'y', 38, 7) + cyl([x, y + 7, 38], 'y', R, L - 14) + cyl([x, y, 38], 'y', 38, 7);
-  const o = P(x, y, 38); s += `<circle class="hub" cx="${f(o[0])}" cy="${f(o[1])}" r="7"/><text class="tx2" x="${f(o[0])}" y="${f(o[1] + 22)}">EG</text>`;
-  g(1, 'dev', s, y + L / 2);
-  label(1, x, y + 60, 82, 'ПЕТД-200');
+/* КРАТОС — from Daniel's sketch: cylinder Ø25×30, «ДО ЕВМ» from the top centre, «ДО ДЕТОНАТОРУ» from the side wall */
+function kratos() {
+  let s = `<path class="o" d="M0 12 L0 92 C0 104 22 112 50 112 C78 112 100 104 100 92 L100 12"/><ellipse class="o" cx="50" cy="12" rx="50" ry="12"/><ellipse class="ln" cx="50" cy="12" rx="36" ry="8"/>`;
+  s += T('ТОВ «ЕЛЕКТРОГІДРАВЛІКА»', 50, 44, 6.5, 'tw b', 'text-anchor="middle"') + T('ГЗП «КРАТОС»', 50, 60, 12, 'tw b', 'text-anchor="middle"');
+  s += T('Uроб. ≤ 400В', 8, 78, 7, 'tw') + T('R=12 Ом±10%', 8, 88, 7, 'tw') + `<rect class="ln" x="68" y="72" width="24" height="14" rx="2"/>` + T('IP65', 80, 82, 7, 'tw b', 'text-anchor="middle"');
+  return s;
 }
-/* ЦЕРБЕР -> reel start, reel -> line to the protectors */
-wire(4, [[206, 110, 31], [240, 112, 0], [285, 40, 0], [318, -4, 14], [330, -6, 38]], { delay: .3 });
-wire(1, [[330, -6, 38], [360, -40, 0], [470, -46, 0], [560, 10, 0], [600, 150, 0]], { delay: .6 });
-/* СЕНСОР-2: 105×53×28, lying face up, spring terminals at far end; dashed test leads to the line start */
-{
-  const x = 450, y = 150, W = 53, D = 105, H = 28;
-  g(2, 'shadow', shadow(x, y, W, D));
-  let s = rbox(x, y, 0, W, D, H, 12);
-  s += poly(rrect(x + 11, y + 36, 31, 30, 4, H + .1).map(p => P(...p)), 'scr');
-  s += cyl([x + 16, y + D - 10, H], 'z', 4.5, 8, 'tp') + cyl([x + 37, y + D - 10, H], 'z', 4.5, 8, 'tp');
-  g(2, 'dev', s, y + D / 2);
-  label(2, x + 26, y + 80, H + 16, 'СЕНСОР-2');
-  wire(2, [[466, 245, 36], [430, 270, 0], [300, 160, 0], [300, 20, 0], [330, -6, 38]], { dash: 1 });
+/* ПЕТД-200 reel (provisional, from the catalogue photo): black spool with flanges and a white label */
+function reel() {
+  return `<rect class="o" x="0" y="0" width="120" height="16" rx="6"/><rect class="o" x="10" y="16" width="100" height="148" rx="4"/><rect class="o" x="0" y="164" width="120" height="16" rx="6"/>
+  <rect class="lb" x="22" y="40" width="76" height="100" rx="3"/><text class="tk b" x="60" y="62" font-size="14" text-anchor="middle">EG</text><text class="tk" x="60" y="84" font-size="8" text-anchor="middle">ПЕТД-200</text><text class="tk" x="60" y="98" font-size="7" text-anchor="middle">провід мідний</text><text class="tk" x="60" y="110" font-size="7" text-anchor="middle">емальований</text>`;
 }
-/* КРАТОС ×3 (Ø25×30, enlarged), standing: «ДО ЕВМ» pair from the top centre (series), «ДО ДЕТОНАТОРУ» pair from the side wall */
-const KX = [620, 730, 840], KY = 130, KR = 19, KH = 23;
-wire(3, [[600, 150, 0], [600, KY + 20, 30], [KX[0], KY, KH + 26], [KX[0], KY, KH]], { delay: .9 });
-wire(3, [[KX[0], KY, KH], [KX[0] + 8, KY, KH + 30], [675, KY, KH + 40], [KX[1] - 8, KY, KH + 30], [KX[1], KY, KH]], { delay: 1.1 });
-wire(3, [[KX[1], KY, KH], [KX[1] + 8, KY, KH + 30], [785, KY, KH + 40], [KX[2] - 8, KY, KH + 30], [KX[2], KY, KH]], { delay: 1.3 });
-KX.forEach((x, i) => {
-  g(3, 'shadow', shadow(x - KR, KY - KR, KR * 2, KR * 2, .6));
-  const o = P(x, KY, KH);
-  g(3, 'dev', cyl([x, KY, 0], 'z', KR, KH) + poly(rim([x, KY, 0], 'z', KR * .72, KH + .1), 'cr') + `<circle class="hole" cx="${f(o[0])}" cy="${f(o[1])}" r="1.8"/>`, KY);
-  // detonator leads from the side wall -> ЕД (aluminium shell Ø7×60, enlarged)
-  wire(3, [[x, KY - KR, KH * .55], [x - 4, KY - 45, 0], [x - 3, 40, 0], [x, 10, 8]], { delay: 1.5 + i * .2 });
-  g(3, 'shadow', shadow(x - 8, -60, 16, 70, .4));
-  g(3, 'dev', cyl([x, 10, 8], 'y', 8, -70, 'ed'), -25);
-});
-label(3, KX[1], KY, KH + 44, 'КРАТОС ×3');
-{ const o = P(KX[2] + 10, -70, 0); layers.ann.push(`<text class="tx3" x="${f(o[0] + 14)}" y="${f(o[1] + 18)}">електродетонатори</text>`); track([[o[0] + 140, o[1] + 22]]); }
-dim(KX[0] - KR, KY + KR + 4, 0, KX[0] + KR, KY + KR + 4, 0, 'Ø25', [-34, -2]);
-/* СЕНСОР-1М: 70×50×22, brass pads on top; dashed check of a detonator before connecting */
-{
-  const x = 960, y = -40, W = 50, D = 70, H = 22;
-  g(2, 'shadow', shadow(x, y, W, D));
-  let s = rbox(x, y, 0, W, D, H, 13);
-  s += cyl([x + 15, y + 48, H], 'z', 6, 1.5, 'br') + cyl([x + 35, y + 48, H], 'z', 6, 1.5, 'br');
-  g(2, 'dev', s, y + D / 2);
-  label(2, x + 25, y + 40, H + 14, 'СЕНСОР-1М');
-  wire(2, [[KX[2] + 8, -40, 8], [920, -70, 0], [975, 8, 22]], { dash: 1 });
+/* СЕНСОР-2 (provisional): 105×53×28, spring terminals on top, display */
+function sensor2() {
+  return `<rect class="tm" x="22" y="0" width="22" height="26" rx="5"/><rect class="tm" x="62" y="0" width="22" height="26" rx="5"/>
+  <rect class="o" x="0" y="22" width="106" height="210" rx="20"/><rect class="scr" x="20" y="70" width="66" height="36" rx="4"/><text class="tg" x="53" y="94" font-size="16" text-anchor="middle">12.4</text>
+  <text class="tw b" x="53" y="56" font-size="10" text-anchor="middle">Ω 0,30–900 Ом</text><text class="tw b" x="53" y="140" font-size="12" text-anchor="middle">ВО «СЕНСОР-2»</text><text class="tw b" x="53" y="214" font-size="9" text-anchor="middle">IP65</text>`;
 }
+/* СЕНСОР-1М (provisional): 70×50×22, brass pads, «ОПІР» and «БАТ./МЕРЕЖА» */
+function sensor1m() {
+  return `<rect class="o" x="0" y="0" width="160" height="100" rx="20"/>` + C(30, 38, 14, 'brs') + C(130, 38, 14, 'brs') + C(58, 28, 4, 'led') + C(58, 46, 4, 'led') +
+  `<text class="tw" x="66" y="31" font-size="7">ОПІР</text><text class="tw" x="66" y="49" font-size="7">БАТ./МЕРЕЖА</text><text class="tw b" x="80" y="72" font-size="8.5" text-anchor="middle">ІНДИКАТОР ОПОРУ</text><text class="tw b" x="80" y="85" font-size="8.5" text-anchor="middle">«СЕНСОР-1М»</text>`;
+}
+const ed = () => `<rect class="ed" x="0" y="0" width="64" height="16" rx="5"/><line class="kn" x1="12" y1="0" x2="12" y2="16"/>`;
 
-/* assemble */
-const J = (k, sort) => (sort ? layers[k].slice().sort((a, b) => b.d - a.d) : layers[k]).map(e => e.h).join('');
-const xs = all.map(p => p[0]), ys = all.map(p => p[1]);
-const pad = 16, vx = Math.min(...xs) - pad, vy = Math.min(...ys) - pad, vw = Math.max(...xs) - vx + pad, vh = Math.max(...ys) - vy + pad;
-const svg = `<svg class="iso" viewBox="${f(vx)} ${f(vy)} ${f(vw)} ${f(vh)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Схема електричної вибухової мережі з приладів ЕГ">
-<defs><filter id="isob" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="6"/></filter></defs>
-<g class="grid">${layers.grid.join('')}</g><g class="shd" filter="url(#isob)">${J('shadow')}</g>${J('wire')}${J('dev', 1)}${layers.ann.join('')}${J('lbl')}</svg>`;
-box.querySelectorAll('canvas,.lbls').forEach(e => e.remove());
+const W = [], D = [], L = [];
+let del = 0;
+const wire = (st, d, opt = {}) => W.push(`<g class="s${st}"><path class="w${opt.dash ? ' wd' : ''}" d="${d}"/>${opt.dash ? '' : `<path class="pl" pathLength="100" style="animation-delay:${(del += .25).toFixed(2)}s" d="${d}"/>`}</g>`);
+const dev = (st, x, y, sc, html) => D.push(`<g class="s${st}" transform="translate(${x} ${y}) scale(${sc})">${html}</g>`);
+const label = (st, x, y, s) => { const w = s.length * 7.6 + 24; L.push(`<g class="s${st}"><rect class="lr" x="${x - w / 2}" y="${y - 15}" width="${w}" height="22" rx="11"/><text class="lt" x="${x}" y="${y}">${s}</text></g>`); };
+
+const GY = 338; // floor line
+dev(4, 20, GY - 950 * .3, .3, vykhor());               // 120 × 285
+dev(4, 188, GY - 586 * .27 - 30, .27, cerber());       // ~124 × 158
+dev(1, 380, GY - 180 - 44, 1, reel());                 // 120 × 180
+dev(2, 560, GY - 232 * .9 - 70, .9, sensor2());
+const KX = [800, 940, 1080];
+KX.forEach(x => dev(3, x, 150, .62, kratos()));        // 62 × 70
+KX.forEach(x => dev(3, x - 74, 286, 1, ed()));
+dev(2, 1170, 186, 1, sensor1m());
+
+/* wires (in viewBox units) */
+const vT = [[20 + 196 * .3, GY - 950 * .3 + 918 * .3], [20 + 266 * .3, GY - 950 * .3 + 918 * .3]]; // ВИХОР terminal tips
+const cY0 = GY - 586 * .27 - 30, cBot = [188 + 222 * .27, cY0 + 585 * .27];
+wire(4, `M${vT[0][0]} ${vT[0][1]} C${vT[0][0]} ${GY + 8} ${cBot[0] - 40} ${GY + 8} ${cBot[0]} ${cBot[1]}`);
+const s1 = [188 + 318 * .27, cY0 + 150 * .27]; // ЦЕРБЕР socket 3
+wire(4, `M${s1[0]} ${s1[1]} C${s1[0] + 20} ${s1[1] - 70} ${380 - 30} ${GY - 210} ${380 + 60} ${GY - 224}`);
+const reelOut = [380 + 60, GY - 44];
+wire(1, `M${reelOut[0]} ${reelOut[1]} C${reelOut[0] + 10} ${GY + 6} 600 ${GY + 4} 690 ${GY - 4} C760 ${GY - 14} 750 96 ${KX[0] + 31} 157`);
+KX.slice(0, 2).forEach((x, i) => wire(3, `M${x + 31} 157 C${x + 31} 96 ${KX[i + 1] + 31} 96 ${KX[i + 1] + 31} 157`));
+KX.forEach(x => wire(3, `M${x} 186 C${x - 30} 190 ${x - 20} 294 ${x - 10} 294`));
+/* test leads (dashed): СЕНСОР-2 to the line start, СЕНСОР-1М to a detonator */
+const s2y = GY - 232 * .9 - 70;
+wire(2, `M${560 + 33 * .9} ${s2y + 2} C${560} ${s2y - 60} ${470} ${s2y - 40} ${reelOut[0] + 8} ${reelOut[1] - 6}`, { dash: 1 });
+wire(2, `M${KX[2] - 74 + 4} 294 C${KX[2] - 90} 330 1160 330 1200 224`, { dash: 1 });
+
+label(4, 80, 32, 'ВИХОР'); label(4, 250, 32, 'ЦЕРБЕР'); label(1, 440, 32, 'ПЕТД-200'); label(2, 608, 32, 'СЕНСОР-2');
+label(3, KX[1] + 31, 32, 'КРАТОС ×3'); label(3, KX[1] - 42, 332, 'електродетонатори'); label(2, 1250, 32, 'СЕНСОР-1М');
+
+const svg = `<svg class="iso fr" viewBox="0 10 1350 340" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Схема електричної вибухової мережі з приладів ЕГ">
+<line class="gl" x1="0" y1="${GY + 1}" x2="1350" y2="${GY + 1}"/>${W.join('')}${D.join('')}${L.join('')}</svg>`;
+box.querySelectorAll('canvas,.lbls,svg').forEach(e => e.remove());
 box.insertAdjacentHTML('beforeend', svg);
 const root = box.querySelector('svg');
-function setStage(n) { root.dataset.stage = n || 0; }
-window.EG3D = { setStage };
-setStage(window.EG3D_pending || 0);
+window.EG3D = { setStage: n => { root.dataset.stage = n || 0; } };
+EG3D.setStage(window.EG3D_pending || 0);
 })();
