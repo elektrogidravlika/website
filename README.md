@@ -3,10 +3,11 @@
 Ці файли підключаються на сайт Weblium одним блоком «Embed code»:
 
 ```html
-<script src="https://elektrogidravlika.github.io/website/header.js"></script>
 <div id="eg-home"></div>
-<script src="https://elektrogidravlika.github.io/website/home.js"></script>
+<script src="https://elektrogidravlika.github.io/website/boot.js"></script>
 ```
+
+`boot.js` читає `version.json` (без кешу) і підключає `header.js` та `home.js` однієї версії. Перед кожним комітом з оновленням запускати `./release.sh`.
 
 - `header.js` — шапка сайту (ховає шапку Weblium, поки скрипт підключений).
 - `home.js` — розмітка, стилі та анімації блоку (Shadow DOM, стилі Weblium не зачіпає).
