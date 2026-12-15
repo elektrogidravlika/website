@@ -64,7 +64,10 @@ bg.addEventListener('click',()=>{const o=h.classList.toggle('open');bg.setAttrib
 const home=()=>document.getElementById('eg-home');
 let tone=null,spacer=null;
 function setTone(t){if(t===tone)return;tone=t;h.classList.toggle('solid',t=='solid');h.classList.toggle('lt',t=='lt')}
+/* wide screens: on the home page the header is zoomed like the home block (design size 1536x860) */
+window.EG_K=()=>Math.max(1,Math.min(2.2,innerWidth/1536,innerHeight/860));
 function mode(){
+ const K=home()&&!matchMedia('(pointer: coarse)').matches?EG_K():1;host.style.zoom=K===1?'':K;
  if(home()){if(spacer){spacer.remove();spacer=null}if(tone==null)setTone('dk')}
  else{setTone('solid');if(!spacer){spacer=document.createElement('div');spacer.style.height='76px';spacer.className='eg-hdr-sp';host.after(spacer)}spacer.style.height=(innerWidth<=1000?64:76)+'px'}
 }
