@@ -645,9 +645,14 @@ if(B){bsel.forEach((_,i)=>bdraw(i));
 /* set Weblium's own option dropdowns (by option name) before adding to cart */
 const pause=t=>new Promise(r=>setTimeout(r,t));
 async function setNative(name,val){const o=[...document.querySelectorAll('.js-product-option')].find(e=>e.dataset.option==name);if(!o)return false;
- const inp=o.querySelector('.js-product-option-input');if(inp&&inp.value==val)return true;(inp||o).click();await pause(120);
- const it=[...o.querySelectorAll('.js-product-option-dropdown *')].find(e=>(e.textContent||'').trim()==val&&![...e.children].some(c=>(c.textContent||'').trim()==val));
- if(!it)return false;it.click();await pause(120);return true}
+ const inp=o.querySelector('.js-product-option-input'),cur=()=>inp?(inp.value||inp.placeholder):'';if(cur()==val)return true;
+ /* Weblium builds the option dropdown only once its block has been on screen: show it invisibly for a moment */
+ const w=o.closest('.eg-wb-hide'),ks=['position','left','top','width','opacity','pointerEvents','zIndex'];
+ if(w){w.classList.remove('eg-wb-hide');Object.assign(w.style,{position:'fixed',left:'0',top:'0',width:'100vw',opacity:'0',pointerEvents:'none',zIndex:'-1'})}
+ for(let t=0;t<15&&!cur();t++)await pause(150);
+ const dd=o.querySelector('.js-product-option-dropdown');if(dd&&!dd.children.length){(inp||o).click();await pause(250)}
+ const it=dd&&[...dd.children].find(e=>(e.textContent||'').trim()==val);if(it){it.click();await pause(250)}
+ if(w){w.classList.add('eg-wb-hide');ks.forEach(k=>w.style[k]='')}return cur()==val}
 /* buy: press Weblium's own "Додати у кошик" if it is on the page, else open the product page */
 const toast=t=>{const e=$('.toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)};
 root.addEventListener('click',async e=>{const b=e.target.closest('[data-buy]');if(!b)return;
