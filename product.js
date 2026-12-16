@@ -25,7 +25,7 @@ const nativeBtn=()=>[...document.querySelectorAll('a,button')].find(e=>!(host&&h
 function ld(){for(const s of document.querySelectorAll('script[type="application/ld+json"]')){try{const j=JSON.parse(s.textContent);const a=[].concat(j);for(const o of a)if(o['@type']=='Product')return o}catch(e){}}return null}
 
 (()=>{
- const D=/*DATA*/{"vykhor":{"name":"ВИХОР","type":"Машинка підривна","cat":["Машинки підривні","/shop/cat/vibuhovi-priladi"],"lead":"Переносна машинка для ініціювання електродетонаторів нормальної чутливості. Перевіряє цілісність мережі, керується однією рукою і дає 200 підривів від одного заряду.","price":19998,"badges":["Топ продажів","Кодифіковано"],"hero":"p-vykhor-hero.webp","chips":["Гарантія 36 місяців","IP65","Type-C 5 В"],"figs":[["50","ЕД","послідовно в одній мережі"],["400","В","максимальна напруга розряду"],["200","","підривів від одного заряду АКБ"],["150","Ом","макс. опір мережі, від 2,4 Ом"]],"how":{"title":"Дві кнопки. Одна рука.","lead":"Кнопки «ЗАРЯД ТРИМАТИ» і «ПІДРИВ» на лівому боці розділені накладкою: середній палець тримає заряд, вказівний підриває. Друга рука вільна.","img":"b-hands.webp","steps":[{"k":"Перевірити","d":"Кнопка «АКБ/МЕРЕЖА» зверху: індикатори покажуть рівень заряду АКБ і цілісність мережі.","led":{"net":1,"bat":4},"btn":"top"},{"k":"Зарядити","d":"Затисніть «ЗАРЯД ТРИМАТИ». Машинка заряджає бойовий конденсатор.","led":{"pwr":1},"btn":"chg"},{"k":"Готовність","d":"Світяться «ГОТОВ» і «ЖИВЛЕННЯ», машинка вібрує. Заряд тримаєте далі.","led":{"rdy":1,"pwr":1},"vib":1,"btn":"chg"},{"k":"Підрив","d":"Не відпускаючи «ЗАРЯД ТРИМАТИ», натисніть «ПІДРИВ».","led":{"rdy":1,"pwr":1},"btn":"fire","boom":1}],"cancel":"Передумали — просто відпустіть «ЗАРЯД ТРИМАТИ». Конденсатор розрядиться на баластний резистор, підриву не буде.","face":"pv-vykhor-face.webp"},"feats":[{"img":"pv-vykhor-field.webp","t":"Від −25 до +40 °C","d":"Робоча температура. Волога й бруд не страшні: IP65 і вологість повітря до 98%.","wide":1},{"img":"pv-vykhor-top.webp","t":"Литий алюміній","d":"Корпус з алюмінієвого сплаву ADC-10, захисні накладки з поліуретану. Ступінь захисту IP65."},{"img":"pv-vykhor-terminals.webp","t":"Клеми під бампером","d":"Пружинні клеми внизу корпусу прикриті бампером. Дроти мережі затискаються без інструмента."},{"img":"pv-vykhor-grip.webp","t":"Вібросигнал","d":"Готовність до підриву відчувається рукою: вбудований вібромотор дублює індикатор «ГОТОВ»."},{"fig":"5 В","t":"Заряд від Type-C","d":"АКБ LiFePO4. Повний заряд до півтори години від мережі, авто чи павербанка. Заряджати при температурі вище 0 °C."}],"specs":[["Макс. кількість ЕД, з'єднаних послідовно","50 шт"],["Макс. кількість ЕД, з'єднаних паралельно (опір ≤ 40 Ом)","4 шт"],["Діапазон опору електровибухової мережі","2,4–150 Ом"],["Максимальна напруга розряду","400 В ± 10%"],["Підривів від одного заряду АКБ, нормальні умови","200"],["Підривів від одного заряду при граничних температурах","50, не менше"],["Робоча температура","−25…+40 °C"],["Гранична температура при експлуатації","−30…+45 °C"],["Температура зберігання й транспортування","−30…+50 °C"],["Ступінь захисту","IP65"],["Габарити без зарядного пристрою","185 × 74 × 38 мм"],["Вага машинки","до 0,5 кг"],["Вага комплекту без документації","до 0,65 кг"],["Акумулятор","LiFePO4, заряд 5 В Type-C"]],"kit":["Машинка підривна «ВИХОР»","Мережевий зарядний пристрій","Автомобільний зарядний пристрій","Зарядний кабель","Чохол: cordura 1000D, кріплення MOLLE, кишеня для кабелю","Експлуатаційна документація"],"kitNote":"Постачається в картонній коробці або в пластиковій транспортувальній валізі, залежно від комплектації.","warranty":[["36","місяців гарантії від дати приймання"],["ТУ У","27.9-30847608-007:2020"],["Україна","розробка й виробництво ТОВ «Електрогідравліка»"]],"access":"Працювати з машинкою можуть лише особи, які мають допуск до роботи з вибуховими матеріалами, пройшли навчальний курс щодо роботи з приладом і допущені до таких робіт відповідними наказами.","related":["s2","kratos","petd","cerber"],"nameWith":"ВИХОРОМ"},"mini":{"name":"ВИХОР-MINI","type":"Компактна машинка підривна","price":5880,"img":"p-mini.webp","slug":"vihor-mini"},"s2":{"name":"СЕНСОР-2","type":"Вимірювач опору мережі","price":10200,"img":"p-s2.webp","slug":"sensor-2","why":"Перевірити опір мережі перед підривом"},"kratos":{"name":"КРАТОС","type":"Грозозахисний пристрій","price":576,"img":"p-kratos.webp","slug":"kratos","why":"Захистити мережу від наведеної напруги"},"petd":{"name":"ПЕТД-200","type":"Котушка, 60 або 120 м","price":720,"from":1,"img":"p-petd.webp","slug":"kotushka-petd-200-120-m","why":"Прокласти магістраль"},"cerber":{"name":"ЦЕРБЕР","type":"Комутуючий пристрій","price":1980,"img":"p-cerber.webp","slug":"cerberus","why":"Працює з ВИХОР і ВИХОР-MINI"}}/*END*/;
+ const D=/*DATA*/{"vykhor":{"name":"ВИХОР","type":"Машинка підривна","cat":["Машинки підривні","/shop/cat/vibuhovi-priladi"],"lead":"Переносна машинка для ініціювання електродетонаторів нормальної чутливості. Перевіряє цілісність мережі, керується однією рукою і дає 200 підривів від одного заряду.","price":19998,"badges":["Топ продажів","Кодифіковано"],"hero":"p-vykhor-hero.webp","chips":["Гарантія 36 місяців","IP65","Type-C 5 В"],"figs":[["50","ЕД","послідовно в одній мережі"],["400","В","максимальна напруга розряду"],["200","","підривів від одного заряду АКБ"],["150","Ом","макс. опір мережі, від 2,4 Ом"]],"how":{"title":"Дві кнопки. Одна рука.","lead":"Кнопки «ЗАРЯД ТРИМАТИ» і «ПІДРИВ» на лівому боці розділені накладкою: середній палець тримає заряд, вказівний підриває. Друга рука вільна.","img":"b-hands.webp","steps":[{"k":"Перевірити","d":"Кнопка «АКБ/МЕРЕЖА» зверху: індикатори покажуть рівень заряду АКБ і цілісність мережі.","led":{"net":1,"bat":4},"btn":"top"},{"k":"Зарядити","d":"Затисніть «ЗАРЯД ТРИМАТИ». Машинка заряджає бойовий конденсатор.","led":{"pwr":1},"btn":"chg"},{"k":"Готовність","d":"Світяться «ГОТОВ» і «ЖИВЛЕННЯ», машинка вібрує. Заряд тримаєте далі.","led":{"rdy":1,"pwr":1},"vib":1,"btn":"chg"},{"k":"Підрив","d":"Не відпускаючи «ЗАРЯД ТРИМАТИ», натисніть «ПІДРИВ».","led":{"rdy":1,"pwr":1},"btn":"fire","boom":1}],"cancel":"Передумали — просто відпустіть «ЗАРЯД ТРИМАТИ». Конденсатор розрядиться на баластний резистор, підриву не буде.","face":"pv-vykhor-face.webp"},"specs":[["Макс. кількість ЕД, з'єднаних послідовно","50 шт"],["Макс. кількість ЕД, з'єднаних паралельно (опір ≤ 40 Ом)","4 шт"],["Діапазон опору електровибухової мережі","2,4–150 Ом"],["Максимальна напруга розряду","400 В ± 10%"],["Підривів від одного заряду АКБ, нормальні умови","200"],["Підривів від одного заряду при граничних температурах","50, не менше"],["Робоча температура","−25…+40 °C"],["Гранична температура при експлуатації","−30…+45 °C"],["Температура зберігання й транспортування","−30…+50 °C"],["Ступінь захисту","IP65"],["Габарити без зарядного пристрою","185 × 74 × 38 мм"],["Вага машинки","до 0,5 кг"],["Вага комплекту без документації","до 0,65 кг"],["Акумулятор","LiFePO4, заряд 5 В Type-C"]],"kit":["Машинка підривна «ВИХОР»","Мережевий зарядний пристрій","Автомобільний зарядний пристрій","Зарядний кабель","Чохол: cordura 1000D, кріплення MOLLE, кишеня для кабелю","Експлуатаційна документація"],"kitNote":"Постачається в картонній коробці або в пластиковій транспортувальній валізі, залежно від комплектації.","warranty":[["36","місяців гарантії від дати приймання"],["ТУ У","27.9-30847608-007:2020"],["Україна","розробка й виробництво ТОВ «Електрогідравліка»"]],"access":"Працювати з машинкою можуть лише особи, які мають допуск до роботи з вибуховими матеріалами, пройшли навчальний курс щодо роботи з приладом і допущені до таких робіт відповідними наказами.","related":["s2","kratos","petd","cerber"],"nameWith":"ВИХОРОМ","specLead":"Зроблена для поля: метал, поліуретан і захист IP65. Усі цифри з експлуатаційної документації. Машинка не підлягає метрологічному обслуговуванню.","tiles":[{"f":"IP65","t":"Захист корпусу","d":"Пил і струмені води не страшні. Працює при вологості повітря до 98%.","img":"pv-vykhor-field.webp","wide":1},{"f":"50","u":"ЕД","t":"Послідовно в одній мережі","d":"Або до 4 паралельно, якщо опір мережі не більше 40 Ом."},{"f":"400","u":"В","t":"Напруга розряду","d":"± 10%. Опір мережі від 2,4 до 150 Ом."},{"f":"200","t":"Підривів від одного заряду","d":"За нормальних умов. При граничних температурах не менше 50."},{"f":"−25…+40","u":"°C","t":"Робоча температура","d":"Гранична при експлуатації −30…+45 °C, зберігання −30…+50 °C."},{"f":"5","u":"В","t":"Заряд від Type-C","d":"АКБ LiFePO4. Повний заряд до півтори години, при температурі вище 0 °C."},{"f":"0,5","u":"кг","t":"Вага машинки","d":"185 × 74 × 38 мм. Увесь комплект без документації до 0,65 кг.","img":"b-hands.webp"},{"f":"ADC-10","t":"Литий алюмінієвий корпус","d":"Корпус зі сплаву ADC-10, захисні накладки й бампер з поліуретану.","img":"pv-vykhor-top.webp"},{"f":"2","t":"Пружинні клеми","d":"Внизу корпусу, прикриті бампером. Дроти мережі затискаються без інструмента.","img":"pv-vykhor-terminals.webp"}]},"mini":{"name":"ВИХОР-MINI","type":"Компактна машинка підривна","price":5880,"img":"p-mini.webp","slug":"vihor-mini"},"s2":{"name":"СЕНСОР-2","type":"Вимірювач опору мережі","price":10200,"img":"p-s2.webp","slug":"sensor-2","why":"Перевірити опір мережі перед підривом"},"kratos":{"name":"КРАТОС","type":"Грозозахисний пристрій","price":576,"img":"p-kratos.webp","slug":"kratos","why":"Захистити мережу від наведеної напруги"},"petd":{"name":"ПЕТД-200","type":"Котушка, 60 або 120 м","price":720,"from":1,"img":"p-petd.webp","slug":"kotushka-petd-200-120-m","why":"Прокласти магістраль"},"cerber":{"name":"ЦЕРБЕР","type":"Комутуючий пристрій","price":1980,"img":"p-cerber.webp","slug":"cerberus","why":"Працює з ВИХОР і ВИХОР-MINI"}}/*END*/;
  const slugMap={};for(const k in D)slugMap[D[k].slug||k]=k;
  const id=(host&&host.dataset.slug)||slugMap[urlSlug]||urlSlug;
  const P=D[id];if(!P||!P.specs)return;
@@ -197,42 +197,40 @@ sec,section{display:block;position:relative}
 .ptag{position:absolute;top:18px;left:18px;font:500 11px/1 var(--mono);padding:8px 12px;border-radius:999px;background:rgba(10,10,10,.72);backdrop-filter:blur(10px);color:#CFCFCB;transition:background .3s,color .3s}
 .ptag.r{background:var(--r);color:#fff}
 
-/* FEATURES (light bento) */
-#feats{padding:clamp(80px,9vw,140px) 0}
-#feats .top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:36px}
-#feats h2{font-size:clamp(56px,6vw,104px)}
-.bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(220px,auto);gap:16px}
-.ft{position:relative;border-radius:28px;overflow:hidden;background:#fff;display:flex;flex-direction:column;min-height:420px}
-.ft .im{position:relative;flex:1;min-height:200px;overflow:hidden;background:#DCDCD7}
-.ft .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--out)}
-.ft:hover .im img{transform:scale(1.04)}
-.ft .tx{padding:22px 24px 24px}
-.ft h3{font-size:clamp(30px,2.4vw,38px)}
-.ft p{margin-top:8px;font-size:14px;color:#55554F}
-.ft.fig{background:var(--k);color:#fff;justify-content:space-between}
-.ft.fig .big{padding:28px 24px 0;font:900 clamp(110px,10vw,170px)/.8 var(--hd);color:var(--r)}
-.ft.fig p{color:var(--t2)}
-.ft.wide{grid-column:span 2;grid-row:span 2}
-.ft.wide .im{min-height:420px}
-.ft.wide .tx{position:absolute;left:0;right:0;bottom:0;color:#fff;background:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,0));padding:80px 28px 28px}
-.ft.wide p{color:rgba(255,255,255,.8);max-width:46ch}
-.ft.wide h3{font-size:clamp(40px,3.6vw,60px)}
-
-/* SPECS */
+/* SPECS: tiles or list */
 #specs{padding:clamp(80px,9vw,140px) 0}
-#specs .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(32px,5vw,90px)}
-#specs h2{font-size:clamp(44px,4.6vw,78px)}
-#specs .side{align-self:start;position:sticky;top:calc(var(--hh) + 40px)}
-#specs .side .lead{margin-top:20px;font-size:14px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-tr{border-bottom:1px solid var(--ln)}
-tr:first-child{border-top:1px solid var(--ln)}
-td{padding:16px 0;vertical-align:baseline}
-td:first-child{color:var(--t2);padding-right:20px}
-td:last-child{text-align:right;font:500 15px/1.4 var(--mono);white-space:nowrap;color:#fff}
-tr{transition:background .2s}tr:hover{background:#111}
-.acc{margin-top:28px;font-size:13px;color:var(--t3);max-width:70ch;display:flex;gap:12px}
-.acc b{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid #444;display:grid;place-items:center;font:600 12px/1 var(--bd);color:var(--t2)}
+#specs .top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px 40px;flex-wrap:wrap;margin-bottom:36px}
+#specs h2{font-size:clamp(56px,6vw,104px)}
+#specs .top .lead{margin-top:18px}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:#DCDCD7;gap:2px;flex:none}
+.seg button{all:unset;cursor:pointer;height:40px;padding:0 20px;border-radius:999px;font:500 14px/40px var(--bd);color:#55554F;transition:background .25s,color .25s}
+.seg button[aria-pressed=true]{background:var(--k);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--r);outline-offset:2px}
+.view{display:none}.view.on{display:block;animation:vin .6s var(--out)}.tiles.view.on{display:grid}
+@keyframes vin{from{opacity:0;transform:translateY(14px)}}
+.tiles{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(300px,auto);gap:16px}
+.tl{position:relative;border-radius:28px;overflow:hidden;background:radial-gradient(120% 90% at 80% 0%,#1d1d1d,#0b0b0b 70%);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;min-height:300px;isolation:isolate}
+.tl.wide{grid-column:span 2;grid-row:span 2}
+.tl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.2s var(--out)}
+.tl:hover img{transform:scale(1.04)}
+.tl.im::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.35) 45%,rgba(0,0,0,0) 70%)}
+.tl .tx{padding:22px 24px 24px}
+.tl b{display:block;font:900 clamp(52px,4.6vw,76px)/.86 var(--hd);text-transform:uppercase}
+.tl b small{font-size:.42em;margin-left:6px;color:rgba(255,255,255,.7)}
+.tl:not(.im) b{color:var(--r);font-size:clamp(72px,6.4vw,110px)}
+.tl.wide b{font-size:clamp(90px,9vw,150px)}
+.tl.sm b{font-size:clamp(48px,4.2vw,70px)}
+.tl h3{font:600 15px/1.3 var(--bd);text-transform:none;margin-top:12px}
+.tl p{margin-top:4px;font-size:13.5px;color:rgba(255,255,255,.72);max-width:44ch}
+.list table{width:100%;border-collapse:collapse;font-size:15px}
+.list tr{border-bottom:1px solid #D2D2CC;transition:background .2s}
+.list tr:first-child{border-top:1px solid #D2D2CC}
+.list tr:hover{background:#E2E2DD}
+.list td{padding:16px 0;vertical-align:baseline}
+.list td:first-child{color:#55554F;padding-right:20px}
+.list td:last-child{text-align:right;font:500 15px/1.4 var(--mono);white-space:nowrap;color:var(--k)}
+.acc{margin-top:28px;font-size:13px;color:#6B6B66;max-width:70ch;display:flex;gap:12px}
+.acc b{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid #9A9A94;display:grid;place-items:center;font:600 12px/1 var(--bd);color:#55554F}
 
 /* KIT + WARRANTY */
 #kit{padding:0 0 clamp(80px,9vw,140px)}
@@ -291,7 +289,7 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media(max-width:1100px){
- .bento{grid-template-columns:repeat(2,1fr)}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
  .rl{grid-template-columns:repeat(2,1fr)}
  #figs .wrap{grid-template-columns:repeat(2,1fr)}
  .fg:nth-child(3){border-left:0;padding-left:0}
@@ -308,14 +306,13 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
  .crumb{margin-bottom:18px}
  .hx{max-width:none;padding:0 0 20px}
  .scroll{display:none}
- #how .wrap,#specs .wrap,#kit .wrap{grid-template-columns:1fr}
- #specs h2,#specs .side{position:static}
+ #how .wrap,#kit .wrap{grid-template-columns:1fr}
  .viz{justify-self:stretch;max-height:none}
- td:last-child{white-space:normal}
+ .list td:last-child{white-space:normal}
 }
 @media(max-width:600px){
- .bento,.rl{grid-template-columns:1fr}
- .ft.wide{grid-column:auto;grid-row:auto}
+ .tiles,.rl{grid-template-columns:1fr}
+ .tl.wide{grid-column:auto;grid-row:auto;min-height:420px}
  .fg{padding:28px 16px 26px}.fg:nth-child(odd){padding-left:0}
  .bb{left:12px;right:12px;transform:translateY(140%);gap:10px}.bb.on{transform:none}
  .bb span{display:none}
@@ -362,15 +359,12 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
  </div>
 </div></section>
 
-<section id="feats" class="lt"><div class="wrap">
- <div class="top"><h2><span class="mask"><span>Зроблена для поля</span></span></h2><p class="lead rv d1">Метал, поліуретан і захист IP65. Машинку возять у чохлі на спорядженні, кидають у кейс і працюють нею в рукавицях.</p></div>
- <div class="bento">${P.feats.map((f,i)=>f.fig?`<article class="ft fig rv d${i%4}"><div class="big">${f.fig}</div><div class="tx"><h3>${f.t}</h3><p>${f.d}</p></div></article>`:`<article class="ft${f.wide?' wide':''} rv d${i%4}"><div class="im"><img src="${img(f.img)}" alt="${f.t}" loading="lazy"></div><div class="tx"><h3>${f.t}</h3><p>${f.d}</p></div></article>`).join('')}</div>
-</div></section>
-
-<section id="specs"><div class="wrap">
- <div class="side"><h2><span class="mask"><span>Характеристики</span></span></h2><p class="lead rv d1">З експлуатаційної документації. Машинка не підлягає метрологічному обслуговуванню.</p></div>
- <div><table class="rv d1">${P.specs.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
- <p class="acc rv"><b>!</b>${P.access}</p></div>
+<section id="specs" class="lt"><div class="wrap">
+ <div class="top"><div><h2><span class="mask"><span>Характеристики</span></span></h2><p class="lead rv d1">${P.specLead}</p></div>
+  <div class="seg rv d2" role="group" aria-label="Вигляд"><button type="button" data-v="tiles" aria-pressed="true">Плитки</button><button type="button" data-v="list" aria-pressed="false">Список</button></div></div>
+ <div class="view tiles on" data-view="tiles">${P.tiles.map((t,i)=>`<article class="tl${t.img?' im':''}${t.wide?' wide':''}${t.f.length>5?' sm':''} rv d${i%4}">${t.img?`<img src="${img(t.img)}" alt="${t.t}" loading="lazy">`:''}<div class="tx"><b>${t.f}${t.u?`<small>${t.u}</small>`:''}</b><h3>${t.t}</h3><p>${t.d}</p></div></article>`).join('')}</div>
+ <div class="view list" data-view="list"><table>${P.specs.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>
+ <p class="acc rv"><b>!</b>${P.access}</p>
 </div></section>
 
 <section id="kit"><div class="wrap">
@@ -425,6 +419,9 @@ new IntersectionObserver(es=>{inView=es[0].isIntersecting;if(inView)step(cur<0?0
 const bb=$('.bb');
 new IntersectionObserver(es=>{const on=!es[0].isIntersecting&&es[0].boundingClientRect.top<0;bb.classList.toggle('on',on);bb.setAttribute('aria-hidden',!on);bb.querySelector('button').tabIndex=on?0:-1},{threshold:0}).observe($('#hero'));
 new IntersectionObserver(es=>{if(es[0].isIntersecting)bb.classList.remove('on')},{threshold:.3}).observe($('#cta'));
+
+/* specs view toggle */
+const segB=$$('.seg button');segB.forEach(b=>b.addEventListener('click',()=>{segB.forEach(x=>x.setAttribute('aria-pressed',x==b));$$('.view').forEach(v=>v.classList.toggle('on',v.dataset.view==b.dataset.v));$$('.view.on .rv').forEach(e=>e.classList.add('in'))}));
 
 /* header tone: transparent over the top of the hero, then matches the section under it */
 const secs=$$('section'),hh=()=>window.EG_HDR&&EG_HDR.height?EG_HDR.height():76;let lastT='';
