@@ -173,11 +173,15 @@ sec,section{display:block;position:relative}
 .lp.on{opacity:1}
 .lp.blink{animation:bl2 .6s steps(2) infinite}
 @keyframes bl2{50%{opacity:.08}}
-.pb{position:absolute;width:7.2%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;opacity:0;transition:opacity .35s;pointer-events:none;--c:255,255,255;
- background:radial-gradient(circle,rgba(var(--c),.38) 0%,rgba(var(--c),.16) 45%,rgba(var(--c),0) 72%);box-shadow:0 0 0 2px rgba(var(--c),.85),0 0 22px 6px rgba(var(--c),.45)}
+.pb{position:absolute;width:6.4%;aspect-ratio:.82;transform:translate(-50%,-50%);border-radius:50%;opacity:0;transition:opacity .35s;pointer-events:none;--c:255,255,255;mix-blend-mode:screen;
+ background:radial-gradient(50% 50% at 46% 40%,rgba(var(--c),.95) 0%,rgba(var(--c),.55) 38%,rgba(var(--c),.12) 70%,rgba(var(--c),0) 100%);filter:blur(.6px)}
+.pb::after{content:"";position:absolute;inset:-90%;border-radius:50%;background:radial-gradient(circle,rgba(var(--c),.32) 0%,rgba(var(--c),.1) 40%,rgba(var(--c),0) 68%);filter:blur(6px)}
 .pb.fire{--c:255,40,50}
-.pb.on{opacity:1;animation:glow 1.6s ease-in-out infinite}
-@keyframes glow{50%{box-shadow:0 0 0 2px rgba(var(--c),.6),0 0 32px 10px rgba(var(--c),.6)}}
+.pb:not(.fire){--c:235,240,255}
+.pb.on{opacity:1;animation:hold 2.4s ease-in-out infinite}
+.pb.fire.on{animation:press 1.8s ease-in-out infinite}
+@keyframes hold{50%{filter:blur(.6px) brightness(1.35)}}
+@keyframes press{0%,40%,100%{transform:translate(-50%,-50%) scale(1);filter:blur(.6px) brightness(1)}12%{transform:translate(-50%,-46%) scale(.93);filter:blur(.6px) brightness(1.5)}24%{transform:translate(-50%,-50%) scale(1);filter:blur(.6px) brightness(1)}}
 .flash{position:absolute;inset:0;background:radial-gradient(70% 50% at 20% 50%,rgba(243,0,27,.45),transparent 70%);opacity:0;pointer-events:none}
 .viz.boom .flash{animation:fl 1.2s ease-out}
 @keyframes fl{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
