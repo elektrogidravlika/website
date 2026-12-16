@@ -1,7 +1,7 @@
 /* EG boot loader: the only file Weblium pastes. It asks version.json (cache-busted) which release is current
-   and loads header.js + home.js of exactly that release, so users never get a half-updated mix. */
+   and loads header.js + home.js + fx.js of exactly that release, so users never get a half-updated mix. */
 (()=>{
 const BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
-const load=v=>['header.js','home.js'].forEach(f=>{const s=document.createElement('script');s.src=BASE+f+(v?'?v='+v:'');s.async=false;document.head.appendChild(s);});
+const load=v=>['header.js','home.js','fx.js'].forEach(f=>{const s=document.createElement('script');s.src=BASE+f+(v?'?v='+v:'');s.async=false;document.head.appendChild(s);});
 fetch(BASE+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>load(j.v)).catch(()=>load(''));
 })();
