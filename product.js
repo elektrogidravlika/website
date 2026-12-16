@@ -29,6 +29,9 @@ function ld(){for(const s of document.querySelectorAll('script[type="application
  const slugMap={};for(const k in D)slugMap[D[k].slug||k]=k;
  const id=(host&&host.dataset.slug)||slugMap[urlSlug]||urlSlug;
  const P=D[id];if(!P||!P.specs)return;
+ /* test mode: a product not marked "live" shows only to whoever opened the page with ?egtest (remembered in this browser; ?egtest=0 turns it off) */
+ let test=false;try{const m=location.search.match(/[?&]egtest(=0)?/);if(m)localStorage.setItem('egtest',m[1]?'':'1');test=!!localStorage.getItem('egtest')}catch(e){}
+ if(!P.live&&!test&&!(host&&host.dataset.slug))return;
  if(!host){ /* site-wide mode: put the block above Weblium's product block */
   const nb=nativeBtn();const w=nb&&nb.closest('.w-block-wrapper');if(!w)return;
   host=document.createElement('div');host.id='eg-product';w.parentNode.insertBefore(host,w);
