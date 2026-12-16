@@ -265,13 +265,12 @@ sec,section{display:block;position:relative}
 .tl.ic h3{font:400 12.5px/1.3 var(--bd);color:#5F5F5A;margin-top:6px}
 .tl.ic:hover{background:var(--k);color:#fff}.tl.ic:hover .i{background:#222}.tl.ic:hover .i svg{stroke:#fff}.tl.ic:hover h3{color:#A3A3A0}
 @container (max-height:80px){.tl.ic h3{display:none}}
-.list table{width:100%;border-collapse:collapse;font-size:15px}
-.list tr{border-bottom:1px solid #D2D2CC;transition:background .2s}
-.list tr:first-child{border-top:1px solid #D2D2CC}
-.list tr:hover{background:#E2E2DD}
-.list td{padding:16px 0;vertical-align:baseline}
-.list td:first-child{color:#55554F;padding-right:20px}
-.list td:last-child{text-align:right;font:500 15px/1.4 var(--mono);white-space:nowrap;color:var(--k)}
+.lg{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--n),auto);grid-auto-flow:column;column-gap:56px}
+.lr{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:13px 10px;margin:0 -10px;border-bottom:1px solid #D2D2CC;border-radius:8px;transition:background .2s}
+.lg{border-top:1px solid #D2D2CC}
+.lr:hover{background:#E2E2DD}
+.lr span{color:#55554F;font-size:14.5px;line-height:1.4}
+.lr b{font:500 14.5px/1.4 var(--mono);white-space:nowrap;color:var(--k);text-align:right}
 .acc{margin-top:28px;font-size:13px;color:#6B6B66;max-width:70ch;display:flex;gap:12px}
 .acc b{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid #9A9A94;display:grid;place-items:center;font:600 12px/1 var(--bd);color:#55554F}
 
@@ -286,7 +285,7 @@ sec,section{display:block;position:relative}
 .box .note{margin-top:18px;font-size:13.5px;color:var(--t2)}
 .box.w{display:flex;flex-direction:column;gap:0;background:none;border-color:#262626}
 .box.w{position:relative;overflow:hidden}
-.box.w .bg36{position:absolute;right:-6px;top:-18px;font:900 clamp(200px,17vw,260px)/.8 var(--hd);color:transparent;-webkit-text-stroke:1.5px #2c2c2c;pointer-events:none;z-index:0}
+.box.w .bg36{position:absolute;right:-6px;top:-18px;font:900 clamp(200px,17vw,260px)/.8 var(--hd);color:#1A1A1A;pointer-events:none;z-index:0}
 .box.w>*{position:relative;z-index:1}
 .wr{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--ln)}
 .wr svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -359,7 +358,8 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
  .scroll{display:none}
  #how .wrap,#kit .wrap{grid-template-columns:1fr}
  .viz{justify-self:stretch;max-height:none}
- .list td:last-child{white-space:normal}
+ .lg{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none}
+ .lr b{white-space:normal}
 }
 @media(max-width:600px){
  .rl{grid-template-columns:1fr}
@@ -415,7 +415,7 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
  <div class="top"><div><h2><span class="mask"><span>Характеристики</span></span></h2><p class="lead rv d1">${P.specLead}</p></div>
   <div class="seg rv d2" role="group" aria-label="Вигляд"><i class="th"></i><button type="button" data-v="tiles" aria-pressed="true">Плитки</button><button type="button" data-v="list" aria-pressed="false">Список</button></div></div>
  <div class="view tiles on ${P.grid||'gE uni'}" data-view="tiles">${P.tiles.map((t,i)=>`<article class="tl${t.img?' im':' ic'}${t.f.length>5?' sm':t.f.length>3?' md':''} rv d${i%4}" style="grid-area:${t.id}">${t.img?`<img src="${img(t.img)}" alt="${t.t}" loading="lazy"${t.pos?` style="object-position:${t.pos}"`:''}>`:`<span class="i"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[t.ic]||''}</svg></span>`}<div class="tx"><b>${t.f}${t.u?`<small>${t.u}</small>`:''}</b><h3>${t.t}</h3>${t.d?`<p>${t.d}</p>`:''}</div></article>`).join('')}</div>
- <div class="view list" data-view="list"><table>${P.specs.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>
+ <div class="view list" data-view="list"><div class="lg" style="--n:${Math.ceil(P.specs.length/2)}">${P.specs.map(r=>`<div class="lr"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div></div>
  <p class="acc rv"><b>!</b>${P.access}</p>
 </div></section>
 
@@ -491,7 +491,7 @@ segB.forEach(b=>b.addEventListener('click',async()=>{const cur=$('.view.on'),nx=
  cur.classList.remove('on');nx.style.animation='none';nx.classList.add('on');$$('.view.on .rv').forEach(e=>e.classList.add('in'));
  if(!RM){const h1=nx.offsetHeight,T=nx.classList.contains('tiles');
   nx.animate([{height:h0+'px',overflow:'hidden'},{height:h1+'px',overflow:'hidden'}],{duration:560,easing:OUT});
-  (T?[...nx.children]:[...nx.querySelectorAll('tr')]).forEach((e,i)=>e.animate(T?[{opacity:0,transform:'translateY(22px) scale(.94)'},{opacity:1,transform:'none'}]:[{opacity:0,transform:'translateX(-20px)'},{opacity:1,transform:'none'}],{duration:560,delay:i*(T?40:28),easing:OUT,fill:'backwards'}))}
+  (T?[...nx.children]:[...nx.querySelectorAll('.lr')]).forEach((e,i)=>e.animate(T?[{opacity:0,transform:'translateY(22px) scale(.94)'},{opacity:1,transform:'none'}]:[{opacity:0,transform:'translateX(-20px)'},{opacity:1,transform:'none'}],{duration:560,delay:i*(T?40:28),easing:OUT,fill:'backwards'}))}
  busy=0}));
 
 /* header tone: transparent over the top of the hero, then matches the section under it */
