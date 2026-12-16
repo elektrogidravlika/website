@@ -198,8 +198,8 @@ addEventListener('wheel',e=>{
  if(busy||trk._busy)return;
  const dy=dy0;if(Math.abs(dy)<4)return;
  const d=dy>0?1:-1,i=active;
- /* catalog: wheel drives the horizontal track first */
- if(secs[i].id=='line'&&Math.abs(scrollY-tops[i])<6){
+ /* catalog: wheel over the cards strip drives it sideways; elsewhere goes to the next screen */
+ if(secs[i].id=='line'&&Math.abs(scrollY-tops[i])<6&&e.composedPath().includes(trk)){
   const max=trk.scrollWidth-trk.clientWidth;
   if((d>0&&trk.scrollLeft<max-2)||(d<0&&trk.scrollLeft>2)){trkTo(trk.scrollLeft+d*stepW()*2);return}
  }
