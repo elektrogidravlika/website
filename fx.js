@@ -24,9 +24,8 @@ document.addEventListener('click',e=>{
  if(reduce||!im||!im.complete){return} /* plain navigation */
  e.preventDefault();
  const r=im.getBoundingClientRect(),W=innerWidth,H=innerHeight;
- const hh=window.EG_HDR&&EG_HDR.height?EG_HDR.height():(W<=1000?64:76);
- /* must match product.js hero .shot: right 58% x (100vh - header) on desktop, square full width on narrow */
- const T=W>900?{x:W*.42,y:hh,w:W*.58,h:H-hh}:{x:0,y:hh,w:W,h:W};
+  /* must match product.js hero .shot (header floats over it): right 58% x full height on desktop, square full width on narrow */
+ const T=W>900?{x:W*.42,y:0,w:W*.58,h:H}:{x:0,y:0,w:W,h:W};
  cover=document.createElement('div');
  cover.style.cssText='position:fixed;inset:0;z-index:2147483646;background:#0A0A0A;opacity:0;pointer-events:all';
  const cl=document.createElement('div');

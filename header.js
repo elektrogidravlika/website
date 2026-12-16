@@ -62,13 +62,15 @@ bg.addEventListener('click',()=>{const o=h.classList.toggle('open');bg.setAttrib
 
 /* home block present -> transparent header over its screens; elsewhere solid + spacer */
 const home=()=>document.getElementById('eg-home');
+/* pages that draw their own dark first screen under the header (product pages) set window.EG_HDR_OVERLAY */
+const ovl=()=>home()||window.EG_HDR_OVERLAY;
 let tone=null,spacer=null;
 function setTone(t){if(t===tone)return;tone=t;h.classList.toggle('solid',t=='solid');h.classList.toggle('lt',t=='lt')}
 /* wide screens: on the home page the header is zoomed like the home block (design size 1536x860) */
 window.EG_K=()=>Math.max(1,Math.min(2.2,innerWidth/1536,innerHeight/860));
 function mode(){
  const K=home()&&!matchMedia('(pointer: coarse)').matches?EG_K():1;host.style.zoom=K===1?'':K;
- if(home()){if(spacer){spacer.remove();spacer=null}if(tone==null)setTone('dk')}
+ if(ovl()){if(spacer){spacer.remove();spacer=null}if(tone==null||(!home()&&tone=='solid'&&!window.EG_HDR_TONED))setTone('dk')}
  else{setTone('solid');if(!spacer){spacer=document.createElement('div');spacer.style.height='76px';spacer.className='eg-hdr-sp';host.after(spacer)}spacer.style.height=(innerWidth<=1000?64:76)+'px'}
 }
 /* in-page links: /#about etc. go to the home block's screens */
@@ -79,7 +81,7 @@ root.addEventListener('click',e=>{
 });
 root.addEventListener('click',e=>{if(e.target.closest('.mm a'))h.classList.remove('open')});
 /* fallback tone on pages without the home block: none needed (solid) */
-window.EG_HDR={tone:t=>{if(home())setTone(t)},el:host,height:()=>innerWidth<=1000?64:76};
+window.EG_HDR={tone:t=>{if(ovl()){window.EG_HDR_TONED=1;setTone(t)}},mode:()=>mode(),el:host,height:()=>innerWidth<=1000?64:76};
 document.body.prepend(host);mode();addEventListener('resize',mode);
 document.addEventListener('DOMContentLoaded',mode);addEventListener('load',mode);
 })();
