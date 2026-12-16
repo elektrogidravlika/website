@@ -128,7 +128,8 @@ sec,section{display:block;position:relative}
 
 /* HOW */
 #how{padding:clamp(80px,10vw,150px) 0}
-#how .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,5vw,90px);align-items:center}
+#how .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,5vw,90px);align-items:start}
+#how .viz{position:sticky;top:calc(var(--hh) + 24px)}
 #how h2{font-size:clamp(56px,6vw,104px)}
 #how .lead{margin-top:22px}
 .steps{list-style:none;margin:38px 0 0;padding:0;border-top:1px solid var(--ln)}
