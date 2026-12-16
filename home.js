@@ -198,8 +198,10 @@ $('#dots').innerHTML=secs.map((s,i)=>`<button data-i="${i}" aria-label="${s.data
 $('#dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
 let raf;addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(paint)},{passive:true});
 addEventListener('resize',layout);new ResizeObserver(()=>layout()).observe(document.body);
+/* a site popup (Weblium cart etc.) under the cursor: let it scroll natively */
+const inPopup=e=>{for(const n of e.composedPath()){if(!(n instanceof Element))continue;if(n.id=='eg-home')return false;if(n.id!='eg-hdr'&&getComputedStyle(n).position=='fixed')return true}return false};
 addEventListener('wheel',e=>{
- if(flow||e.ctrlKey)return;
+ if(flow||e.ctrlKey||inPopup(e))return;
  const dy0=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;
  const last=tops[tops.length-1],y=scrollY,vh=innerHeight;
  /* above the block: native scroll until its top is close, then snap in */
@@ -220,7 +222,7 @@ addEventListener('wheel',e=>{
  go(i+d);
 },{passive:false});
 addEventListener('keydown',e=>{
- if(flow||e.target.closest&&e.target.closest('input,textarea'))return;
+ if(flow||e.target.closest&&e.target.closest('input,textarea')||inPopup(e))return;
  if(scrollY<tops[0]-2||scrollY>tops[tops.length-1]+2)return;
  const k=e.key;
  if(['ArrowDown','PageDown'].includes(k)||(k==' '&&!e.target.closest&&e.target.closest('button,a'))){e.preventDefault();if(!busy)go(active+1)}
