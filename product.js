@@ -145,6 +145,13 @@ sec,section{display:block;position:relative}
 #how .viz{position:sticky;top:calc(var(--hh) + 24px)}
 #how h2{font-size:clamp(56px,6vw,104px)}
 #how .lead{margin-top:22px}
+@media(min-width:1101px){#how{padding:calc(var(--hh) + 28px) 0 48px;min-height:100vh;display:flex;align-items:center}
+ #how .wrap{align-items:center}
+ #how h2{font-size:clamp(48px,4.3vw,78px)}
+ #how .lead{margin-top:16px;font-size:15px}
+ #how .steps{margin-top:24px}#how .steps button{padding:12px 0}#how .steps h3{font-size:clamp(24px,2vw,30px)}
+ #how .cancel{margin-top:16px;font-size:13px}
+ #how .viz{top:calc(var(--hh) + 16px);width:min(100%,calc((100vh - var(--hh) - 76px)*1186/1379))}}
 .steps{list-style:none;margin:38px 0 0;padding:0;border-top:1px solid var(--ln)}
 .steps li{border-bottom:1px solid var(--ln)}
 .steps button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:44px 1fr;gap:0 16px;width:100%;padding:18px 0;cursor:pointer;position:relative}
