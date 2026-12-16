@@ -399,6 +399,10 @@ ${rel.length?`<section id="rel" class="lt"><div class="wrap">
 </div>
 <div class="bb" aria-hidden="true"><b>${P.name}</b><span>${uah(price)}</span><button class="btn red" data-buy tabindex="-1">Купити</button></div>
 <div class="toast" role="status"></div>`;
+/* wide screens: zoom the whole block like the home page (design 1536x860), vw/vh rewritten to unzoomed units */
+{const st=root.querySelector('style');st.textContent=st.textContent.replace(/(\d*\.?\d+)(s|d)?v([wh])\b/g,(m,n,_,a)=>`calc(${n}*var(--u${a}))`);
+ const zk=()=>{const K=matchMedia('(pointer: coarse)').matches?1:(window.EG_K?EG_K():Math.max(1,Math.min(2.2,innerWidth/1536,innerHeight/860)));host.style.zoom=K===1?'':K;host.style.setProperty('--uw',innerWidth/K/100+'px');host.style.setProperty('--uh',innerHeight/K/100+'px');host.style.setProperty('--K',K)};
+ zk();addEventListener('resize',zk)}
 
 const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
 const eg=$('.eg');
