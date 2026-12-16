@@ -238,6 +238,10 @@ sec,section{display:block;position:relative}
 .tiles.gB{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));grid-template-areas:"ip ip b200 b200 ed par" "ip ip b200 b200 ohm t" "ts usb v400 v400 adc adc" "hr kg v400 v400 dim kl";grid-auto-rows:auto;height:max(480px,calc(100vh - 300px))}
 .tiles.gC{grid-template-columns:repeat(20,minmax(0,1fr));grid-template-rows:1.5fr 1fr 1fr;grid-template-areas:"ip ip ip ip ip b200 b200 b200 b200 b200 v400 v400 v400 v400 v400 adc adc adc adc adc" "ed ed ed ed par par par par ohm ohm ohm ohm t t t t ts ts ts ts" "usb usb usb usb hr hr hr hr kg kg kg kg dim dim dim dim kl kl kl kl";grid-auto-rows:auto;height:max(480px,calc(100vh - 300px))}
 .tiles.gD{grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));grid-template-areas:"ip ip b200 b200 ed par ohm" "ip ip b200 b200 t ts usb" "ip ip v400 v400 hr kg adc" "ip ip v400 v400 dim kl adc";grid-auto-rows:auto;height:max(480px,calc(100vh - 300px))}
+.tiles.gE{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));grid-template-areas:"ed ip ohm ohm usb hr" "t t par v400 kg kl" "b200 dim dim ts ts adc";grid-auto-rows:auto;height:max(480px,calc(100vh - 300px))}
+.tiles.gF{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));grid-template-areas:"ed ip par ohm t" "ts usb kg v400 hr" "b200 dim dim kl adc";grid-auto-rows:auto;height:max(480px,calc(100vh - 300px))}
+.tiles.gG{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));grid-template-areas:"ed ip ohm ohm" "par t ts b200" "v400 usb hr kg" "dim dim adc kl";grid-auto-rows:auto;height:max(480px,calc(100vh - 300px))}
+#specs .tiles.uni .tl b{font-size:var(--fs,48px)}
 .tl{position:relative;border-radius:22px;overflow:hidden;background:#0b0b0b;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;container-type:size;min-width:0;min-height:0}
 .tl.im{grid-column:span 2;grid-row:span 2}
 .tiles[class*=" g"] .tl{grid-column:auto;grid-row:auto}
