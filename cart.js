@@ -22,6 +22,8 @@ if(!document.querySelector('link[data-eg-fonts]')){const l=document.createElemen
  l.href='https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600;800;900&family=Geologica:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap';document.head.appendChild(l)}
 
 const css=`
+/* the cart locks page scroll and the scrollbar disappears: keep its place reserved so the page does not jump */
+html{scrollbar-gutter:stable!important}
 .egc-ov{z-index:2147483300!important;background:rgba(0,0,0,.62)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
 .egc{background:#0E0E0E!important;color:#fff!important;border-radius:28px!important;border:1px solid #262626!important;box-shadow:0 40px 120px rgba(0,0,0,.6)!important;font-family:'Geologica',system-ui,sans-serif!important;overflow:hidden}
 .egc *{font-family:'Geologica',system-ui,sans-serif!important;color:inherit;border-color:#262626!important;background-color:transparent!important;box-shadow:none!important}
