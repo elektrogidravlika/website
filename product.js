@@ -38,6 +38,8 @@ function ld(){for(const s of document.querySelectorAll('script[type="application
 })();
 
 function render(D,id,P){
+/* our site header only on pages we actually draw, so other product pages stay untouched */
+if(!window.EG_HDR&&!document.querySelector('script[src*="header.js"]')){const h=document.createElement('script');h.src=BASE+'header.js'+q;document.head.appendChild(h)}
 const root=host.attachShadow({mode:'open'});
 const uah=n=>Math.round(n).toLocaleString('uk-UA').replace(/\s/g,' ')+' ₴';
 const img=f=>BASE+f+q;
