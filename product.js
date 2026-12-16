@@ -227,9 +227,10 @@ sec,section{display:block;position:relative}
 #specs h2{font-size:clamp(56px,6vw,104px)}
 #specs .top .lead{margin-top:18px}
 @media(min-width:1101px){#specs{padding:calc(var(--hh) + 22px) 0 48px}#specs .top{flex-wrap:nowrap;align-items:center;margin-bottom:20px}#specs .top>div{display:flex;align-items:center;gap:36px}#specs h2{font-size:clamp(56px,4.4vw,74px);flex:none}#specs .top .lead{margin:0;font-size:15px;line-height:1.45;max-width:60ch}}
-.seg{display:inline-flex;padding:4px;border-radius:999px;background:#DCDCD7;gap:2px;flex:none}
-.seg button{all:unset;cursor:pointer;height:40px;padding:0 20px;border-radius:999px;font:500 14px/40px var(--bd);color:#55554F;transition:background .25s,color .25s}
-.seg button[aria-pressed=true]{background:var(--k);color:#fff}
+.seg{position:relative;display:inline-flex;padding:3px;border-radius:999px;background:#DCDCD7;flex:none;isolation:isolate}
+.seg .th{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:999px;background:var(--k);z-index:-1;transition:transform .5s var(--out),width .5s var(--out)}
+.seg button{all:unset;cursor:pointer;height:30px;padding:0 14px;border-radius:999px;font:500 13px/30px var(--bd);color:#55554F;transition:color .35s}
+.seg button[aria-pressed=true]{color:#fff}
 .seg button:focus-visible{outline:2px solid var(--r);outline-offset:2px}
 .view{display:none}.view.on{display:block;animation:vin .6s var(--out)}.tiles.view.on{display:grid}
 @keyframes vin{from{opacity:0;transform:translateY(14px)}}
@@ -406,7 +407,7 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
 
 <section id="specs" class="lt"><div class="wrap">
  <div class="top"><div><h2><span class="mask"><span>Характеристики</span></span></h2><p class="lead rv d1">${P.specLead}</p></div>
-  <div class="seg rv d2" role="group" aria-label="Вигляд"><button type="button" data-v="tiles" aria-pressed="true">Плитки</button><button type="button" data-v="list" aria-pressed="false">Список</button></div></div>
+  <div class="seg rv d2" role="group" aria-label="Вигляд"><i class="th"></i><button type="button" data-v="tiles" aria-pressed="true">Плитки</button><button type="button" data-v="list" aria-pressed="false">Список</button></div></div>
  <div class="view tiles on ${P.grid||'gE uni'}" data-view="tiles">${P.tiles.map((t,i)=>`<article class="tl${t.img?' im':' ic'}${t.f.length>5?' sm':t.f.length>3?' md':''} rv d${i%4}" style="grid-area:${t.id}">${t.img?`<img src="${img(t.img)}" alt="${t.t}" loading="lazy"${t.pos?` style="object-position:${t.pos}"`:''}>`:`<span class="i"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[t.ic]||''}</svg></span>`}<div class="tx"><b>${t.f}${t.u?`<small>${t.u}</small>`:''}</b><h3>${t.t}</h3>${t.d?`<p>${t.d}</p>`:''}</div></article>`).join('')}</div>
  <div class="view list" data-view="list"><table>${P.specs.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>
  <p class="acc rv"><b>!</b>${P.access}</p>
@@ -471,7 +472,21 @@ new IntersectionObserver(es=>{const on=!es[0].isIntersecting&&es[0].boundingClie
 new IntersectionObserver(es=>{if(es[0].isIntersecting)bb.classList.remove('on')},{threshold:.3}).observe($('#cta'));
 
 /* specs view toggle */
-const segB=$$('.seg button');segB.forEach(b=>b.addEventListener('click',()=>{segB.forEach(x=>x.setAttribute('aria-pressed',x==b));$$('.view').forEach(v=>v.classList.toggle('on',v.dataset.view==b.dataset.v));$$('.view.on .rv').forEach(e=>e.classList.add('in'))}));
+/* view switch: sliding thumb, old view fades out, new one grows to its height and its tiles/rows come in one by one */
+const segB=$$('.seg button'),th=$('.seg .th'),RM=matchMedia('(prefers-reduced-motion:reduce)').matches,OUT='cubic-bezier(.16,1,.3,1)';
+const mv=b=>{th.style.width=b.offsetWidth+'px';th.style.transform=`translateX(${b.offsetLeft-3}px)`};
+const mvOn=()=>mv(segB.find(x=>x.getAttribute('aria-pressed')=='true'));
+mvOn();(document.fonts&&document.fonts.ready||Promise.resolve()).then(mvOn);addEventListener('resize',mvOn);
+let busy=0;
+segB.forEach(b=>b.addEventListener('click',async()=>{const cur=$('.view.on'),nx=$(`.view[data-view="${b.dataset.v}"]`);if(cur==nx||busy)return;busy=1;
+ segB.forEach(x=>x.setAttribute('aria-pressed',x==b));mv(b);
+ const h0=cur.offsetHeight;
+ if(!RM)await cur.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-10px) scale(.985)'}],{duration:220,easing:'ease-in'}).finished;
+ cur.classList.remove('on');nx.style.animation='none';nx.classList.add('on');$$('.view.on .rv').forEach(e=>e.classList.add('in'));
+ if(!RM){const h1=nx.offsetHeight,T=nx.classList.contains('tiles');
+  nx.animate([{height:h0+'px',overflow:'hidden'},{height:h1+'px',overflow:'hidden'}],{duration:560,easing:OUT});
+  (T?[...nx.children]:[...nx.querySelectorAll('tr')]).forEach((e,i)=>e.animate(T?[{opacity:0,transform:'translateY(22px) scale(.94)'},{opacity:1,transform:'none'}]:[{opacity:0,transform:'translateX(-20px)'},{opacity:1,transform:'none'}],{duration:560,delay:i*(T?40:28),easing:OUT,fill:'backwards'}))}
+ busy=0}));
 
 /* header tone: transparent over the top of the hero, then matches the section under it */
 const secs=$$('section'),hh=()=>window.EG_HDR&&EG_HDR.height?EG_HDR.height():76;let lastT='';
