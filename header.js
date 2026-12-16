@@ -29,7 +29,7 @@ root.innerHTML=`<style>
 .h{position:fixed;inset:0 0 auto;z-index:2147483000;color:#fff;font:400 14px/1.4 Geologica,system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:color .5s,background .4s,backdrop-filter .4s;}
 .h.solid{background:rgba(12,12,12,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .h.lt{color:#111;background:rgba(236,236,232,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.w{max-width:1400px;margin:0 auto;padding:0 40px;display:flex;align-items:center;gap:28px;height:76px;box-sizing:border-box}
+.w{max-width:1400px;margin:0 auto;padding:0 var(--hp,40px);display:flex;align-items:center;gap:28px;height:76px;box-sizing:border-box}
 .logo{display:block;height:34px}.logo img{height:34px;width:auto;display:block}.lc{display:none!important}.h.lt .lc{display:block!important}.h.lt .ld{display:none!important}
 nav{display:flex;gap:26px;margin-left:auto}
 a{color:inherit;text-decoration:none}
@@ -43,8 +43,8 @@ nav a{opacity:.72;transition:opacity .2s}nav a:hover,nav a[aria-current=true]{op
 .h.open .bg i{background:transparent}.h.open .bg i:before{transform:translateY(5px) rotate(45deg)}.h.open .bg i:after{transform:translateY(-5px) rotate(-45deg)}
 .mm{display:none}
 @media(max-width:1000px){
- .w{padding:0 20px;height:64px}nav,.ic{display:none}.bg{display:grid}.logo,.logo img{height:28px}
- .mm{position:fixed;inset:64px 0 auto;background:#0c0c0c;color:#fff;padding:12px 20px 28px;display:grid;gap:4px;transform:translateY(-8px);opacity:0;pointer-events:none;transition:.3s}
+ .w{padding:0 var(--hp,20px);height:64px}nav,.ic{display:none}.bg{display:grid}.logo,.logo img{height:28px}
+ .mm{position:fixed;inset:64px 0 auto;background:#0c0c0c;color:#fff;padding:12px var(--hp,20px) 28px;display:grid;gap:4px;transform:translateY(-8px);opacity:0;pointer-events:none;transition:.3s}
  .h.open .mm{opacity:1;transform:none;pointer-events:auto}
  .h.open{color:#fff;background:#0c0c0c}.h.open .lc{display:none!important}.h.open .ld{display:block!important}
  .mm a{font:800 34px/1.15 "Sofia Sans Extra Condensed",sans-serif;text-transform:uppercase;padding:6px 0;border-bottom:1px solid #222}
@@ -71,7 +71,7 @@ function setTone(t){if(t===tone)return;tone=t;h.classList.toggle('solid',t=='sol
 /* wide screens: header is zoomed like the home block (design size 1536x860) on every page, so it looks the same everywhere */
 window.EG_K=()=>Math.max(1,Math.min(2.2,innerWidth/1536,innerHeight/860));
 function mode(){
- const K=!matchMedia('(pointer: coarse)').matches?EG_K():1;host.style.zoom=K===1?'':K;
+ const K=!matchMedia('(pointer: coarse)').matches?EG_K():1;host.style.zoom=K===1?'':K;host.style.setProperty('--hp',Math.round(Math.max(18,Math.min(64,innerWidth/K*.04)))+'px');
  if(ovl()){if(spacer){spacer.remove();spacer=null}if(tone==null||(!home()&&tone=='solid'&&!window.EG_HDR_TONED))setTone('dk')}
  else{setTone('solid');if(!spacer){spacer=document.createElement('div');spacer.style.height='76px';spacer.className='eg-hdr-sp';host.after(spacer)}spacer.style.height=(innerWidth<=1000?64:76)*K+'px'}
 }
