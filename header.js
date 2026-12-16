@@ -4,7 +4,7 @@ if(window.EG_HDR)return;
 const BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 /* restyle of the Weblium cart popup (test mode inside cart.js) */
 if(BASE&&!window.__egCart){const c=document.createElement('script');c.src=BASE+'cart.js';c.async=true;document.head.appendChild(c)}
-const NAV=[['Головна','/'],['Каталог','/catalog'],['Про нас','/#about'],['Доставка й гарантія','/#buy'],['Контакти','/#contact']];
+const NAV=[['Головна','/'],['Каталог','/#line'],['Про нас','/#about'],['Доставка й гарантія','/#buy'],['Контакти','/#contact']];
 const IC={
  tg:'<path d="M21.5 3.6 2.9 10.8c-1.3.5-1.2 1.3-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.6ZM9.4 14l9.1-5.8-7.2 6.9-.3 3.2L9.4 14Z"/>',
  vb:'<path d="M12 2.2C6.6 2.2 3 5.2 3 10.4c0 3 1.2 5.2 3.3 6.5v3.9c0 .5.6.8 1 .4l3-3c.6.1 1.1.1 1.7.1 5.4 0 9-3 9-8S17.4 2.2 12 2.2Zm4.3 11.6-.7.7c-.6.6-1.8.4-3.4-.6a12 12 0 0 1-3.9-4c-.8-1.4-.9-2.4-.3-3l.7-.7c.3-.3.8-.3 1 0l1 1.4c.2.3.2.7-.1 1l-.4.4c.3.8 1.4 2 2.4 2.5l.4-.4c.3-.3.7-.3 1-.1l1.4 1c.3.2.3.6 0 .9Z"/>',
