@@ -233,7 +233,7 @@ sec,section{display:block;position:relative}
 .acc b{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid #9A9A94;display:grid;place-items:center;font:600 12px/1 var(--bd);color:#55554F}
 
 /* KIT + WARRANTY */
-#kit{padding:0 0 clamp(80px,9vw,140px)}
+#kit{padding:clamp(80px,9vw,140px) 0}
 #kit .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
 .box{border-radius:28px;background:var(--g1);border:1px solid #1F1F1F;padding:clamp(26px,3vw,40px)}
 .box h2{font-size:clamp(44px,4vw,64px);margin-bottom:24px}
