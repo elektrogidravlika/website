@@ -107,8 +107,8 @@ sec,section{display:block;position:relative}
 .bdgs span{font-size:12.5px;padding:6px 12px;border-radius:999px;border:1px solid #333;color:#CFCFCB}
 .bdgs span.r{background:var(--r);border-color:var(--r);color:#fff}
 .buy{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;margin-top:34px}
-.pr{font:900 clamp(44px,4vw,60px)/1 var(--hd);text-transform:uppercase}
-.pr small{display:block;font:400 12.5px/1.3 var(--bd);color:var(--t2);text-transform:none;margin-top:6px}
+.pr{font:500 clamp(36px,3.2vw,48px)/1 var(--bd);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pr small{display:block;font:400 12.5px/1.3 var(--bd);letter-spacing:normal;color:var(--t2);margin-top:8px}
 .buy .bts{display:flex;gap:10px;flex-wrap:wrap}
 .chips{display:flex;gap:22px;flex-wrap:wrap;margin-top:30px;font:500 12.5px/1 var(--mono);color:var(--t2)}
 .chips span::before{content:"";display:inline-block;width:5px;height:5px;background:var(--r);border-radius:50%;margin-right:9px;vertical-align:2px}
@@ -248,7 +248,7 @@ tr{transition:background .2s}tr:hover{background:#111}
 .card h3{font-size:clamp(32px,2.6vw,40px)}
 .card .t{font-size:13.5px;color:#55554F}
 .card .ftr{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:center}
-.card .ftr b{font:900 26px/1 var(--hd);text-transform:uppercase}
+.card .ftr b{font:500 22px/1 var(--bd);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .card .ftr i{font-style:normal;width:40px;height:40px;border-radius:50%;background:var(--k);color:#fff;display:grid;place-items:center;transition:background .25s}
 .card:hover .ftr i{background:var(--r)}
 
@@ -263,7 +263,7 @@ tr{transition:background .2s}tr:hover{background:#111}
 .bb{position:fixed;left:50%;bottom:18px;z-index:2147482000;transform:translate(-50%,140%);display:flex;align-items:center;gap:16px;padding:8px 8px 8px 22px;border-radius:999px;background:rgba(14,14,14,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.1);color:#fff;transition:transform .6s var(--ease);font:14px/1.2 var(--bd);white-space:nowrap}
 .bb.on{transform:translate(-50%,0)}
 .bb b{font:900 24px/1 var(--hd);text-transform:uppercase}
-.bb span{color:var(--t2)}
+.bb span{color:#fff;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .bb .btn{height:44px;padding:0 20px;font-size:14px}
 .toast{position:fixed;left:50%;top:calc(var(--hh) + 16px);transform:translate(-50%,-20px);opacity:0;z-index:2147483001;background:#fff;color:var(--k);padding:12px 18px;border-radius:999px;font:500 14px/1.2 var(--bd);transition:opacity .3s,transform .4s var(--out);pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
