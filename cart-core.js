@@ -93,6 +93,10 @@ html{scrollbar-gutter:stable!important}
 /* product row: big dark tile, name in display font, article code in mono */
 .egc .egc-prow{padding:10px 0!important;gap:16px}
 .egc .egc-prow .egc-th{width:76px!important;height:76px!important;min-width:76px;background-size:cover!important;background-position:center!important;border-radius:16px!important;border:1px solid #2A2A2A!important;box-sizing:border-box}
+.egc .egc-pv{width:104px!important;height:104px!important;min-width:104px!important;flex:none!important;border-radius:18px!important;overflow:hidden!important;background:#0A0A0A!important;border:1px solid #2A2A2A!important;box-sizing:border-box!important;margin-right:18px!important;align-self:center!important}
+.egc .egc-pimg{width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:50% 52%!important;border-radius:0!important;border:0!important;transform:scale(1.4);transition:transform .5s cubic-bezier(.16,1,.3,1)!important}
+.egc .egc-pv:hover .egc-pimg,.egc .egc-pv:has(+ .egc-prow:hover) .egc-pimg{transform:scale(1.55)}
+@media(max-width:600px){.egc .egc-pv{width:80px!important;height:80px!important;min-width:80px!important;margin-right:12px!important}}
 .egc .egc-prow img{width:76px!important;height:76px!important;min-width:76px;object-fit:cover!important;border-radius:16px!important;background:#1C1C1C!important;border:1px solid #2A2A2A!important;box-sizing:border-box}
 .egc .egc-nm{font-size:0!important;line-height:0!important;color:transparent!important}
 .egc .egc-nm::before{content:attr(data-egn);display:block;font:800 30px/0.95 'Sofia Sans Extra Condensed','Arial Narrow',sans-serif!important;text-transform:uppercase;color:#fff}
@@ -115,7 +119,7 @@ html{scrollbar-gutter:stable!important}
 .egc-fab{background:rgba(14,14,14,.78)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:50%!important;box-shadow:0 12px 32px rgba(0,0,0,.45)!important;transition:transform .35s cubic-bezier(.16,1,.3,1),border-color .3s,box-shadow .3s!important;overflow:visible!important}
 .egc-fab svg{opacity:0!important}
 .egc-fab *:not(.egc-badge){background-color:transparent!important}
-.egc-fab::before{content:""!important;position:absolute!important;left:50%!important;top:50%!important;width:26px!important;height:26px!important;margin:-13px 0 0 -13px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z'/%3E%3Cpath d='M9 8V6.5a3 3 0 0 1 6 0V8'/%3E%3Cpath d='M9.5 12.5h5' stroke='%23F3001B'/%3E%3C/svg%3E") center/contain no-repeat!important;pointer-events:none;display:block!important;transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.egc-fab::before{content:""!important;position:absolute!important;left:50%!important;top:50%!important;width:30px!important;height:30px!important;margin:-15px 0 0 -15px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z'/%3E%3Cpath d='M9 8V6.5a3 3 0 0 1 6 0V8'/%3E%3Cpath d='M9.5 12.5h5' stroke='%23F3001B'/%3E%3C/svg%3E") center/contain no-repeat!important;pointer-events:none;display:block!important;transition:transform .35s cubic-bezier(.16,1,.3,1)}
 .egc-fab:hover{transform:translateY(-3px) scale(1.06)!important;border-color:#F3001B!important;box-shadow:0 0 0 6px rgba(243,0,27,.15),0 16px 40px rgba(243,0,27,.35)!important}
 .egc-fab:hover::before{transform:rotate(-8deg)}
 .egc-fab .egc-badge{background:#F3001B!important;color:#fff!important;font:600 11px/1 'Geologica',sans-serif!important;border:2px solid #0E0E0E!important;box-shadow:0 0 12px rgba(243,0,27,.6)!important;z-index:2}
@@ -163,7 +167,9 @@ function tag(){
   if(best){if(best.tagName==='svg'||best.tagName==='SVG'){best=best.parentElement}if(getComputedStyle(best).position==='static')best.style.position='relative';T(best,'egc-x');T(best,'egc-xin')}}
  const pw=panel.getBoundingClientRect().width;
  panel.querySelectorAll('input[type=number]').forEach(inp=>{let r=inp.parentElement;for(let i=0;i<7&&r&&r!==panel;i++,r=r.parentElement){if(r.getBoundingClientRect().width>pw*.6&&/(грн|₴)/.test(r.textContent)){T(r,'egc-prow');break}}});
- panel.querySelectorAll('.egc-prow').forEach(r=>{if(r.querySelector('img'))return;const th=[...r.querySelectorAll('*')].find(e=>{const b=getComputedStyle(e).backgroundImage;const q=e.getBoundingClientRect();return b&&b.startsWith('url')&&q.width>=24&&q.width<=140});if(th)T(th,'egc-th')});
+ /* Weblium keeps the thumbnail next to the row, not inside it: find it in the nearest ancestor that holds one picture */
+ panel.querySelectorAll('.egc-prow').forEach(r=>{if(r.querySelector('img')||(r.__img&&r.__img.isConnected))return;let a=r.parentElement;for(let k=0;k<3&&a&&a!==panel;k++,a=a.parentElement){const ims=a.querySelectorAll('img');if(ims.length===1){r.__img=ims[0];T(ims[0],'egc-pimg');if(ims[0].parentElement!==a)T(ims[0].parentElement,'egc-pv');break}if(ims.length>1)break}});
+ panel.querySelectorAll('.egc-prow').forEach(r=>{if(r.querySelector('img')||r.__img)return;const th=[...r.querySelectorAll('*')].find(e=>{const b=getComputedStyle(e).backgroundImage;const q=e.getBoundingClientRect();return b&&b.startsWith('url')&&q.width>=24&&q.width<=140});if(th)T(th,'egc-th')});
  panel.querySelectorAll('.egc-prow button,.egc-prow [role=button]').forEach(b=>{if(!b.classList.contains('egc-go')&&!b.closest('.egc-qty'))T(b,'egc-del')});
  if(!panel.__egIn){panel.__egIn=1;let d=0;const seen=new Set();
   panel.querySelectorAll('.egc-t,.egc-l,.egc-prow,.egc-sum,input:not([type=number]),textarea,.egc-go').forEach(e=>{let el=e.matches('input,textarea')?e.parentElement:e;if(seen.has(el))return;seen.add(el);el.style.setProperty('--d',d++);T(el,'egc-in')})}
@@ -186,14 +192,14 @@ function tag(){
   p.addEventListener('mouseleave',()=>p.classList.remove('egc-hl','egc-hr'))});
  panel.querySelectorAll('.egc-prow').forEach(r=>{let best=null;r.querySelectorAll('*').forEach(e=>{const t=own(e);if(!t||e.closest('.egc-qty')||e.classList.contains('egc-pr')||/^[\d\s.,]+\s*(грн|₴)?$/.test(t))return;if(!best||t.length>own(best).length)best=e});
   if(best){const t=own(best);if(best.__t!==t){best.__t=t;const m=t.match(/^(.*?)\s*\(([^)]+)\)\s*$/);const nm=(m?m[1]:t).replace(/[«»"]/g,'').trim();best.dataset.egn=nm;best.dataset.egc=m?'арт. '+m[2]:'';}T(best,'egc-nm');
-   const hit=PIMG.find(x=>x[0].test(best.dataset.egn||''));const im=r.querySelector('img'),th=r.querySelector('.egc-th');if(hit&&im&&!im.src.endsWith(hit[1])){im.removeAttribute('srcset');im.src=BASE+hit[1]}if(hit&&th&&!th.style.backgroundImage.includes(hit[1]))th.style.setProperty('background-image','url('+BASE+hit[1]+')','important')}});
+   const hit=PIMG.find(x=>x[0].test(best.dataset.egn||''));const im=r.querySelector('img')||r.__img,th=r.querySelector('.egc-th');if(hit&&im&&!im.src.endsWith(hit[1])){im.removeAttribute('srcset');im.removeAttribute('sizes');im.src=BASE+hit[1];im.classList.add('egc-mine')}if(hit&&th&&!th.style.backgroundImage.includes(hit[1]))th.style.setProperty('background-image','url('+BASE+hit[1]+')','important')}});
 }
 let fab=null;
 function tagFab(){
  if(fab&&fab.isConnected)return chkFab();
  let best=null;
- const pool=document.querySelectorAll('[class*="shopping-cart-icon"],[class*="cart-icon"],[class*="icon-panel"]');
- const test=e=>{const r=e.getBoundingClientRect();return r.width>=36&&r.width<=96&&r.height>=36&&r.height<=96&&e.querySelector('svg')&&r.right>innerWidth*.6&&r.bottom>innerHeight*.5};
+ const pool=document.querySelectorAll('.js-cart-widget,[class*="shopping-cart-icon"],[class*="cart-icon"],[class*="icon-panel"]');
+ const test=e=>{const r=e.getBoundingClientRect();return r.width>=36&&r.width<=96&&r.height>=36&&r.height<=96&&e.querySelector('svg')&&r.right>innerWidth*.6};
  const bgOf=e=>{const c=getComputedStyle(e).backgroundColor;return c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)'};
  pool.forEach(e=>{if(best)return;let x=e,first=null;for(let k=0;k<4&&x;k++,x=x.parentElement){if(test(x)){if(!first)first=x;if(bgOf(x)){best=x;break}}}if(!best&&first)best=first});
  if(!best&&Date.now()-(tagFab.t||0)>1500){tagFab.t=Date.now();
