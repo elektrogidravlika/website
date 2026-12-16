@@ -54,6 +54,8 @@ if(L&&L.offers){const o=[].concat(L.offers)[0];if(o&&+o.price)price=+o.price;if(
 const hideNative=()=>{const nb=nativeBtn();if(!nb||host.dataset.keepNative!=null)return;
  const w=nb.closest('.w-block-wrapper');if(w&&!w.contains(host))w.classList.add('eg-wb-hide');
  [...document.querySelectorAll('.w-block-wrapper')].forEach(b=>{if(!b.contains(host)&&/Схожі товари/.test(b.textContent||'')&&b.textContent.length<4000)b.classList.add('eg-wb-hide')})};
+const hideFoot=()=>document.querySelectorAll('[data-block-name$="-footer"],[data-block-content-type="footer"]').forEach(f=>{const w=f.closest('.w-block-wrapper')||f;if(!w.contains(host))w.classList.add('eg-wb-hide')});
+hideFoot();setTimeout(hideFoot,1500);setTimeout(hideFoot,4000);
 hideNative();setTimeout(hideNative,1500);setTimeout(hideNative,4000);
 const arrive=(()=>{try{const v=JSON.parse(sessionStorage.getItem('egvt')||'null');sessionStorage.removeItem('egvt');return v&&Date.now()-v.t<6000}catch(e){return false}})();
 const H=P.how,S=H.steps;
@@ -171,10 +173,11 @@ sec,section{display:block;position:relative}
 .lp.on{opacity:1}
 .lp.blink{animation:bl2 .6s steps(2) infinite}
 @keyframes bl2{50%{opacity:.08}}
-.pb{position:absolute;width:6%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff;opacity:0}
-.pb.on{animation:press 1.3s var(--out) infinite}
-.pb.fire{border-color:var(--r)}
-@keyframes press{0%{opacity:.9;transform:translate(-50%,-50%) scale(.6)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}
+.pb{position:absolute;width:7.2%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;opacity:0;transition:opacity .35s;pointer-events:none;--c:255,255,255;
+ background:radial-gradient(circle,rgba(var(--c),.38) 0%,rgba(var(--c),.16) 45%,rgba(var(--c),0) 72%);box-shadow:0 0 0 2px rgba(var(--c),.85),0 0 22px 6px rgba(var(--c),.45)}
+.pb.fire{--c:255,40,50}
+.pb.on{opacity:1;animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 2px rgba(var(--c),.6),0 0 32px 10px rgba(var(--c),.6)}}
 .flash{position:absolute;inset:0;background:radial-gradient(70% 50% at 20% 50%,rgba(243,0,27,.45),transparent 70%);opacity:0;pointer-events:none}
 .viz.boom .flash{animation:fl 1.2s ease-out}
 @keyframes fl{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
@@ -267,11 +270,16 @@ tr{transition:background .2s}tr:hover{background:#111}
 .card:hover .ftr i{background:var(--r)}
 
 /* CTA */
-#cta{padding:clamp(70px,8vw,120px) 0;background:radial-gradient(60% 120% at 80% 50%,#1a0a0c 0%,#0A0A0A 60%)}
+#cta{padding:clamp(70px,8vw,120px) 0 28px;background:radial-gradient(60% 120% at 80% 50%,#1a0a0c 0%,#0A0A0A 60%)}
 #cta .wrap{display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap}
 #cta h2{font-size:clamp(52px,5.4vw,92px);max-width:12ch}
 #cta .lead{margin-top:16px}
 #cta .bts{display:flex;gap:10px;flex-wrap:wrap}
+footer{border-top:1px solid var(--ln);margin-top:clamp(56px,8vw,96px);padding-top:20px;display:flex;flex-wrap:wrap;gap:12px 28px;font-size:13px;color:var(--t3);align-items:center}
+footer img{height:26px;width:auto;margin-right:auto}
+#cta .wrap.fw{display:block}
+footer{width:100%}
+footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
 
 /* sticky buy bar */
 .bb{position:fixed;left:50%;bottom:18px;z-index:2147482000;transform:translate(-50%,140%);display:flex;align-items:center;gap:16px;padding:8px 8px 8px 22px;border-radius:999px;background:rgba(14,14,14,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.1);color:#fff;transition:transform .6s var(--ease);font:14px/1.2 var(--bd);white-space:nowrap}
@@ -378,7 +386,8 @@ ${rel.length?`<section id="rel" class="lt"><div class="wrap">
 <section id="cta"><div class="wrap">
  <div><h2><span class="mask"><span>Залишились питання?</span></span></h2><p class="lead rv d1">Допоможемо підібрати комплект під вашу мережу. Відповідаємо в робочі дні з 10:00 до 17:00.</p></div>
  <div class="bts rv d2"><a class="btn red" href="https://t.me/+380676100194" target="_blank" rel="noopener">Telegram <span class="ar">→</span></a><a class="btn ghost" href="tel:+380676100194">+38 067 610 01 94</a></div>
-</div></section>
+</div>
+<div class="wrap fw"><footer><img src="${img('logo-on-dark.png')}" alt="EG"><span>© 2000–2026 ТОВ «Електрогідравліка»</span><span>ЄДРПОУ 30847608</span><a href="https://res2.weblium.site/res/6318427287c983000e7073ef/6a61f1f9b148d71dbe17ab86" target="_blank" rel="noopener">Каталог PDF</a><a href="https://www.youtube.com/channel/UCvZ2HRa170asNK8kjFK1uTw" target="_blank" rel="noopener">YouTube</a></footer></div></section>
 </div>
 <div class="bb" aria-hidden="true"><b>${P.name}</b><span>${uah(price)}</span><button class="btn red" data-buy tabindex="-1">Купити</button></div>
 <div class="toast" role="status"></div>`;
@@ -402,7 +411,7 @@ const lis=$$('.steps li'),viz=$('.viz'),tag=$('.ptag');let cur=-1,timer=0,inView
 function step(i){cur=i;lis.forEach((l,j)=>{l.classList.toggle('on',j==i);const b=l.querySelector('.bar');b.style.animation='none';b.offsetWidth;b.style.animation=''});
  const s=S[i],led=s.led||{};
  $$('.lp').forEach(l=>{const k=l.dataset.led,b=/^b\d$/.test(k)?+k[1]<=(led.bat||0):!!led[k];l.classList.toggle('on',b)});
- $$('.pb').forEach(p=>p.classList.toggle('on',p.dataset.pb==s.btn));
+ $$('.pb').forEach(p=>p.classList.toggle('on',p.dataset.pb==s.btn||(s.btn=='fire'&&p.dataset.pb=='chg')));
  viz.classList.remove('vib','boom');void viz.offsetWidth;if(s.vib)viz.classList.add('vib');if(s.boom)viz.classList.add('boom');
  tag.textContent=s.btn=='fire'?'«ПІДРИВ»':s.btn=='chg'?'«ЗАРЯД ТРИМАТИ»':'«АКБ/МЕРЕЖА»';tag.classList.toggle('r',s.btn=='fire');
  clearTimeout(timer);if(inView)timer=setTimeout(()=>step((cur+1)%S.length),4200)}
