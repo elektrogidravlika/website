@@ -52,6 +52,33 @@ const css=`
 .egc .egc-gw{border:0!important;outline:0!important;background:transparent!important}
 .egc .egc-go:hover{background-color:#C80016!important;transform:translateY(-1px)}
 .egc .egc-row{border-color:#262626!important}
+/* ---- motion & decor ---- */
+.egc-ov{animation:egcFade .35s ease-out both}
+.egc{animation:egcIn .55s cubic-bezier(.16,1,.3,1) both;isolation:isolate}
+.egc::before{content:"";position:absolute;z-index:-1;pointer-events:none;right:-20%;top:-35%;width:70%;height:70%;border-radius:50%;background:radial-gradient(closest-side,rgba(243,0,27,.22),rgba(243,0,27,0));filter:blur(10px);animation:egcGlow 7s ease-in-out infinite alternate}
+.egc::after{content:"";position:absolute;left:0;top:0;height:2px;width:100%;pointer-events:none;background:linear-gradient(90deg,transparent,#F3001B 30%,#ff5a66 50%,#F3001B 70%,transparent);transform-origin:left;animation:egcLine 1.1s .15s cubic-bezier(.77,0,.18,1) both}
+.egc .egc-in{animation:egcUp .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.12s + var(--d,0)*.05s)}
+.egc .egc-t{background:linear-gradient(90deg,#fff 0%,#fff 40%,#ff3b47 50%,#fff 60%,#fff 100%)!important;background-size:250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent;animation:egcSheen 1.6s .3s ease-out both}
+.egc .egc-prow{transition:background-color .25s}
+.egc .egc-prow:hover{background-color:#161616!important}
+.egc .egc-prow img{transition:transform .4s cubic-bezier(.16,1,.3,1)}
+.egc .egc-prow:hover img{transform:scale(1.08)}
+.egc .egc-del:hover{color:#F3001B!important;transform:rotate(-8deg) scale(1.1)}
+.egc input:focus,.egc textarea:focus{box-shadow:0 0 0 4px rgba(243,0,27,.14)!important;background:#1D1D1D!important}
+.egc .egc-sum.egc-pulse{animation:egcPulse .6s ease-out}
+.egc .egc-go{position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(243,0,27,.28)!important}
+.egc .egc-go::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:egcShine 3.2s 1s ease-in-out infinite;pointer-events:none}
+.egc .egc-go:hover{box-shadow:0 14px 40px rgba(243,0,27,.45)!important}
+.egc .egc-go:active{transform:scale(.97)}
+@keyframes egcFade{from{opacity:0}}
+@keyframes egcIn{from{opacity:0;transform:translateY(28px) scale(.97)}}
+@keyframes egcUp{from{opacity:0;transform:translateY(14px)}}
+@keyframes egcLine{from{transform:scaleX(0)}}
+@keyframes egcGlow{to{transform:translate(-30%,25%) scale(1.15)}}
+@keyframes egcSheen{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes egcPulse{30%{color:#F3001B!important;transform:scale(1.04)}}
+@keyframes egcShine{0%{left:-40%}35%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.egc,.egc *,.egc-ov,.egc::before,.egc::after,.egc *::after{animation:none!important}}
 `;
 const st=document.createElement('style');st.id='eg-cart-css';st.textContent=css;document.head.appendChild(st);
 
@@ -86,6 +113,12 @@ function tag(){
   const t=(b.textContent||b.value||'').trim();
   if(/оформ|замов|підтверд|відправ|надіслати|купити/i.test(t)&&!b.parentElement.closest('.egc-go')){T(b,'egc-go');let w=b.parentElement;for(let i=0;i<2&&w&&w!==panel;i++,w=w.parentElement)T(w,'egc-gw')}
  });
+ if(getComputedStyle(panel).position==='static')panel.style.position='relative';
+ panel.querySelectorAll('img').forEach(im=>{let r=im.parentElement;for(let i=0;i<5&&r&&r!==panel;i++,r=r.parentElement){if(r.querySelector('input[type=number]')){T(r,'egc-prow');break}}});
+ panel.querySelectorAll('.egc-prow button,.egc-prow [role=button]').forEach(b=>{if(!b.classList.contains('egc-go')&&!b.closest('.egc-qty'))T(b,'egc-del')});
+ if(!panel.__egIn){panel.__egIn=1;let d=0;const seen=new Set();
+  panel.querySelectorAll('.egc-t,.egc-l,.egc-prow,.egc-sum,input:not([type=number]),textarea,.egc-go').forEach(e=>{let el=e.matches('input,textarea')?e.parentElement:e;if(seen.has(el))return;seen.add(el);el.style.setProperty('--d',d++);T(el,'egc-in')})}
+ const sum=panel.querySelector('.egc-sum');if(sum){const v=sum.textContent;if(sum.__v&&sum.__v!==v){sum.classList.remove('egc-pulse');void sum.offsetWidth;sum.classList.add('egc-pulse')}sum.__v=v}
  panel.querySelectorAll('input[type=number]').forEach(i=>{const p=i.parentElement;if(p.getBoundingClientRect().width<160)T(p,'egc-qty')});
 }
 let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{tag()}catch(e){}})};
