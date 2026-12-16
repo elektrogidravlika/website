@@ -79,6 +79,15 @@ const css=`
 @keyframes egcPulse{30%{color:#F3001B!important;transform:scale(1.04)}}
 @keyframes egcShine{0%{left:-40%}35%,100%{left:130%}}
 @media (prefers-reduced-motion:reduce){.egc,.egc *,.egc-ov,.egc::before,.egc::after,.egc *::after{animation:none!important}}
+/* close button: our own white X in a glass circle (their icon hidden) */
+.egc-x{width:44px!important;height:44px!important;border-radius:50%!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;cursor:pointer!important;color:transparent!important;opacity:1!important;transition:background-color .3s,border-color .3s,transform .5s cubic-bezier(.16,1,.3,1),box-shadow .3s!important;display:block!important;box-sizing:border-box!important;font-size:0!important}
+.egc-x>*{opacity:0!important}
+.egc-x::before,.egc-x::after{content:""!important;position:absolute!important;left:50%!important;top:50%!important;width:16px!important;height:2px!important;margin:-1px 0 0 -8px!important;border-radius:2px!important;background:#fff!important;display:block!important;opacity:1!important;transition:width .3s,margin .3s!important}
+.egc-x::before{transform:rotate(45deg)!important}.egc-x::after{transform:rotate(-45deg)!important}
+.egc-x:hover{background:#F3001B!important;border-color:#F3001B!important;transform:rotate(90deg) scale(1.06)!important;box-shadow:0 0 0 6px rgba(243,0,27,.18),0 8px 24px rgba(243,0,27,.4)!important}
+.egc-x:active{transform:rotate(90deg) scale(.92)!important}
+.egc-x.egc-xin{animation:egcX .6s .35s cubic-bezier(.16,1,.3,1) both}
+@keyframes egcX{from{opacity:0;transform:rotate(-90deg) scale(.6)}}
 `;
 const st=document.createElement('style');st.id='eg-cart-css';st.textContent=css;document.head.appendChild(st);
 
@@ -114,6 +123,11 @@ function tag(){
   if(/оформ|замов|підтверд|відправ|надіслати|купити/i.test(t)&&!b.parentElement.closest('.egc-go')){T(b,'egc-go');let w=b.parentElement;for(let i=0;i<2&&w&&w!==panel;i++,w=w.parentElement)T(w,'egc-gw')}
  });
  if(getComputedStyle(panel).position==='static')panel.style.position='relative';
+ if(!ov.querySelector('.egc-x')){const pr=panel.getBoundingClientRect();let best=null,bd=1e9;
+  ov.querySelectorAll('button,[role=button],a,div,span,i,svg').forEach(e=>{if(e.closest('.egc-go,.egc-prow,form'))return;const r=e.getBoundingClientRect();if(!r.width||r.width>70||r.height>70)return;
+   const dx=pr.right-(r.left+r.width/2),dy=(r.top+r.height/2)-pr.top;if(dx<0||dx>110||dy<-60||dy>110)return;
+   if(getComputedStyle(e).cursor!=='pointer'&&!e.matches('button,[role=button]'))return;const d=dx+dy;if(d<bd-4||(Math.abs(d-bd)<=4&&best&&e.contains(best))){bd=d;best=e}});
+  if(best){if(best.tagName==='svg'||best.tagName==='SVG'){best=best.parentElement}if(getComputedStyle(best).position==='static')best.style.position='relative';T(best,'egc-x');T(best,'egc-xin')}}
  panel.querySelectorAll('img').forEach(im=>{let r=im.parentElement;for(let i=0;i<5&&r&&r!==panel;i++,r=r.parentElement){if(r.querySelector('input[type=number]')){T(r,'egc-prow');break}}});
  panel.querySelectorAll('.egc-prow button,.egc-prow [role=button]').forEach(b=>{if(!b.classList.contains('egc-go')&&!b.closest('.egc-qty'))T(b,'egc-del')});
  if(!panel.__egIn){panel.__egIn=1;let d=0;const seen=new Set();
