@@ -234,14 +234,9 @@ sec,section{display:block;position:relative}
 .view{display:none}.view.on{display:block;animation:vin .6s var(--out)}.tiles.view.on{display:grid}
 @keyframes vin{from{opacity:0;transform:translateY(14px)}}
 .tiles{gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:180px;grid-auto-flow:dense}
-.tiles.gA{grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));grid-template-areas:"ip ip b200 b200 ed par ohm ohm" "ip ip b200 b200 t ts usb hr" "v400 v400 adc adc kg dim dim kl";grid-auto-rows:auto;height:max(480px,calc(100vh - 300px))}
-.tiles.gB{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));grid-template-areas:"ip ip b200 b200 ed par" "ip ip b200 b200 ohm t" "ts usb v400 v400 adc adc" "hr kg v400 v400 dim kl";grid-auto-rows:auto;height:max(480px,calc(100vh - 300px))}
-.tiles.gC{grid-template-columns:repeat(20,minmax(0,1fr));grid-template-rows:1.5fr 1fr 1fr;grid-template-areas:"ip ip ip ip ip b200 b200 b200 b200 b200 v400 v400 v400 v400 v400 adc adc adc adc adc" "ed ed ed ed par par par par ohm ohm ohm ohm t t t t ts ts ts ts" "usb usb usb usb hr hr hr hr kg kg kg kg dim dim dim dim kl kl kl kl";grid-auto-rows:auto;height:max(480px,calc(100vh - 300px))}
-.tiles.gD{grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));grid-template-areas:"ip ip b200 b200 ed par ohm" "ip ip b200 b200 t ts usb" "ip ip v400 v400 hr kg adc" "ip ip v400 v400 dim kl adc";grid-auto-rows:auto;height:max(480px,calc(100vh - 300px))}
 .tiles.gE{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));grid-template-areas:"ed ip ohm ohm usb hr" "t t par v400 kg kl" "b200 dim dim ts ts adc";grid-auto-rows:auto;height:max(480px,calc(100vh - 300px))}
-.tiles.gF{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));grid-template-areas:"ed ip par ohm t" "ts usb kg v400 hr" "b200 dim dim kl adc";grid-auto-rows:auto;height:max(480px,calc(100vh - 300px))}
-.tiles.gG{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));grid-template-areas:"ed ip ohm ohm" "par t ts b200" "v400 usb hr kg" "dim dim adc kl";grid-auto-rows:auto;height:max(480px,calc(100vh - 300px))}
-#specs .tiles.uni .tl b{font-size:var(--fs,48px)}
+#specs .tiles.uni .tl b{font-size:var(--fs)}
+.tiles.uni{--fs:min(56px,3.65vw)}
 .tl{position:relative;border-radius:22px;overflow:hidden;background:#0b0b0b;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;container-type:size;min-width:0;min-height:0}
 .tl.im{grid-column:span 2;grid-row:span 2}
 .tiles[class*=" g"] .tl{grid-column:auto;grid-row:auto}
@@ -335,8 +330,10 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media(max-width:1100px){
- .tiles[class*=" g"]{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-template-areas:none;grid-auto-rows:170px;height:auto}
- .tiles[class*=" g"] .tl.im{grid-column:span 2;grid-row:span 2}
+ .tiles[class*=" g"]{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;grid-template-areas:none;grid-auto-rows:170px;height:auto}
+ .tiles[class*=" g"] .tl{grid-area:auto!important}
+ .tiles[class*=" g"] .tl.ic.sm{grid-column:span 2!important}
+ .tiles.uni{--fs:48px}
  .rl{grid-template-columns:repeat(2,1fr)}
  #figs .wrap{grid-template-columns:repeat(2,1fr)}
  .fg:nth-child(3){border-left:0;padding-left:0}
@@ -360,7 +357,7 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
 @media(max-width:600px){
  .rl{grid-template-columns:1fr}
  .tiles[class*=" g"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px}
- .tiles[class*=" g"] .tl.im{grid-row:span 2}
+ .tiles.uni{--fs:38px}
  .fg{padding:28px 16px 26px}.fg:nth-child(odd){padding-left:0}
  .bb{left:12px;right:12px;transform:translateY(140%);gap:10px}.bb.on{transform:none}
  .bb span{display:none}
@@ -410,7 +407,7 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
 <section id="specs" class="lt"><div class="wrap">
  <div class="top"><div><h2><span class="mask"><span>Характеристики</span></span></h2><p class="lead rv d1">${P.specLead}</p></div>
   <div class="seg rv d2" role="group" aria-label="Вигляд"><button type="button" data-v="tiles" aria-pressed="true">Плитки</button><button type="button" data-v="list" aria-pressed="false">Список</button></div></div>
- <div class="view tiles on ${P.grid||'gB'}" data-view="tiles">${P.tiles.map((t,i)=>`<article class="tl${t.img?' im':' ic'}${t.f.length>5?' sm':t.f.length>3?' md':''} rv d${i%4}" style="grid-area:${t.id}">${t.img?`<img src="${img(t.img)}" alt="${t.t}" loading="lazy"${t.pos?` style="object-position:${t.pos}"`:''}>`:`<span class="i"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[t.ic]||''}</svg></span>`}<div class="tx"><b>${t.f}${t.u?`<small>${t.u}</small>`:''}</b><h3>${t.t}</h3>${t.d?`<p>${t.d}</p>`:''}</div></article>`).join('')}</div>
+ <div class="view tiles on ${P.grid||'gE uni'}" data-view="tiles">${P.tiles.map((t,i)=>`<article class="tl${t.img?' im':' ic'}${t.f.length>5?' sm':t.f.length>3?' md':''} rv d${i%4}" style="grid-area:${t.id}">${t.img?`<img src="${img(t.img)}" alt="${t.t}" loading="lazy"${t.pos?` style="object-position:${t.pos}"`:''}>`:`<span class="i"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[t.ic]||''}</svg></span>`}<div class="tx"><b>${t.f}${t.u?`<small>${t.u}</small>`:''}</b><h3>${t.t}</h3>${t.d?`<p>${t.d}</p>`:''}</div></article>`).join('')}</div>
  <div class="view list" data-view="list"><table>${P.specs.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>
  <p class="acc rv"><b>!</b>${P.access}</p>
 </div></section>
