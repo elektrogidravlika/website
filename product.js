@@ -154,7 +154,8 @@ sec,section{display:block;position:relative}
 @keyframes buzz{0%,36%,100%{transform:none}4%{transform:translate(.8px,-.4px)}8%{transform:translate(-.8px,.4px)}12%{transform:translate(.6px,.5px)}16%{transform:translate(-.6px,-.5px)}20%{transform:translate(.8px,0)}24%{transform:translate(-.7px,.4px)}28%{transform:translate(.5px,-.4px)}32%{transform:translate(-.4px,.2px)}}
 /* vibration visual: water-like refraction ripples (SVG displacement on the photo + expanding lens rings) + waveform readout */
 .rpf{position:absolute;width:0;height:0}
-.viz.vib .fc>img{filter:url(#egRip)}
+.fc>img.rimg{opacity:0;transition:opacity .3s;-webkit-mask:radial-gradient(ellipse 40% 44% at 49% 44%,#000 55%,transparent 100%);mask:radial-gradient(ellipse 40% 44% at 49% 44%,#000 55%,transparent 100%)}
+.viz.vib .fc>img.rimg{opacity:1;filter:url(#egRip)}
 .rp{position:absolute;left:49%;top:42%;width:34%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.4);opacity:0;pointer-events:none;
  backdrop-filter:blur(2px) brightness(1.45) contrast(1.15) saturate(1.3);-webkit-backdrop-filter:blur(2px) brightness(1.45) contrast(1.15);
  -webkit-mask:radial-gradient(closest-side,transparent 72%,#000 84%,#000 88%,transparent 100%);mask:radial-gradient(closest-side,transparent 72%,#000 84%,#000 88%,transparent 100%);
@@ -365,7 +366,7 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
   <ol class="steps rv d2">${S.map((s,i)=>`<li data-i="${i}"><button type="button"><em>0${i+1}</em><h3>${s.k}</h3><p>${s.d}</p></button><span class="bar"></span></li>`).join('')}</ol>
   <p class="cancel rv d3"><b>скасування</b>${H.cancel}</p>
  </div>
- <div class="viz rv d2"><div class="fc"><img src="${img(H.face)}" alt="Панель індикаторів машинки ВИХОР" loading="lazy">
+ <div class="viz rv d2"><div class="fc"><img src="${img(H.face)}" alt="Панель індикаторів машинки ВИХОР" loading="lazy"><img class="rimg" src="${img(H.face)}" alt="" aria-hidden="true" loading="lazy">
   ${LP.map(l=>`<i class="lp ${l[3]}" data-led="${l[0]}" style="left:${l[1]}%;top:${l[2]}%"></i>`).join('')}
   <img class="hole" src="${img('pv-vykhor-cap-fire.png')}" alt="" style="left:29.01%;top:22.55%;width:4.64%"><img class="cap fire" data-cap="fire" src="${img('pv-vykhor-cap-fire.png')}" alt="" style="left:29.01%;top:22.55%;width:4.64%"><img class="hole" src="${img('pv-vykhor-cap-chg.png')}" alt="" style="left:29.17%;top:34.01%;width:3.71%"><img class="cap" data-cap="chg" src="${img('pv-vykhor-cap-chg.png')}" alt="" style="left:29.17%;top:34.01%;width:3.71%"><i class="pb fire" data-pb="fire" style="left:31.33%;top:26.2%;width:4.6%"></i><i class="pb" data-pb="chg" style="left:31.03%;top:37.6%;width:3.7%"></i>
   <div class="flash"></div></div>
