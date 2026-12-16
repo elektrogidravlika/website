@@ -5,6 +5,9 @@
    and tag elements with our own classes. If Weblium changes markup, the cart just falls back to its own look. */
 (()=>{
 if(window.__egCart)return;window.__egCart=1;
+const BASE=(document.currentScript&&document.currentScript.src||'https://elektrogidravlika.github.io/website/cart.js').replace(/[^/]*$/,'');
+/* our product shots instead of Weblium thumbnails (name -> file) */
+const PIMG=[[/ВИХОР[\s-]*MINI|ВИХОР[\s-]*МІНІ/i,'p-mini.webp'],[/ВИХОР/i,'p-vykhor.webp'],[/СЕНСОР[\s-]*2/i,'p-s2.webp'],[/СЕНСОР[\s-]*1М/i,'p-s1m.webp'],[/СЕНСОР[\s-]*1Д/i,'p-s1d.webp'],[/СЕНСОР[\s-]*1В/i,'p-s1v.webp'],[/КРАТОС/i,'p-kratos.webp'],[/ЦЕРБЕР/i,'p-cerber.webp'],[/ПЕТД/i,'p-petd.webp'],[/КАЙРОС/i,'p-kairos.webp'],[/ВСМ/i,'p-vsm.webp']];
 let test=false;try{const m=location.search.match(/[?&]egtest(=0)?/);if(m)localStorage.setItem('egtest',m[1]?'':'1');test=!!localStorage.getItem('egtest')}catch(e){}
 const LIVE=window.EG_CART_LIVE||false;
 if(!LIVE&&!test)return;
@@ -170,7 +173,8 @@ function tag(){
   p.addEventListener('mousemove',e=>{const r=p.getBoundingClientRect();p.classList.toggle('egc-hl',e.clientX<r.left+40);p.classList.toggle('egc-hr',e.clientX>r.right-40)});
   p.addEventListener('mouseleave',()=>p.classList.remove('egc-hl','egc-hr'))});
  panel.querySelectorAll('.egc-prow').forEach(r=>{let best=null;r.querySelectorAll('*').forEach(e=>{const t=own(e);if(!t||e.closest('.egc-qty')||e.classList.contains('egc-pr')||/^[\d\s.,]+\s*(грн|₴)?$/.test(t))return;if(!best||t.length>own(best).length)best=e});
-  if(best){const t=own(best);if(best.__t!==t){best.__t=t;const m=t.match(/^(.*?)\s*\(([^)]+)\)\s*$/);const nm=(m?m[1]:t).replace(/[«»"]/g,'').trim();best.dataset.egn=nm;best.dataset.egc=m?'арт. '+m[2]:'';}T(best,'egc-nm')}});
+  if(best){const t=own(best);if(best.__t!==t){best.__t=t;const m=t.match(/^(.*?)\s*\(([^)]+)\)\s*$/);const nm=(m?m[1]:t).replace(/[«»"]/g,'').trim();best.dataset.egn=nm;best.dataset.egc=m?'арт. '+m[2]:'';}T(best,'egc-nm');
+   const hit=PIMG.find(x=>x[0].test(best.dataset.egn||''));const im=r.querySelector('img');if(hit&&im&&!im.src.endsWith(hit[1])){im.removeAttribute('srcset');im.src=BASE+hit[1]}}});
 }
 let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{tag()}catch(e){}})};
 new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});
