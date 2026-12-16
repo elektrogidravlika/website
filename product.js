@@ -153,9 +153,6 @@ sec,section{display:block;position:relative}
 .viz.vib .fc{animation:buzz 1.2s linear infinite}
 @keyframes buzz{0%,36%,100%{transform:none}4%{transform:translate(.8px,-.4px)}8%{transform:translate(-.8px,.4px)}12%{transform:translate(.6px,.5px)}16%{transform:translate(-.6px,-.5px)}20%{transform:translate(.8px,0)}24%{transform:translate(-.7px,.4px)}28%{transform:translate(.5px,-.4px)}32%{transform:translate(-.4px,.2px)}}
 /* vibration visual: water-like refraction ripples (SVG displacement on the photo + expanding lens rings) + waveform readout */
-.rpf{position:absolute;width:0;height:0}
-.fc>img.rimg{opacity:0;transition:opacity .3s;-webkit-mask:radial-gradient(ellipse 40% 44% at 49% 44%,#000 55%,transparent 100%);mask:radial-gradient(ellipse 40% 44% at 49% 44%,#000 55%,transparent 100%)}
-.viz.vib .fc>img.rimg{opacity:1;filter:url(#egRip)}
 .rp{position:absolute;left:49%;top:42%;width:34%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.4);opacity:0;pointer-events:none;
  backdrop-filter:blur(2px) brightness(1.45) contrast(1.15) saturate(1.3);-webkit-backdrop-filter:blur(2px) brightness(1.45) contrast(1.15);
  -webkit-mask:radial-gradient(closest-side,transparent 72%,#000 84%,#000 88%,transparent 100%);mask:radial-gradient(closest-side,transparent 72%,#000 84%,#000 88%,transparent 100%);
@@ -177,24 +174,24 @@ sec,section{display:block;position:relative}
 .lp.blink{animation:bl2 .6s steps(2) infinite}
 @keyframes bl2{50%{opacity:.08}}
 .fc img.cap,.fc img.hole{position:absolute;inset:auto;height:auto;object-fit:fill;pointer-events:none}
-.fc img.hole{filter:brightness(.04) blur(1.5px);opacity:0;transition:opacity .2s}
+.fc img.hole{filter:brightness(0);opacity:0;transition:opacity .15s}
 .fc img.cap{transform-origin:100% 50%;transition:transform .22s cubic-bezier(.3,.7,.4,1),filter .22s}
-.fc img.cap.on:not(.fire){transform:translateX(9%) scale(.86);filter:brightness(.68)}
+.fc img.cap.on:not(.fire){transform:scale(.94,.96);filter:brightness(.6)}
 .fc img.hole.on{opacity:1}
 .fc img.cap.fire.on{animation:capP 1.8s ease-in-out infinite}
-.fc img.hole.fire.on{animation:holeP 1.8s ease-in-out infinite}
-@keyframes capP{0%,40%,100%{transform:none;filter:none}10%,20%{transform:translateX(9%) scale(.86);filter:brightness(.68)}}
+
+@keyframes capP{0%,40%,100%{transform:none;filter:none}10%,20%{transform:scale(.94,.96);filter:brightness(.6)}}
 @keyframes holeP{0%,40%,100%{opacity:0}10%,20%{opacity:1}}
 .pb{position:absolute;aspect-ratio:.5;transform:translate(-50%,-50%);border-radius:50%;opacity:0;transition:opacity .35s;pointer-events:none;--c:255,255,255;mix-blend-mode:screen;
- background:radial-gradient(50% 50% at 46% 40%,rgba(var(--c),.95) 0%,rgba(var(--c),.55) 38%,rgba(var(--c),.12) 70%,rgba(var(--c),0) 100%);filter:blur(.6px)}
+ background:none;filter:none}
 .pb::after{content:"";position:absolute;inset:-90%;border-radius:50%;background:radial-gradient(circle,rgba(var(--c),.32) 0%,rgba(var(--c),.1) 40%,rgba(var(--c),0) 68%);filter:blur(6px)}
 .pb.fire{--c:255,40,50}
 .pb:not(.fire){--c:235,240,255}
 .pb.on{opacity:1;animation:hold 2.4s ease-in-out infinite}
-.pb.on:not(.fire){transform:translate(-42%,-50%) scale(.86)}
-@keyframes hold{0%,100%{transform:translate(-42%,-50%) scale(.86)}50%{transform:translate(-42%,-50%) scale(.86);filter:blur(.6px) brightness(1.35)}}
+.pb.on:not(.fire){transform:translate(-50%,-50%) scale(.9)}
+@keyframes hold{0%,100%{transform:translate(-50%,-50%) scale(.9)}50%{transform:translate(-50%,-50%) scale(.9);filter:blur(.6px) brightness(1.35)}}
 .pb.fire.on{animation:press 1.8s ease-in-out infinite}
-@keyframes press{0%,40%,100%{transform:translate(-50%,-50%);filter:blur(.6px) brightness(1)}10%,20%{transform:translate(-42%,-50%) scale(.86);filter:blur(.6px) brightness(1.5)}}
+@keyframes press{0%,40%,100%{transform:translate(-50%,-50%);filter:blur(.6px) brightness(1)}10%,20%{transform:translate(-50%,-50%);filter:blur(.6px) brightness(1.5)}}
 .flash{position:absolute;inset:0;background:radial-gradient(70% 50% at 20% 50%,rgba(243,0,27,.45),transparent 70%);opacity:0;pointer-events:none}
 .viz.boom .flash{animation:fl 1.2s ease-out}
 @keyframes fl{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
@@ -366,11 +363,11 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
   <ol class="steps rv d2">${S.map((s,i)=>`<li data-i="${i}"><button type="button"><em>0${i+1}</em><h3>${s.k}</h3><p>${s.d}</p></button><span class="bar"></span></li>`).join('')}</ol>
   <p class="cancel rv d3"><b>скасування</b>${H.cancel}</p>
  </div>
- <div class="viz rv d2"><div class="fc"><img src="${img(H.face)}" alt="Панель індикаторів машинки ВИХОР" loading="lazy"><img class="rimg" src="${img(H.face)}" alt="" aria-hidden="true" loading="lazy">
+ <div class="viz rv d2"><div class="fc"><img src="${img(H.face)}" alt="Панель індикаторів машинки ВИХОР" loading="lazy">
   ${LP.map(l=>`<i class="lp ${l[3]}" data-led="${l[0]}" style="left:${l[1]}%;top:${l[2]}%"></i>`).join('')}
-  <img class="hole" src="${img('pv-vykhor-cap-fire.png')}" alt="" style="left:29.01%;top:22.55%;width:4.64%"><img class="cap fire" data-cap="fire" src="${img('pv-vykhor-cap-fire.png')}" alt="" style="left:29.01%;top:22.55%;width:4.64%"><img class="hole" src="${img('pv-vykhor-cap-chg.png')}" alt="" style="left:29.17%;top:34.01%;width:3.71%"><img class="cap" data-cap="chg" src="${img('pv-vykhor-cap-chg.png')}" alt="" style="left:29.17%;top:34.01%;width:3.71%"><i class="pb fire" data-pb="fire" style="left:31.33%;top:26.2%;width:4.6%"></i><i class="pb" data-pb="chg" style="left:31.03%;top:37.6%;width:3.7%"></i>
+  <img class="hole" src="${img('pv-vykhor-cap-fire.png')}" alt="" style="left:29.01%;top:22.55%;width:4.64%"><img class="cap fire" data-cap="fire" src="${img('pv-vykhor-cap-fire.png')}" alt="" style="left:29.01%;top:22.55%;width:4.64%"><img class="hole" src="${img('pv-vykhor-cap-chg.png')}" alt="" style="left:29.17%;top:34.01%;width:3.71%"><img class="cap" data-cap="chg" src="${img('pv-vykhor-cap-chg.png')}" alt="" style="left:29.17%;top:34.01%;width:3.71%"><i class="pb fire" data-pb="fire" style="left:30.8%;top:26.2%;width:4.4%"></i><i class="pb" data-pb="chg" style="left:30.7%;top:37.6%;width:3.5%"></i>
   <div class="flash"></div></div>
-  <svg class="rpf" width="0" height="0" aria-hidden="true"><filter id="egRip" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.022" numOctaves="2" seed="7" result="n"><animate attributeName="baseFrequency" dur="2.4s" values="0.006 0.022;0.009 0.03;0.006 0.022" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"><animate attributeName="scale" dur="1.2s" values="0;6;1.5;4;0;0" keyTimes="0;.08;.18;.26;.4;1" repeatCount="indefinite"/></feDisplacementMap></filter></svg><span class="rp"></span><span class="rp"></span><span class="rp"></span>
+  <span class="rp"></span><span class="rp"></span><span class="rp"></span>
   <div class="wf"><i></i><i></i><i></i><i></i><i></i>вібросигнал</div>
   <div class="ptag">«АКБ/МЕРЕЖА»</div>
  </div>
