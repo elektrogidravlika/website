@@ -173,20 +173,25 @@ sec,section{display:block;position:relative}
 .lp.on{opacity:1}
 .lp.blink{animation:bl2 .6s steps(2) infinite}
 @keyframes bl2{50%{opacity:.08}}
-.cap{position:absolute;width:6.4%;aspect-ratio:.82;transform:translate(-50%,-50%);border-radius:50%;background-size:1562.5% 1489.7%;background-repeat:no-repeat;pointer-events:none;transition:transform .25s cubic-bezier(.3,.7,.4,1),filter .25s,box-shadow .25s;box-shadow:inset 0 0 0 0 rgba(0,0,0,0)}
-.cap.on:not(.fire){transform:translate(-44%,-50%) scale(.9);filter:brightness(.72);box-shadow:inset 4px 0 7px rgba(0,0,0,.85),0 0 0 5px rgba(12,12,12,.96),0 0 5px 6px rgba(10,10,10,.7)}
-.cap.fire.on{animation:capP 1.8s ease-in-out infinite}
-@keyframes capP{0%,40%,100%{transform:translate(-50%,-50%) scale(1);filter:none;box-shadow:inset 0 0 0 0 rgba(0,0,0,0)}10%,20%{transform:translate(-44%,-50%) scale(.9);filter:brightness(.72);box-shadow:inset 4px 0 7px rgba(0,0,0,.85),0 0 0 5px rgba(12,12,12,.96),0 0 5px 6px rgba(10,10,10,.7)}}
-.pb{position:absolute;width:6.4%;aspect-ratio:.82;transform:translate(-50%,-50%);border-radius:50%;opacity:0;transition:opacity .35s;pointer-events:none;--c:255,255,255;mix-blend-mode:screen;
+.fc img.cap,.fc img.hole{position:absolute;inset:auto;height:auto;object-fit:fill;pointer-events:none}
+.fc img.hole{filter:brightness(.04) blur(1.5px);opacity:0;transition:opacity .2s}
+.fc img.cap{transform-origin:100% 50%;transition:transform .22s cubic-bezier(.3,.7,.4,1),filter .22s}
+.fc img.cap.on:not(.fire){transform:translateX(9%) scale(.86);filter:brightness(.68)}
+.fc img.hole.on{opacity:1}
+.fc img.cap.fire.on{animation:capP 1.8s ease-in-out infinite}
+.fc img.hole.fire.on{animation:holeP 1.8s ease-in-out infinite}
+@keyframes capP{0%,40%,100%{transform:none;filter:none}10%,20%{transform:translateX(9%) scale(.86);filter:brightness(.68)}}
+@keyframes holeP{0%,40%,100%{opacity:0}10%,20%{opacity:1}}
+.pb{position:absolute;aspect-ratio:.5;transform:translate(-50%,-50%);border-radius:50%;opacity:0;transition:opacity .35s;pointer-events:none;--c:255,255,255;mix-blend-mode:screen;
  background:radial-gradient(50% 50% at 46% 40%,rgba(var(--c),.95) 0%,rgba(var(--c),.55) 38%,rgba(var(--c),.12) 70%,rgba(var(--c),0) 100%);filter:blur(.6px)}
 .pb::after{content:"";position:absolute;inset:-90%;border-radius:50%;background:radial-gradient(circle,rgba(var(--c),.32) 0%,rgba(var(--c),.1) 40%,rgba(var(--c),0) 68%);filter:blur(6px)}
 .pb.fire{--c:255,40,50}
 .pb:not(.fire){--c:235,240,255}
 .pb.on{opacity:1;animation:hold 2.4s ease-in-out infinite}
-.pb.on:not(.fire){transform:translate(-44%,-50%) scale(.9)}
-@keyframes hold{0%,100%{transform:translate(-44%,-50%) scale(.9)}50%{transform:translate(-44%,-50%) scale(.9);filter:blur(.6px) brightness(1.35)}}
+.pb.on:not(.fire){transform:translate(-42%,-50%) scale(.86)}
+@keyframes hold{0%,100%{transform:translate(-42%,-50%) scale(.86)}50%{transform:translate(-42%,-50%) scale(.86);filter:blur(.6px) brightness(1.35)}}
 .pb.fire.on{animation:press 1.8s ease-in-out infinite}
-@keyframes press{0%,40%,100%{transform:translate(-50%,-50%) scale(1);filter:blur(.6px) brightness(1)}10%,20%{transform:translate(-44%,-50%) scale(.9);filter:blur(.6px) brightness(1.5)}}
+@keyframes press{0%,40%,100%{transform:translate(-50%,-50%);filter:blur(.6px) brightness(1)}10%,20%{transform:translate(-42%,-50%) scale(.86);filter:blur(.6px) brightness(1.5)}}
 .flash{position:absolute;inset:0;background:radial-gradient(70% 50% at 20% 50%,rgba(243,0,27,.45),transparent 70%);opacity:0;pointer-events:none}
 .viz.boom .flash{animation:fl 1.2s ease-out}
 @keyframes fl{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
@@ -360,7 +365,7 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
  </div>
  <div class="viz rv d2"><div class="fc"><img src="${img(H.face)}" alt="Панель індикаторів машинки ВИХОР" loading="lazy">
   ${LP.map(l=>`<i class="lp ${l[3]}" data-led="${l[0]}" style="left:${l[1]}%;top:${l[2]}%"></i>`).join('')}
-  <i class="cap fire" data-cap="fire" style="left:31.8%;top:25.2%;background-image:url(${img(H.face)});background-position:30.56% 23.42%"></i><i class="cap" data-cap="chg" style="left:31.4%;top:37.1%;background-image:url(${img(H.face)});background-position:30.13% 36.17%"></i><i class="pb fire" data-pb="fire" style="left:31.8%;top:25.2%"></i><i class="pb" data-pb="chg" style="left:31.4%;top:37.1%"></i>
+  <img class="hole" src="${img('pv-vykhor-cap-fire.png')}" alt="" style="left:29.01%;top:22.55%;width:4.64%"><img class="cap fire" data-cap="fire" src="${img('pv-vykhor-cap-fire.png')}" alt="" style="left:29.01%;top:22.55%;width:4.64%"><img class="hole" src="${img('pv-vykhor-cap-chg.png')}" alt="" style="left:29.17%;top:34.01%;width:3.71%"><img class="cap" data-cap="chg" src="${img('pv-vykhor-cap-chg.png')}" alt="" style="left:29.17%;top:34.01%;width:3.71%"><i class="pb fire" data-pb="fire" style="left:31.33%;top:26.2%;width:4.6%"></i><i class="pb" data-pb="chg" style="left:31.03%;top:37.6%;width:3.7%"></i>
   <div class="flash"></div></div>
   <span class="wv"></span><span class="wv"></span><span class="wv"></span><span class="scan"></span>
   <div class="wf"><i></i><i></i><i></i><i></i><i></i>вібросигнал</div>
@@ -415,7 +420,7 @@ function step(i){cur=i;lis.forEach((l,j)=>{l.classList.toggle('on',j==i);const b
  const s=S[i],led=s.led||{};
  $$('.lp').forEach(l=>{const k=l.dataset.led,b=/^b\d$/.test(k)?+k[1]<=(led.bat||0):!!led[k];l.classList.toggle('on',b)});
  $$('.pb').forEach(p=>p.classList.toggle('on',p.dataset.pb==s.btn||(s.btn=='fire'&&p.dataset.pb=='chg')));
- $$('.cap').forEach(p=>p.classList.toggle('on',p.dataset.cap==s.btn||(s.btn=='fire'&&p.dataset.cap=='chg')));
+ $$('.cap').forEach(p=>{const on=p.dataset.cap==s.btn||(s.btn=='fire'&&p.dataset.cap=='chg');p.classList.toggle('on',on);const h=p.previousElementSibling;h.classList.toggle('on',on);h.classList.toggle('fire',p.dataset.cap=='fire')});
  viz.classList.remove('vib','boom');void viz.offsetWidth;if(s.vib)viz.classList.add('vib');if(s.boom)viz.classList.add('boom');
  tag.textContent=s.btn=='fire'?'«ПІДРИВ»':s.btn=='chg'?'«ЗАРЯД ТРИМАТИ»':'«АКБ/МЕРЕЖА»';tag.classList.toggle('r',s.btn=='fire');
  clearTimeout(timer);if(inView)timer=setTimeout(()=>step((cur+1)%S.length),4200)}
