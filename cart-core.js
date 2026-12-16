@@ -7,7 +7,7 @@
 if(window.__egCartCore)return;window.__egCartCore=1;
 const BASE=(document.currentScript&&document.currentScript.src||'https://elektrogidravlika.github.io/website/cart.js').replace(/[^/]*$/,'');
 /* our product shots instead of Weblium thumbnails (name -> file) */
-const PIMG=[[/ВИХОР[\s-]*MINI|ВИХОР[\s-]*МІНІ/i,'p-mini.webp'],[/ВИХОР/i,'p-vykhor.webp'],[/СЕНСОР[\s-]*2/i,'p-s2.webp'],[/СЕНСОР[\s-]*1М/i,'p-s1m.webp'],[/СЕНСОР[\s-]*1Д/i,'p-s1d.webp'],[/СЕНСОР[\s-]*1В/i,'p-s1v.webp'],[/КРАТОС/i,'p-kratos.webp'],[/ЦЕРБЕР/i,'p-cerber.webp'],[/ПЕТД/i,'p-petd.webp'],[/КАЙРОС/i,'p-kairos.webp'],[/ВСМ/i,'p-vsm.webp']];
+const PIMG=[[/ВИХОР[\s-]*MINI|ВИХОР[\s-]*МІНІ/i,'p-mini.webp','Компактна машинка підривна'],[/ВИХОР/i,'p-vykhor.webp','Машинка підривна'],[/СЕНСОР[\s-]*2/i,'p-s2.webp','Вимірювач опору мережі'],[/СЕНСОР[\s-]*1М/i,'p-s1m.webp'],[/СЕНСОР[\s-]*1Д/i,'p-s1d.webp'],[/СЕНСОР[\s-]*1В/i,'p-s1v.webp','Вимірювач напруги'],[/КРАТОС/i,'p-kratos.webp','Грозозахисний пристрій'],[/ЦЕРБЕР/i,'p-cerber.webp','Комутуючий пристрій'],[/ПЕТД/i,'p-petd.webp','Котушка'],[/КАЙРОС/i,'p-kairos.webp'],[/ВСМ/i,'p-vsm.webp']];
 let test=false;try{const m=location.search.match(/[?&]egtest(=0)?/);if(m)localStorage.setItem('egtest',m[1]?'':'1');test=!!localStorage.getItem('egtest')}catch(e){}
 const LIVE=window.EG_CART_LIVE||false;
 if(!LIVE&&!test)return;
@@ -62,9 +62,10 @@ html{scrollbar-gutter:stable!important}
 .egc .egc-in{animation:egcUp .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.12s + var(--d,0)*.05s)}
 .egc .egc-t{background:linear-gradient(90deg,#fff 0%,#fff 40%,#ff3b47 50%,#fff 60%,#fff 100%)!important;background-size:250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent;animation:egcSheen 1.6s .3s ease-out both}
 .egc .egc-prow{transition:background-color .25s}
-.egc .egc-prow:hover{background-color:#161616!important}
+.egc .egc-prow{border-radius:16px!important}
+.egc .egc-prow:hover{background-color:rgba(255,255,255,.03)!important}
 .egc .egc-prow img{transition:transform .4s cubic-bezier(.16,1,.3,1)}
-.egc .egc-prow:hover img{transform:scale(1.08)}
+.egc .egc-prow:hover img{transform:scale(.94)}
 .egc .egc-del:hover{color:#F3001B!important;transform:rotate(-8deg) scale(1.1)}
 .egc input:focus,.egc textarea:focus{box-shadow:0 0 0 4px rgba(243,0,27,.14)!important;background:#1D1D1D!important}
 .egc .egc-sum.egc-pulse{animation:egcPulse .6s ease-out}
@@ -93,14 +94,18 @@ html{scrollbar-gutter:stable!important}
 /* product row: big dark tile, name in display font, article code in mono */
 .egc .egc-prow{padding:10px 0!important;gap:16px}
 .egc .egc-prow .egc-th{width:76px!important;height:76px!important;min-width:76px;background-size:cover!important;background-position:center!important;border-radius:16px!important;border:1px solid #2A2A2A!important;box-sizing:border-box}
-.egc .egc-pv{width:104px!important;height:104px!important;min-width:104px!important;flex:none!important;border-radius:18px!important;overflow:hidden!important;background:#0A0A0A!important;border:1px solid #2A2A2A!important;box-sizing:border-box!important;margin-right:18px!important;align-self:center!important}
-.egc .egc-pimg{width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:50% 52%!important;border-radius:0!important;border:0!important;transform:scale(1.4);transition:transform .5s cubic-bezier(.16,1,.3,1)!important}
-.egc .egc-pv:hover .egc-pimg,.egc .egc-pv:has(+ .egc-prow:hover) .egc-pimg{transform:scale(1.55)}
-@media(max-width:600px){.egc .egc-pv{width:80px!important;height:80px!important;min-width:80px!important;margin-right:12px!important}}
+.egc .egc-pv{width:136px!important;height:136px!important;min-width:136px!important;flex:none!important;border-radius:22px!important;overflow:hidden!important;background:linear-gradient(#080808 0%,#0B0B0B 55%,#151515 100%)!important;border:1px solid #2A2A2A!important;box-sizing:border-box!important;margin-right:24px!important;align-self:center!important}
+.egc .egc-pimg{width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:50% 51%!important;border-radius:0!important;border:0!important;transform:scale(.86);transition:transform .5s cubic-bezier(.16,1,.3,1)!important}
+.egc .egc-pv:hover .egc-pimg,.egc .egc-pv:has(+ .egc-prow:hover) .egc-pimg{transform:scale(1.08)}
+@media(max-width:600px){.egc .egc-pv{width:88px!important;height:88px!important;min-width:88px!important;margin-right:14px!important}.egc .egc-nm::before{font-size:30px!important}}
+.egc .egc-pr[data-egu]:not([data-egu=""])::after{content:attr(data-egu);display:block;margin-top:4px;font:400 11px/1.2 'JetBrains Mono',monospace!important;color:#7A7A76;text-align:right;white-space:nowrap}
+.egc .egc-trust{display:flex!important;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:-4px 0 18px!important}
+.egc .egc-trust span{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid #2A2A2A!important;border-radius:999px;font:400 11px/1 'JetBrains Mono',monospace!important;color:#B4B4B0!important;background:rgba(255,255,255,.02)!important}
+.egc .egc-trust span::before{content:"";width:6px;height:6px;border-radius:50%;background:#F3001B;box-shadow:0 0 8px rgba(243,0,27,.7)}
 .egc .egc-prow img{width:76px!important;height:76px!important;min-width:76px;object-fit:cover!important;border-radius:16px!important;background:#1C1C1C!important;border:1px solid #2A2A2A!important;box-sizing:border-box}
 .egc .egc-nm{font-size:0!important;line-height:0!important;color:transparent!important}
-.egc .egc-nm::before{content:attr(data-egn);display:block;font:800 30px/0.95 'Sofia Sans Extra Condensed','Arial Narrow',sans-serif!important;text-transform:uppercase;color:#fff}
-.egc .egc-nm::after{content:attr(data-egc);display:block;margin-top:6px;font:400 11px/1.2 'JetBrains Mono',monospace!important;color:#62625E}
+.egc .egc-nm::before{content:attr(data-egn);display:block;font:800 40px/0.95 'Sofia Sans Extra Condensed','Arial Narrow',sans-serif!important;text-transform:uppercase;color:#fff}
+.egc .egc-nm::after{content:attr(data-egk) attr(data-egc);white-space:pre;display:block;margin-top:10px;font:400 12px/1.6 'JetBrains Mono',monospace!important;color:#7A7A76}
 /* quantity: − 1 + pill, native arrows hidden (still used under the hood) */
 .egc .egc-qty{height:44px!important;width:auto!important;min-width:0!important;max-width:none!important;padding:0!important;gap:0!important;cursor:default;user-select:none}
 .egc .egc-qty *:not(input):not(:has(input)){display:none!important}
@@ -173,6 +178,7 @@ function tag(){
  panel.querySelectorAll('.egc-prow button,.egc-prow [role=button]').forEach(b=>{if(!b.classList.contains('egc-go')&&!b.closest('.egc-qty'))T(b,'egc-del')});
  if(!panel.__egIn){panel.__egIn=1;let d=0;const seen=new Set();
   panel.querySelectorAll('.egc-t,.egc-l,.egc-prow,.egc-sum,input:not([type=number]),textarea,.egc-go').forEach(e=>{let el=e.matches('input,textarea')?e.parentElement:e;if(seen.has(el))return;seen.add(el);el.style.setProperty('--d',d++);T(el,'egc-in')})}
+ {const sm=panel.querySelector('.egc-sum');if(sm&&!panel.querySelector('.egc-trust')){const t=document.createElement('div');t.className='egc-trust';t.innerHTML='<span>гарантія 36 місяців</span><span>доставка по Україні</span><span>менеджер підтвердить замовлення</span>';let a=sm;while(a.parentElement&&a.parentElement!==panel&&a.parentElement.children.length===1)a=a.parentElement;a.after(t)}}
  const sum=panel.querySelector('.egc-sum');if(sum){const v=sum.textContent;if(sum.__v&&sum.__v!==v){sum.classList.remove('egc-pulse');void sum.offsetWidth;sum.classList.add('egc-pulse')}sum.__v=v}
  panel.querySelectorAll('input[type=number]').forEach(i=>{let p=i.parentElement;
   /* wrapper = smallest ancestor that also holds the arrows */
@@ -191,7 +197,8 @@ function tag(){
   p.addEventListener('mousemove',e=>{const r=p.getBoundingClientRect();p.classList.toggle('egc-hl',e.clientX<r.left+40);p.classList.toggle('egc-hr',e.clientX>r.right-40)});
   p.addEventListener('mouseleave',()=>p.classList.remove('egc-hl','egc-hr'))});
  panel.querySelectorAll('.egc-prow').forEach(r=>{let best=null;r.querySelectorAll('*').forEach(e=>{const t=own(e);if(!t||e.closest('.egc-qty')||e.classList.contains('egc-pr')||/^[\d\s.,]+\s*(грн|₴)?$/.test(t))return;if(!best||t.length>own(best).length)best=e});
-  if(best){const t=own(best);if(best.__t!==t){best.__t=t;const m=t.match(/^(.*?)\s*\(([^)]+)\)\s*$/);const nm=(m?m[1]:t).replace(/[«»"]/g,'').trim();best.dataset.egn=nm;best.dataset.egc=m?'арт. '+m[2]:'';}T(best,'egc-nm');
+  if(best){const t=own(best);if(best.__t!==t){best.__t=t;const m=t.match(/^(.*?)\s*\(([^)]+)\)\s*$/);const nm=(m?m[1]:t).replace(/[«»"]/g,'').trim();best.dataset.egn=nm;best.dataset.egc=m?'арт. '+m[2]:'';const h0=PIMG.find(x=>x[0].test(nm));best.dataset.egk=h0&&h0[2]?h0[2].toLowerCase()+'\n':'';}T(best,'egc-nm');
+   {const pr=r.querySelector('.egc-pr'),qi=r.querySelector('input[type=number]');if(pr&&qi){const n=parseInt(qi.value)||1,tot=parseInt(own(pr).replace(/\D/g,''))||0;const u=n>1&&tot?Math.round(tot/n).toLocaleString('uk-UA').replace(/\u00a0/g,' ')+' грн × '+n:'';if(pr.dataset.egu!==u)pr.dataset.egu=u}}
    const hit=PIMG.find(x=>x[0].test(best.dataset.egn||''));const im=r.querySelector('img')||r.__img,th=r.querySelector('.egc-th');if(hit&&im&&!im.src.endsWith(hit[1])){im.removeAttribute('srcset');im.removeAttribute('sizes');im.src=BASE+hit[1];im.classList.add('egc-mine')}if(hit&&th&&!th.style.backgroundImage.includes(hit[1]))th.style.setProperty('background-image','url('+BASE+hit[1]+')','important')}});
 }
 let fab=null;
