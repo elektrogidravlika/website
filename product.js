@@ -727,6 +727,7 @@ if(P.opt)$$('[data-vk]').forEach(b=>b.addEventListener('click',()=>{const k=b.da
   $$('[data-vt]').forEach(e=>{const t=(V.tiles||[])[+e.dataset.vt];if(t)e.innerHTML=f2(t.f,t.u)});
   $$('[data-vs]').forEach(e=>{const r=(V.specs||[])[+e.dataset.vs];if(r)e.textContent=r[1]});
   eg.classList.remove('vsw')},180)}));
+if(P.opt){const ql=new URLSearchParams(location.search).get('len'),b=ql&&$$('[data-vk]').find(x=>x.textContent==ql);if(b)b.click()}
 const toast=t=>{const e=$('.toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)};
 root.addEventListener('click',async e=>{const b=e.target.closest('[data-buy]');if(!b)return;
  if(B){for(let i=0;i<B.sides.length;i++)if(B.opts&&B.opts[i])await setNative(B.opts[i],bsel[i])}

@@ -12,7 +12,7 @@ const SHOP="https://eg.ua/shop/",LINK={"vykhor": "vykhor", "mini": "vihor-mini",
 
 /* «У кошик»: add to the native Weblium cart (CartStore) without leaving the page */
 async function egAdd(b){
- const slug=b.dataset.slug,txt=b.textContent;if(b.classList.contains('busy'))return;
+ const slug=b.dataset.slug+(b.dataset.var?'?len='+encodeURIComponent(b.dataset.var):''),txt=b.textContent;if(b.classList.contains('busy'))return;
  const wr=window.__webpack_require__;let S;try{S=wr&&wr('../client/editor-next/src/components/block-components/ecommerce/shopping-cart-next-view/cart-store.js').default}catch(e){}
  if(!S||!S.add){location.href=SHOP+slug;return}
  b.classList.add('busy');b.textContent='Додаємо…';
@@ -139,7 +139,7 @@ root.addEventListener('click',e=>{
  const ad=e.target.closest('.add[data-slug]');
  if(ad){egAdd(ad);return}
  const ln=e.target.closest('[data-len]');
- if(ln){const p=P.find(x=>x.id==ln.dataset.len),l=p.len[+ln.dataset.i];const card=ln.closest('.card');card.querySelectorAll('[data-len]').forEach(b=>b.setAttribute('aria-pressed',b==ln));card.querySelector('.price').textContent=uah(l[1]);{const ad=card.querySelector('.add');if(ad.dataset.slug){ad.dataset.slug=LINK[l[2]];ad.dataset.var=l[0]}else ad.href=SHOP+LINK[l[2]]}card.querySelector('.more').href=SHOP+LINK[l[2]];return}
+ if(ln){const p=P.find(x=>x.id==ln.dataset.len),l=p.len[+ln.dataset.i];const card=ln.closest('.card');card.querySelectorAll('[data-len]').forEach(b=>b.setAttribute('aria-pressed',b==ln));card.querySelector('.price').textContent=uah(l[1]);{const ad=card.querySelector('.add');if(ad.dataset.slug){ad.dataset.slug=LINK[l[2]];ad.dataset.var=l[0]}else ad.href=SHOP+LINK[l[2]]}card.querySelector('.more').href=SHOP+LINK[l[2]]+'?len='+encodeURIComponent(l[0]);return}
  const cat=e.target.closest('[data-cat]');
  if(cat){e.preventDefault();const li=secs.indexOf($('#line'));if(active!==li){go(li);setTimeout(()=>trkCat(cat.dataset.cat),flow?300:900)}else trkCat(cat.dataset.cat);return}
  const pick=e.target.closest('[data-pick]');
