@@ -92,6 +92,9 @@ html{scrollbar-gutter:stable!important}
 @keyframes egcPulse{30%{color:#F3001B!important;transform:scale(1.04)}}
 @keyframes egcShine{0%{left:-40%}35%,100%{left:130%}}
 @media (prefers-reduced-motion:reduce){.egc,.egc *,.egc-ov,.egc::before,.egc::after,.egc *::after{animation:none!important}}
+/* Weblium loading skeleton blocks: dark, quiet pulse instead of bright grey bars */
+.egc .egc-sk,.egc .egc-sk::before,.egc .egc-sk::after{background:#1A1A1A!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important;border-radius:10px;animation:egcSk 1.3s ease-in-out infinite alternate!important}
+@keyframes egcSk{from{opacity:.35}to{opacity:.85}}
 /* close button: our own white X in a glass circle (their icon hidden) */
 .egc-x{width:44px!important;height:44px!important;border-radius:50%!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;cursor:pointer!important;color:transparent!important;opacity:1!important;transition:background-color .3s,border-color .3s,transform .5s cubic-bezier(.16,1,.3,1),box-shadow .3s!important;display:block!important;box-sizing:border-box!important;font-size:0!important}
 .egc-x>*{opacity:0!important}
@@ -159,6 +162,11 @@ function findPanel(anchor){
   p=p.parentElement}
  return {ov,panel:panel||ov.firstElementChild||ov};
 }
+/* skeleton = empty leaf box that looks like a loading placeholder (class name, animation or gradient fill) */
+function skel(panel){panel.querySelectorAll('*').forEach(e=>{if(e.children.length||e.classList.contains('egc-sk')||/^(IMG|SVG|PATH|INPUT|BUTTON|HR|TEXTAREA|SELECT|BR)$/i.test(e.tagName)||(e.textContent||'').trim()||e.closest('.egc-x,.egc-seg,.egc-trust'))return;
+ const r=e.getBoundingClientRect();if(r.width<8||r.height<4||r.width>panel.getBoundingClientRect().width*.9&&r.height>200)return;
+ const cs=getComputedStyle(e);const cl=typeof e.className==='string'?e.className:'';
+ if(/skelet|placeholder|shimmer|loading|stub/i.test(cl)||(cs.animationName!=='none'&&!/^egc/.test(cs.animationName))||/gradient/.test(cs.backgroundImage))e.classList.add('egc-sk')})}
 function tag(){
  const x=document.evaluate("//*[contains(normalize-space(text()),'Сума замовлення')]",document.body,null,9,null).singleNodeValue;
  if(!x)return;
@@ -255,7 +263,7 @@ function chkFab(){
  const b=[...fab.querySelectorAll('*')].find(e=>/^\d+$/.test(own(e)));if(b){T(b,'egc-badge');const v=own(b);if(fab.__v&&fab.__v!==v){fab.classList.remove('egc-bump');void fab.offsetWidth;fab.classList.add('egc-bump')}fab.__v=v}}
 /* Weblium shows English "Waiting" on the submit button while the order is sent */
 function ukr(){document.querySelectorAll('.egc').forEach(r=>{const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/^\s*waiting\.{0,3}\s*$/i.test(n.data))n.data='Зачекайте…'})}
-let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{tag()}catch(e){}try{tagFab()}catch(e){}try{ukr()}catch(e){}})};
+let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{tag()}catch(e){}try{tagFab()}catch(e){}try{ukr()}catch(e){}try{document.querySelectorAll('.egc').forEach(skel)}catch(e){}})};
 new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});
 run();
 })();
