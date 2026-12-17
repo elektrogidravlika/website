@@ -381,7 +381,7 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
 
 /* other devices: long names, variants, no price */
 #hero h1{font-size:min(clamp(96px,min(13vw,24vh),230px),calc(min(620px,44vw)*2.05/var(--n)))}
-@media(min-width:901px){#hero.hf .wrap{justify-content:flex-start}#hero.hf .crumb{margin-bottom:1vh}}
+@media(min-width:901px){#hero.hf .wrap{justify-content:flex-start}#hero.hf .crumb{margin-bottom:0}#hero.hf .hx{margin:auto 0}}
 #hero h1.fit{font-size:clamp(96px,min(13vw,24vh),230px);width:max-content;max-width:none}
 .pr .na{font-size:.62em;letter-spacing:-.01em}
 .vars{display:inline-flex;gap:4px;padding:4px;margin-top:26px;border-radius:999px;border:1px solid #333}
