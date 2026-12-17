@@ -94,6 +94,8 @@ html{scrollbar-gutter:stable!important}
 @media (prefers-reduced-motion:reduce){.egc,.egc *,.egc-ov,.egc::before,.egc::after,.egc *::after{animation:none!important}}
 .egc .egc-hold{visibility:hidden!important}
 /* while rows load: the skeleton may be an inline SVG or pseudo-element shapes, which the box rules above cannot see */
+/* Weblium's loading skeleton is an inline SVG made of <rect> bars: never show it (real icons here are paths only) */
+.egc svg:has(rect),.egc svg:has(rect) *{display:none!important}
 .egc.egc-wait svg{visibility:hidden!important}
 .egc.egc-wait .egc-x svg{visibility:visible!important}
 .egc.egc-wait *:not(.egc-x):not(.egc-trust span)::before,.egc.egc-wait *:not(.egc-x)::after{background:transparent!important;box-shadow:none!important}
