@@ -271,9 +271,21 @@ function ukr(){document.querySelectorAll('.egc').forEach(r=>{const w=document.cr
 function hold(){document.querySelectorAll('.egc').forEach(panel=>{const t=[...panel.querySelectorAll('.egc-l')].find(e=>/^Продукти$/i.test(own(e)));if(!t)return;
  const has=!!panel.querySelector('input[type=number]');if(has)panel.__t0=0;else if(!panel.__t0){panel.__t0=Date.now();setTimeout(run,4100)}
  const h=!has&&Date.now()-panel.__t0<4000;for(let x=t.nextElementSibling;x;x=x.nextElementSibling)x.classList.toggle('egc-hold',h)})}
+/* cart form: keep what the customer typed while the cart is closed/reopened (and across pages in this tab); cleared on the order confirmation page */
+const FK='egcf';
+const fget=()=>{try{return JSON.parse(sessionStorage.getItem(FK)||'{}')}catch(e){return {}}};
+const fset=(k,v)=>{try{const o=fget();if(v)o[k]=v;else delete o[k];sessionStorage.setItem(FK,JSON.stringify(o))}catch(e){}};
+if(/^\/shop\/order\//.test(location.pathname))try{sessionStorage.removeItem(FK)}catch(e){}
+const fkey=el=>{const f=el.closest('.w-form__field');const l=f&&f.querySelector('.w-form__label');return l?(l.textContent||'').replace(/\*/g,'').replace(/\s+/g,' ').trim():''};
+document.addEventListener('input',e=>{const el=e.target;if(!el.matches||!el.matches('.egc form input,.egc form textarea')||el.matches('.js-product-option-input,[type=checkbox],[type=radio]'))return;const k=fkey(el);if(k)fset(k,el.value)},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.egc-sb');if(b&&e.isTrusted)fset('__buyer',b.textContent)},true);
+function forms(){const sv=fget();if(!Object.keys(sv).length)return;
+ const setv=(el,v)=>{const proto=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};
+ document.querySelectorAll('.egc form input,.egc form textarea').forEach(el=>{if(el.__egr||el.matches('.js-product-option-input,[type=checkbox],[type=radio],[type=hidden]'))return;const k=fkey(el);if(!k)return;el.__egr=1;if(sv[k]&&!el.value&&document.activeElement!==el)setv(el,sv[k])});
+ document.querySelectorAll('.egc .egc-seg').forEach(sg=>{if(sg.__egr)return;sg.__egr=1;const v=sv.__buyer;if(!v)return;const b=[...sg.querySelectorAll('.egc-sb')].find(x=>x.textContent===v);if(b&&b.getAttribute('aria-pressed')!=='true')b.click()})}
 /* debug: in the console type  copy(egDump())  with the cart open, then paste the result into the chat */
 window.egDump=()=>{const p=document.querySelector('.egc');if(!p)return 'no cart';const f=e=>{const t=[...e.childNodes].filter(n=>n.nodeType==3).map(n=>n.textContent.trim()).join(' ').slice(0,40);const c=typeof e.className=='string'?e.className:'';const d=[...e.attributes].filter(a=>/^data-eg|^href$/.test(a.name)).map(a=>' '+a.name+'="'+a.value.replace(/\n/g,'|')+'"').join('');return '<'+e.tagName.toLowerCase()+(c?' c="'+c+'"':'')+d+'>'+t+[...e.children].filter(x=>!/^(SCRIPT|STYLE|TEMPLATE|PATH|SVG)$/i.test(x.tagName)).map(f).join('')+'</>'};return f(p.querySelector('.js-order-details-limit-min-order')?p:p)};
-let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{tag()}catch(e){}try{tagFab()}catch(e){}try{ukr()}catch(e){}try{document.querySelectorAll('.egc').forEach(skel)}catch(e){}try{hold()}catch(e){}})};
+let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{tag()}catch(e){}try{tagFab()}catch(e){}try{ukr()}catch(e){}try{document.querySelectorAll('.egc').forEach(skel)}catch(e){}try{hold()}catch(e){}try{forms()}catch(e){}})};
 /* Weblium re-renders rows and resets their class attribute (our tags vanish, name/photo look broken until something else changes): watch class changes too */
 new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 run();
