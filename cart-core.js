@@ -147,6 +147,7 @@ html{scrollbar-gutter:stable!important}
 .egc-fab svg{opacity:0!important}
 .egc-fab *:not(.egc-badge){background-color:transparent!important}
 .egc-fab::before{content:""!important;position:absolute!important;left:50%!important;top:50%!important;width:30px!important;height:30px!important;margin:-15px 0 0 -15px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z'/%3E%3Cpath d='M9 8V6.5a3 3 0 0 1 6 0V8'/%3E%3Cpath d='M9.5 12.5h5' stroke='%23F3001B'/%3E%3C/svg%3E") center/contain no-repeat!important;pointer-events:none;display:block!important;transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.egc-fab{z-index:2147483100!important}
 .egc-fab:hover{transform:translateY(-3px) scale(1.06)!important;border-color:#F3001B!important;box-shadow:0 0 0 6px rgba(243,0,27,.15),0 16px 40px rgba(243,0,27,.35)!important}
 .egc-fab:hover::before{transform:rotate(-8deg)}
 .egc-fab .egc-badge{background:#F3001B!important;color:#fff!important;font:600 11px/1 'Geologica',sans-serif!important;border:2px solid #0E0E0E!important;box-shadow:0 0 12px rgba(243,0,27,.6)!important;z-index:2}
