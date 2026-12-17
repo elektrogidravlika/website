@@ -1,0 +1,23 @@
+<!-- Weblium: Налаштування сайту -> Сторонній код -> <HEAD> (третій скрипт, поряд з order-cover-head.html і product-head.html).
+     Що робить, тільки на головній (/new) і на сторінках приладів у тестовому режимі (egtest):
+     1) з'єднується зі шрифтами й нашим сервером раніше і просить шрифти одразу, а не після header.js;
+     2) на головній заздалегідь вантажить перше фото (на ПК hero.webp, на телефоні b-hands.webp);
+     3) резервує висоту екрана під наш блок (темний фон), щоб нижня частина сторінки Weblium не «стрибала» (CLS), коли блок з'являється.
+        Резерв знімають home.js / product.js у ту ж мить, як малюють блок; запасний таймер 4 с.
+     Після запуску: на головній змінити '/new' на '' (порожній шлях = корінь), для приладів прибрати умову "&&localStorage.getItem('egtest')".
+     Список слагів = як у product-head.html. -->
+<script>(function(){try{var p=location.pathname.replace(/\/+$/,''),m=p.match(/^\/shop\/([^\/]+)$/),
+home=p==='/new',
+prod=!!m&&'|vykhor|vihor-mini|sensor-2|sensor-1m|sensor-1d|kratos|kotushka-petd-200-120-m|kotushka-petd200|vsm-0152|cerberus|kairos|sensor-1v|'.indexOf('|'+m[1]+'|')>=0&&!!localStorage.getItem('egtest');
+if(!home&&!prod)return;
+var B='https://elektrogidravlika.github.io/website/',h=document.head;
+function L(a){var l=document.createElement('link');for(var k in a)l.setAttribute(k,a[k]);h.appendChild(l)}
+L({rel:'preconnect',href:'https://fonts.googleapis.com'});
+L({rel:'preconnect',href:'https://fonts.gstatic.com',crossorigin:''});
+L({rel:'preconnect',href:'https://elektrogidravlika.github.io'});
+L({rel:'stylesheet','data-eg-fonts':'1',href:'https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600;800;900&family=Geologica:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap'});
+if(home){L({rel:'preload',as:'image',href:B+'hero.webp',media:'(min-width:901px)',fetchpriority:'high'});
+L({rel:'preload',as:'image',href:B+'b-hands.webp',media:'(max-width:900px)',fetchpriority:'high'})}
+var s=document.createElement('style');s.id='eg-ph';
+s.textContent=(home?'#eg-home':'#eg-product')+'{display:block;min-height:100vh;background:#07080a}';
+document.documentElement.appendChild(s);setTimeout(function(){s.remove()},4000)}catch(x){}})()</script>

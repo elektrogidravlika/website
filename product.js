@@ -79,7 +79,7 @@ term:'<path d="M7 3v4.5M17 3v4.5"/><rect x="3.5" y="7.5" width="7" height="6" rx
 /* our site header only on pages we actually draw, so other product pages stay untouched */
 window.EG_HDR_OVERLAY=1;if(window.EG_HDR&&EG_HDR.mode)EG_HDR.mode();
 if(!window.EG_HDR&&!document.querySelector('script[src*="header.js"]')){const h=document.createElement('script');h.src=BASE+'header.js'+q;document.head.appendChild(h)}
-const root=host.attachShadow({mode:'open'});
+const root=host.attachShadow({mode:'open'});{const ph=document.getElementById('eg-ph');ph&&ph.remove()}
 const uah=n=>Math.round(n).toLocaleString('uk-UA').replace(/\s/g,' ')+' ₴';
 const img=f=>BASE+f+q;
 const L=P.ld=ld();
