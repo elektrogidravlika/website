@@ -142,6 +142,9 @@ function syncTrk(){
  const max=trk.scrollWidth-trk.clientWidth,k=max?trk.scrollLeft/max:0,vis=trk.clientWidth/trk.scrollWidth;
  const m=$('#meter');m.style.width=(vis*100)+'%';m.style.transform=`translateX(${k*(1/vis-1)*100}%)`;
 }
+/* keep the track height constant across category filters (cards differ in height: no layout jump) */
+function lockTrk(){const cs=$$('#trk .card'),hid=cs.map(k=>k.hidden);trk.style.minHeight='0';cs.forEach(k=>k.hidden=false);const h=trk.getBoundingClientRect().height;cs.forEach((k,i)=>k.hidden=hid[i]);if(h>0)trk.style.minHeight=Math.ceil(h)+'px'}
+lockTrk();addEventListener('resize',lockTrk);addEventListener('load',lockTrk);setTimeout(lockTrk,1200);
 trk.addEventListener('scroll',syncTrk,{passive:true});
 $('#prev').onclick=()=>trkTo(trk.scrollLeft-stepW()*2);$('#next').onclick=()=>trkTo(trk.scrollLeft+stepW()*2);
 
