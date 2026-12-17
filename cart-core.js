@@ -140,6 +140,8 @@ html{scrollbar-gutter:stable!important}
 .egc-fab .egc-badge{background:#F3001B!important;color:#fff!important;font:600 11px/1 'Geologica',sans-serif!important;border:2px solid #0E0E0E!important;box-shadow:0 0 12px rgba(243,0,27,.6)!important;z-index:2}
 .egc-fab.egc-bump{animation:egcFab .6s cubic-bezier(.16,1,.3,1)}
 @keyframes egcFab{30%{transform:scale(1.18) rotate(-6deg)}60%{transform:scale(.96)}}
+/* phones: cart button bottom-right above the bottom bars, not over the content */
+@media(max-width:900px){.egc-fab{position:fixed!important;top:auto!important;left:auto!important;right:14px!important;bottom:84px!important;width:52px!important;height:52px!important;min-width:0!important;min-height:0!important;margin:0!important;z-index:2147482400!important}}
 `;
 const st=document.createElement('style');st.id='eg-cart-css';st.textContent=css;document.head.appendChild(st);
 
