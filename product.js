@@ -169,6 +169,7 @@ sec,section{display:block;position:relative}
 .pr{font:500 clamp(36px,3.2vw,48px)/1 var(--bd);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .pr small{display:block;font:400 12.5px/1.3 var(--bd);letter-spacing:normal;color:var(--t2);margin-top:8px}
 .buy .bts{display:flex;gap:10px;flex-wrap:wrap}
+.chw{display:grid}.chw>*{grid-area:1/1}.chips.gh{visibility:hidden;pointer-events:none}
 .chips{display:flex;gap:22px;flex-wrap:wrap;margin-top:30px;font:500 12.5px/1 var(--mono);color:var(--t2)}
 .chips span::before{content:"";display:inline-block;width:5px;height:5px;background:var(--r);border-radius:50%;margin-right:9px;vertical-align:2px}
 .scroll{position:absolute;left:var(--pad);bottom:24px;font-size:12px;color:var(--t3);display:flex;align-items:center;gap:10px;z-index:2}
@@ -573,7 +574,7 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
     <div class="pr">${price?`<span class="vx" data-vf="price">${uah(price)}</span>`:'<span class="na">Ціну уточнюйте</span>'}<small>${P.st||(inStock?'В наявності · доставка по Україні':'Уточніть наявність')}</small></div>
     <div class="bts">${buyable?`<button class="btn red" data-buy>Купити <span class="ar">→</span></button>`:''}<a class="btn ghost" href="https://t.me/+380676100194" target="_blank" rel="noopener">Запитати</a></div>
    </div>
-   ${(P.chips||[]).length?`<div class="chips rv d4"><i data-vf="chips" style="display:contents;font-style:normal">${P.chips.map(c=>`<span>${c}</span>`).join('')}</i></div>`:''}
+   ${(P.chips||[]).length?`<div class="chw rv d4"><div class="chips"><i data-vf="chips" style="display:contents;font-style:normal">${P.chips.map(c=>`<span>${c}</span>`).join('')}</i></div>${P.opt&&P.vars?P.vars.map(v=>(D[v[1]]||{}).chips).filter(Boolean).map(ch=>`<div class="chips gh" aria-hidden="true">${ch.map(c=>`<span>${c}</span>`).join('')}</div>`).join(''):''}</div>`:''}
   </div>
  </div>
  <div class="scroll"><i></i>Гортайте</div>
@@ -633,7 +634,7 @@ ${CMP?`<section id="cmp"><div class="wrap"><h2 class="rv">ВИХОР чи ВИХ
 
 ${rel.length?`<section id="rel" class="lt"><div class="wrap">
  <div class="top"><h2><span class="mask"><span>Разом з ${P.nameWith||P.name}</span></span></h2><p class="lead rv d1">Решта приладів для однієї мережі: прокласти, перевірити, захистити.</p></div>
- <div class="rl">${rel.map((r,i)=>`<a class="card rv d${i}" href="${SHOP}${r.go||r.slug}" data-fx-card><div class="ph"><img src="${img(r.img)}" alt="${r.name}" loading="lazy"></div><div class="bd"><div class="why">${r.why||''}</div><h3>${r.name}</h3><div class="t">${r.ct||r.type}</div><div class="ftr"><b>${r.from?'від ':''}${uah(r.price)}</b><i>→</i></div></div></a>`).join('')}</div>
+ <div class="rl">${rel.map((r,i)=>`<a class="card rv d${i}" href="${SHOP}${r.go||r.slug}" data-fx-off><div class="ph"><img src="${img(r.img)}" alt="${r.name}" loading="lazy"></div><div class="bd"><div class="why">${r.why||''}</div><h3>${r.name}</h3><div class="t">${r.ct||r.type}</div><div class="ftr"><b>${r.from?'від ':''}${uah(r.price)}</b><i>→</i></div></div></a>`).join('')}</div>
 </div></section>`:''}
 
 <section id="cta"><div class="wrap">
