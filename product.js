@@ -106,7 +106,8 @@ const HOME=window.EG_HOME||'/new';
 const rel=(P.related||[]).map(k=>D[k]).filter(Boolean);
 /* ВИХОР vs ВИХОР-MINI quick compare (figures from products.json tiles / настанови) */
 const CMR=['ЕД послідовно','ЕД паралельно','Напруга розряду','Опір мережі','Вага','Габарити, мм'];
-const CMP=(id=='vykhor'||id=='mini')&&D.vykhor&&D.mini?[{k:'vykhor',n:D.vykhor.name,slug:D.vykhor.slug||'vykhor',price:D.vykhor.price,v:['до 50','до 4','400 В','2,4–150 Ом','0,5 кг','185×74×38']},{k:'mini',n:D.mini.name,slug:D.mini.slug||'mini',price:D.mini.price,v:['до 4','до 2','35 В','до 50 Ом','190 г','84×83×27']}]:null;
+/* removed by Daniel 2026-12-17 (idea for later: compare devices by situation) */
+const CMP=false&&(id=='vykhor'||id=='mini')&&D.vykhor&&D.mini?[{k:'vykhor',n:D.vykhor.name,slug:D.vykhor.slug||'vykhor',price:D.vykhor.price,v:['до 50','до 4','400 В','2,4–150 Ом','0,5 кг','185×74×38']},{k:'mini',n:D.mini.name,slug:D.mini.slug||'mini',price:D.mini.price,v:['до 4','до 2','35 В','до 50 Ом','190 г','84×83×27']}]:null;
 
 root.innerHTML=`<style>
 :host{display:block;contain:inline-size;width:100%;max-width:100%;--k:#0A0A0A;--g1:#131313;--g2:#1C1C1C;--ln:#262626;--fog:#ECECE8;--w:#fff;--t2:#9E9E9A;--t3:#62625E;--r:#F3001B;--rd:#C80016;--gr:#3BE37A;
