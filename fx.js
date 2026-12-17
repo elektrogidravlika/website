@@ -12,7 +12,7 @@ addEventListener('pageshow',e=>{if(e.persisted&&cover){cover._cl.remove();cover.
 document.addEventListener('click',e=>{
  if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
  const path=e.composedPath();
- const a=path.find(n=>n.tagName=='A'&&n.href);if(!a||a.target=='_blank')return;
+ const a=path.find(n=>n.tagName=='A'&&n.href);if(!a||a.target=='_blank'||a.hasAttribute('data-fx-off'))return; /* related cards on a product page: plain navigation (view-transition cross-fade only) */
  let u;try{u=new URL(a.href,location.href)}catch(_){return}
  const slug=isShop(u);if(!slug)return;
  const sameSite=u.host==location.host||(/(^|\.)eg\.ua$/.test(u.host)&&/(^|\.)eg\.ua$/.test(location.host));

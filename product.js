@@ -633,7 +633,7 @@ ${CMP?`<section id="cmp"><div class="wrap"><h2 class="rv">ВИХОР чи ВИХ
 
 ${rel.length?`<section id="rel" class="lt"><div class="wrap">
  <div class="top"><h2><span class="mask"><span>Разом з ${P.nameWith||P.name}</span></span></h2><p class="lead rv d1">Решта приладів для однієї мережі: прокласти, перевірити, захистити.</p></div>
- <div class="rl">${rel.map((r,i)=>`<a class="card rv d${i}" href="${SHOP}${r.go||r.slug}" data-fx-card><div class="ph"><img src="${img(r.img)}" alt="${r.name}" loading="lazy"></div><div class="bd"><div class="why">${r.why||''}</div><h3>${r.name}</h3><div class="t">${r.ct||r.type}</div><div class="ftr"><b>${r.from?'від ':''}${uah(r.price)}</b><i>→</i></div></div></a>`).join('')}</div>
+ <div class="rl">${rel.map((r,i)=>`<a class="card rv d${i}" href="${SHOP}${r.go||r.slug}" data-fx-off><div class="ph"><img src="${img(r.img)}" alt="${r.name}" loading="lazy"></div><div class="bd"><div class="why">${r.why||''}</div><h3>${r.name}</h3><div class="t">${r.ct||r.type}</div><div class="ftr"><b>${r.from?'від ':''}${uah(r.price)}</b><i>→</i></div></div></a>`).join('')}</div>
 </div></section>`:''}
 
 <section id="cta"><div class="wrap">
