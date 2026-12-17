@@ -525,6 +525,8 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
 /* phones: shorter page — no duplicated figures, sticky panel photo over the steps, 6 tiles + «all», swipe for related */
 @media(max-width:900px){
  #figs{display:none}
+ /* «Заряд. Готовність. Підрив.» is desktop-only (Daniel 2026-12-17: overlays drift on phones) */
+ #how{display:none}
  #how .wrap{display:flex;flex-direction:column}
  #how .wrap>div:first-child{display:contents}
  #how h2{order:0}#how .lead{order:1;margin-bottom:16px}
