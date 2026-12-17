@@ -109,6 +109,12 @@ const CMR=['ЕД послідовно','ЕД паралельно','Напруг
 /* removed by Daniel 2026-12-17 (idea for later: compare devices by situation) */
 const CMP=false&&(id=='vykhor'||id=='mini')&&D.vykhor&&D.mini?[{k:'vykhor',n:D.vykhor.name,slug:D.vykhor.slug||'vykhor',price:D.vykhor.price,v:['до 50','до 4','400 В','2,4–150 Ом','0,5 кг','185×74×38']},{k:'mini',n:D.mini.name,slug:D.mini.slug||'mini',price:D.mini.price,v:['до 4','до 2','35 В','до 50 Ом','190 г','84×83×27']}]:null;
 
+const CN={
+ "Без роз'єму":'<path d="M120 34H52" stroke="#C8102E" stroke-width="7" stroke-linecap="round"/><path d="M120 46H52" stroke="#1b1b1b" stroke-width="7" stroke-linecap="round"/><path d="M52 34H30M52 46H30" stroke="#c9c2b0" stroke-width="3.2" stroke-linecap="round"/>',
+ 'JST':'<path d="M120 36H86" stroke="#C8102E" stroke-width="6"/><path d="M120 44H86" stroke="#1b1b1b" stroke-width="6"/><rect x="34" y="24" width="54" height="32" rx="3" fill="#D92B23"/><rect x="34" y="24" width="54" height="7" rx="2" fill="#ef4a3e"/><rect x="40" y="33" width="12" height="15" rx="1.5" fill="#8f1510"/><rect x="58" y="33" width="12" height="15" rx="1.5" fill="#8f1510"/><rect x="43" y="37" width="6" height="7" fill="#d9b56a"/><rect x="61" y="37" width="6" height="7" fill="#d9b56a"/><rect x="76" y="30" width="8" height="20" rx="1" fill="#b51f18"/>',
+ 'JST SM':'<path d="M120 36H88" stroke="#C8102E" stroke-width="6"/><path d="M120 44H88" stroke="#1b1b1b" stroke-width="6"/><rect x="30" y="22" width="60" height="36" rx="4" fill="#EDEBE4"/><rect x="30" y="22" width="60" height="8" rx="3" fill="#fff"/><rect x="44" y="14" width="18" height="10" rx="2" fill="#dcd9cf"/><rect x="36" y="34" width="14" height="16" rx="2" fill="#b9b5a8"/><rect x="54" y="34" width="14" height="16" rx="2" fill="#b9b5a8"/><rect x="72" y="30" width="12" height="24" rx="2" fill="#d8d5cb"/>',
+ xt:(h,w,r,x0,x1,cl)=>`<path d="M120 ${40-w}H${x1}" stroke="#C8102E" stroke-width="${w*1.6}"/><path d="M120 ${40+w}H${x1}" stroke="#1b1b1b" stroke-width="${w*1.6}"/><path d="M${x0+cl} ${40-h}H${x1}V${40+h}H${x0+cl}l${-cl} ${-cl}V${40-h+cl}z" fill="#F2C200"/><path d="M${x0+cl} ${40-h}H${x1}v${cl}H${x0}z" fill="#ffd93a"/>${[x0+cl+r+2,x1-r-8].map(c=>`<circle cx="${c}" cy="40" r="${r}" fill="#7a6200"/><circle cx="${c}" cy="40" r="${r/2}" fill="#d9b56a"/>`).join('')}`};
+const cnSvg=(v,f)=>`<svg viewBox="0 0 120 80" aria-hidden="true"${f?' style="transform:scaleX(-1)"':''}>${v=='XT-30'?CN.xt(14,3.75,5,34,84,6):v=='XT-60'?CN.xt(20,5,7,26,86,8):v=='XT-90'?CN.xt(26,6.25,9,18,88,10):CN[v]||CN["Без роз'єму"]}</svg>`;
 root.innerHTML=`<style>
 :host{display:block;contain:inline-size;width:100%;max-width:100%;--k:#0A0A0A;--g1:#131313;--g2:#1C1C1C;--ln:#262626;--fog:#ECECE8;--w:#fff;--t2:#9E9E9A;--t3:#62625E;--r:#F3001B;--rd:#C80016;--gr:#3BE37A;
 --hd:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif;--bd:'Geologica',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
@@ -434,32 +440,40 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
 #build h2{font-size:clamp(52px,5.4vw,92px)}
 #build .top .lead{margin-top:18px}
 @media(min-width:1101px){#build{padding:calc(var(--hh) + 28px) 0 48px;min-height:100vh;display:flex;align-items:center}#build h2{font-size:clamp(48px,4.3vw,78px)}#build .top .lead{font-size:15px;margin-top:14px}}
-.bw{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) minmax(0,200px);gap:clamp(16px,2.4vw,36px);align-items:center}
+.bw{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr) minmax(0,330px);gap:clamp(16px,2vw,28px);align-items:center}
 .bs h4{font:500 12px/1 var(--mono);color:var(--t3);margin:0 0 12px;text-transform:uppercase}
-.bs .o{display:flex;flex-direction:column;gap:6px}
 .bs.r h4{text-align:right}
-.bs button{all:unset;box-sizing:border-box;cursor:pointer;height:46px;padding:0 18px;border-radius:999px;border:1px solid #2E2E2E;font:500 14px/44px var(--bd);color:#BDBDB8;transition:background .25s,color .25s,border-color .25s,transform .25s}
-.bs.r button{text-align:right}
-.bs button:hover{border-color:#5a5a5a;color:#fff}
-.bs button[aria-pressed=true]{background:#fff;color:var(--k);border-color:#fff}
+.bs .o{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bs button{all:unset;box-sizing:border-box;cursor:pointer;display:block;text-align:center;padding:10px 10px 12px;border-radius:16px;border:1px solid #2A2A2A;background:#141414;transition:background .25s,border-color .25s,box-shadow .25s,transform .25s}
+.bs button svg{display:block;width:100%;height:58px}
+.bs button span{display:block;font:500 13px/1 var(--bd);color:var(--t2);margin-top:4px;transition:color .25s}
+.bs button:hover{border-color:#4a4a4a;transform:translateY(-1px)}
+.bs button[aria-pressed=true]{border-color:var(--r);background:rgba(243,0,27,.1);box-shadow:0 0 0 4px rgba(243,0,27,.12)}
+.bs button[aria-pressed=true] span{color:#fff}
 .bs button:focus-visible{outline:2px solid var(--r);outline-offset:2px}
-.bv{position:relative;border-radius:28px;background:radial-gradient(90% 120% at 50% 0%,#1d1d1d,#0d0d0d 70%);border:1px solid #1f1f1f;aspect-ratio:16/8;overflow:hidden}
-.bv::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.2px);background-size:22px 22px}
-.bv svg{position:absolute;inset:0;width:100%;height:100%}
-.bv .wr1{stroke:var(--r)}.bv .wr2{stroke:#8a8a86}
-.bv .wr1,.bv .wr2{fill:none;stroke-width:5;stroke-linecap:round}
-.bv .body{fill:#161616;stroke:#3a3a3a;stroke-width:1.5}
-.bv .nm{font:800 30px var(--hd);fill:#fff;letter-spacing:.5px}.bv .sb{font:500 11px var(--mono);fill:#8a8a86}
-.bv .led{fill:var(--r);filter:drop-shadow(0 0 8px #F3001B)}
-.bv .cn{transition:opacity .25s,transform .45s var(--out);transform-box:fill-box}
-.bv .cn.sw{opacity:0;transform:scale(.8)}
-.bv .hs{fill:#E4E4DF;stroke:#0a0a0a;stroke-width:1.5}.bv .hs2{fill:#cfcfca}.bv .pin{fill:#C9A54A}.bv .tin{stroke:#D8D8D8;stroke-width:5;stroke-linecap:round}
-.bv .cl{font:600 13px var(--mono);fill:#fff}
+.bv{position:relative;border-radius:28px;border:1px solid var(--ln);background:radial-gradient(60% 80% at 50% 50%,#1b1b1b,#0c0c0c);min-height:380px;display:flex;align-items:center;padding:0 10px}
+.bv .cn{width:118px;flex:none;text-align:center;position:relative;transition:opacity .2s,transform .35s var(--out)}
+.bv .cn.sw{opacity:0;transform:scale(.85)}
+.bv .cn svg{display:block;width:118px;height:80px}
+.bv .cn .lb{position:absolute;left:0;right:0;top:100%}
+.bv .cn small{display:block;font:500 12px/1 var(--mono);color:var(--t2);margin-top:6px}
+.bv .cn b{display:block;font:800 26px/1 var(--hd);text-transform:uppercase;margin-top:6px;white-space:nowrap}
+.bv .wire{height:18px;flex:1;position:relative;min-width:14px}
+.bv .wire::before,.bv .wire::after{content:"";position:absolute;left:0;right:0;height:6px;border-radius:3px}
+.bv .wire::before{top:2px;background:#C8102E}.bv .wire::after{bottom:2px;background:#1c1c1c;box-shadow:inset 0 0 0 1px #333}
+.bv .dev{position:relative;width:200px;height:90px;border-radius:20px;background:linear-gradient(180deg,#1f1f1f,#0e0e0e);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 50px rgba(0,0,0,.6);display:grid;place-items:center;text-align:center;flex:none}
+.bv .dev b{display:block;font:600 11.5px/1.2 var(--bd);letter-spacing:.02em}
+.bv .dev i{display:block;width:11px;height:11px;border-radius:50%;margin:7px auto;background:var(--r);box-shadow:0 0 0 3px #3a0006,0 0 22px 6px rgba(243,0,27,.55);animation:bled 2.4s ease-in-out infinite}
+@keyframes bled{50%{box-shadow:0 0 0 3px #3a0006,0 0 10px 2px rgba(243,0,27,.3)}}
+.bv .dev::before,.bv .dev::after{content:"";position:absolute;top:27px;width:22px;height:36px;background:repeating-linear-gradient(90deg,#161616 0 4px,#2a2a2a 4px 6px);border-radius:6px}
+.bv .dev::before{left:-18px}.bv .dev::after{right:-18px}
 .bsum{margin-top:clamp(20px,2.4vw,32px);display:flex;align-items:center;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;padding:16px 16px 16px 26px;border-radius:999px;border:1px solid #262626}
 .bsum p{font-size:15px;color:var(--t2)}.bsum p b{color:#fff;font-weight:500}
 .bsum .r2{display:flex;align-items:center;gap:18px}.bsum .pr{font-size:28px}
 .bnote{margin-top:12px;font-size:13px;color:var(--t3)}
-@media(max-width:900px){.bw{grid-template-columns:1fr 1fr}.bv{grid-column:1/-1;order:-1}.bs.r h4,.bs.r button{text-align:left}.bsum{border-radius:24px}}
+@media(max-width:1100px){.bw{grid-template-columns:1fr 1fr}.bv{grid-column:1/-1;order:-1;min-height:260px}.bs.r h4{text-align:left}.bs .o{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.bsum{border-radius:24px}}
+@media(max-width:600px){.bw{grid-template-columns:1fr}.bv{min-height:200px;padding:0 4px}.bv .cn,.bv .cn svg{width:76px}.bv .cn svg{height:52px}.bv .cn b{font-size:18px}.bv .dev{width:120px;height:62px;border-radius:14px}.bv .dev b{font-size:8px}.bv .dev::before,.bv .dev::after{top:15px;height:30px;width:16px}.bv .dev::before{left:-12px}.bv .dev::after{right:-12px}}
 
 @media(max-width:1100px){
  .tiles[class*=" g"]{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;grid-template-areas:none;grid-auto-rows:170px;height:auto}
@@ -553,7 +567,7 @@ ${P.figs?`<section id="figs"><div class="wrap">${P.figs.map((f,i)=>`<div class="
 ${P.build?`<section id="build"><div class="wrap">
  <div class="top"><div><h2><span class="mask"><span>${P.build.title}</span></span></h2><p class="lead rv d1">${P.build.lead}</p></div></div>
  <div class="bw rv d1">
-  ${P.build.sides.map((sd,i)=>`<div class="bs${i?' r':''}" data-side="${i}"><h4>${sd}</h4><div class="o" role="group" aria-label="${sd}">${P.build.vals.map(v=>`<button type="button" data-v="${v}" aria-pressed="${v==P.build.vals[0]}">${v}</button>`).join('')}</div></div>`).join('<div class="bv"><svg viewBox="0 0 800 400" aria-hidden="true"><path class="wr1" d="M330 186C250 186 230 170 170 170"/><path class="wr2" d="M330 214C250 214 230 230 170 230"/><path class="wr1" d="M470 186C550 186 570 170 630 170"/><path class="wr2" d="M470 214C550 214 570 230 630 230"/><rect class="body" x="318" y="156" width="164" height="88" rx="18"/><text class="nm" x="400" y="198" text-anchor="middle">СЕНСОР-1Д</text><text class="sb" x="400" y="222" text-anchor="middle">ДЕТЕКТОР ПОТЕНЦІАЛУ</text><circle class="led" cx="400" cy="140" r="0"/><g class="cn" data-cn="0"></g><g class="cn" data-cn="1"></g><text class="cl" data-cl="0" x="120" y="300" text-anchor="middle"></text><text class="cl" data-cl="1" x="680" y="300" text-anchor="middle"></text></svg></div>')}
+  ${P.build.sides.map((sd,i)=>`<div class="bs${i?' r':''}" data-side="${i}"><h4>${sd}</h4><div class="o" role="group" aria-label="${sd}">${P.build.vals.map(v=>`<button type="button" data-v="${v}" aria-pressed="${v==P.build.vals[0]}">${cnSvg(v)}<span>${v}</span></button>`).join('')}</div></div>`).join(`<div class="bv"><div class="cn" data-cn="0"></div><div class="wire"></div><div class="dev"><div><b>ДЕТЕКТОР ПОТЕНЦІАЛУ</b><i></i><b>«${P.name}»</b></div></div><div class="wire"></div><div class="cn" data-cn="1"></div></div>`)}
  </div>
  <div class="bsum rv d2"><p>${P.build.sides[0]}: <b data-sum="0"></b> · ${P.build.sides[1]}: <b data-sum="1"></b></p><div class="r2">${price?`<div class="pr">${uah(price)}</div>`:''}${buyable?`<button class="btn red" data-buy>Купити <span class="ar">→</span></button>`:''}</div></div>
  ${P.build.note?`<p class="bnote rv d3">${P.build.note}</p>`:''}
@@ -696,16 +710,10 @@ addEventListener('scroll',()=>requestAnimationFrame(tone),{passive:true});tone()
 
 
 /* connector constructor: each side picks a connector or none; drawn as SVG at the wire end */
-const CN={
- none:'<path class="tin" d="M0 -12H34M0 12H34"/>',
- 'JST':'<rect class="hs" x="0" y="-16" width="30" height="32" rx="3"/><rect class="hs2" x="6" y="-9" width="18" height="6" rx="1"/><rect class="hs2" x="6" y="3" width="18" height="6" rx="1"/>',
- 'JST SM':'<rect class="hs" x="0" y="-18" width="44" height="36" rx="5"/><path class="hs" d="M10 -18v-8h22v8"/><rect class="hs2" x="30" y="-10" width="10" height="20" rx="2"/>',
- xt:h=>`<path class="hs" d="M0 ${-h}H${h*2.1}L${h*2.5} ${-h*.6}V${h}H0z"/><rect class="pin" x="${h*1.2}" y="${-h*.55}" width="${h*1.3}" height="${h*.36}" rx="2"/><rect class="pin" x="${h*1.2}" y="${h*.2}" width="${h*1.3}" height="${h*.36}" rx="2"/>`};
-const cnSvg=v=>v=='XT-30'?CN.xt(15):v=='XT-60'?CN.xt(19):v=='XT-90'?CN.xt(24):CN[v]||CN.none;
 const B=P.build,bsel=B?B.sides.map(()=>B.vals[0]):[];
 function bdraw(i){const g=$(`[data-cn="${i}"]`);if(!g)return;const v=bsel[i];g.classList.add('sw');
- setTimeout(()=>{g.innerHTML=cnSvg(v);g.setAttribute('transform',i?'translate(630 200) scale(1.7)':'translate(170 200) scale(-1.7 1.7)');g.classList.remove('sw')},180);
- $(`[data-cl="${i}"]`).textContent=v;$(`[data-sum="${i}"]`).textContent=v}
+ setTimeout(()=>{g.innerHTML=cnSvg(v,i==1)+`<div class="lb"><small>${B.sides[i].toLowerCase()}</small><b>${v}</b></div>`;g.classList.remove('sw')},160);
+ $(`[data-sum="${i}"]`).textContent=v}
 if(B){bsel.forEach((_,i)=>bdraw(i));
  $$('.bs').forEach(c=>c.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+c.dataset.side;bsel[i]=b.dataset.v;c.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));bdraw(i)}))}
 /* set Weblium's own option dropdowns (by option name) before adding to cart */
