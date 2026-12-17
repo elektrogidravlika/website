@@ -42,6 +42,8 @@ nav a{opacity:.72;transition:opacity .2s}nav a:hover,nav a[aria-current=true]{op
 .bg i:before,.bg i:after{content:"";position:absolute;left:0}.bg i:before{top:-5px}.bg i:after{top:5px}
 .h.open .bg i{background:transparent}.h.open .bg i:before{transform:translateY(5px) rotate(45deg)}.h.open .bg i:after{transform:translateY(-5px) rotate(-45deg)}
 .mm{display:none}
+.h{transition:color .5s,background .4s,backdrop-filter .4s,transform .35s cubic-bezier(.2,.7,.2,1)}
+@media(max-width:1000px){.h.scr:not(.lt):not(.open){background:rgba(12,12,12,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.h.hid:not(.open){transform:translateY(-100%)}}
 @media(max-width:1000px){
  .w{padding:0 var(--hp,20px);height:64px}nav,.ic{display:none}.bg{display:grid}.logo,.logo img{height:28px}
  .mm{position:fixed;inset:64px 0 auto;background:#0c0c0c;color:#fff;padding:12px var(--hp,20px) 28px;display:grid;gap:4px;transform:translateY(-8px);opacity:0;pointer-events:none;transition:.3s}
@@ -84,6 +86,10 @@ root.addEventListener('click',e=>{
 root.addEventListener('click',e=>{if(e.target.closest('.mm a'))h.classList.remove('open')});
 /* fallback tone on pages without the home block: none needed (solid) */
 window.EG_HDR={tone:t=>{if(ovl()){window.EG_HDR_TONED=1;setTone(t)}},mode:()=>mode(),el:host,height:()=>(innerWidth<=1000?64:76)*(matchMedia('(pointer: coarse)').matches?1:EG_K())};
+/* phones/tablets: the fixed header must not sit on top of headings - hide it while scrolling down, bring it back on scroll up */
+let lastY=scrollY;addEventListener('scroll',()=>{const y=scrollY,m=innerWidth<=1000;h.classList.toggle('scr',m&&y>40);
+ if(m&&!h.classList.contains('open')){if(y>lastY+6&&y>120)h.classList.add('hid');else if(y<lastY-6||y<120)h.classList.remove('hid')}else h.classList.remove('hid');
+ if(Math.abs(y-lastY)>6)lastY=y},{passive:true});
 document.body.prepend(host);mode();addEventListener('resize',mode);
 document.addEventListener('DOMContentLoaded',mode);addEventListener('load',mode);
 })();

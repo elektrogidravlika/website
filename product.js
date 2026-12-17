@@ -102,7 +102,7 @@ const HOME=window.EG_HOME||'/new';
 const rel=(P.related||[]).map(k=>D[k]).filter(Boolean);
 
 root.innerHTML=`<style>
-:host{display:block;--k:#0A0A0A;--g1:#131313;--g2:#1C1C1C;--ln:#262626;--fog:#ECECE8;--w:#fff;--t2:#9E9E9A;--t3:#62625E;--r:#F3001B;--rd:#C80016;--gr:#3BE37A;
+:host{display:block;contain:inline-size;width:100%;max-width:100%;--k:#0A0A0A;--g1:#131313;--g2:#1C1C1C;--ln:#262626;--fog:#ECECE8;--w:#fff;--t2:#9E9E9A;--t3:#62625E;--r:#F3001B;--rd:#C80016;--gr:#3BE37A;
 --hd:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif;--bd:'Geologica',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
 --pad:clamp(18px,4vw,64px);--ease:cubic-bezier(.77,0,.18,1);--out:cubic-bezier(.16,1,.3,1);--hh:76px}
 @media(max-width:1000px){:host{--hh:64px}}
@@ -488,6 +488,8 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
  .bb span{display:none}
  .buy .bts .btn{flex:1;justify-content:center}
 }
+/* phones: long section titles (ХАРАКТЕРИСТИКИ) must fit the width */
+@media(max-width:600px){#specs h2,#how h2,#rel h2,#build h2,#cta h2,.box h2{font-size:min(56px,12vw);overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.mask>span{transform:none}}
 </style>
 <div class="eg${arrive?' arr':''}">
