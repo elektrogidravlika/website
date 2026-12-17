@@ -97,6 +97,8 @@ const hideNative=()=>{const nb=nativeBtn();if(!nb||host.dataset.keepNative!=null
 const hideFoot=()=>document.querySelectorAll('[data-block-name$="-footer"],[data-block-content-type="footer"]').forEach(f=>{const w=f.closest('.w-block-wrapper')||f;if(!w.contains(host))w.classList.add('eg-wb-hide')});
 hideFoot();setTimeout(hideFoot,1500);setTimeout(hideFoot,4000);
 hideNative();setTimeout(hideNative,1500);setTimeout(hideNative,4000);
+/* hide Weblium's native block the moment it is parsed (it may come after our embed), not after 1.5s */
+{let n=0;const mo=new MutationObserver(()=>{hideNative();hideFoot();n++});mo.observe(document.documentElement,{childList:true,subtree:true});setTimeout(()=>mo.disconnect(),5000)}
 const arrive=(()=>{try{const v=JSON.parse(sessionStorage.getItem('egvt')||'null');sessionStorage.removeItem('egvt');return v&&Date.now()-v.t<6000}catch(e){return false}})();
 const H=P.how,S=H?H.steps:[];const SP=P.specs||[];
 /* LED spots on the face photo, % of its box (photo pv-vykhor-face.webp, 1186x1379) */
