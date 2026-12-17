@@ -55,7 +55,7 @@ html{scrollbar-gutter:stable!important}
 .egc .egc-go:hover{background-color:#C80016!important;transform:translateY(-1px)}
 .egc .egc-row{border-color:#262626!important}
 /* Weblium select fields (e.g. «Покупець») shown as our pill switch; the native dropdown stays in the DOM, hidden */
-.egc .egc-seg{display:flex;gap:8px;flex-wrap:wrap}
+.egc .egc-seg{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .egc .egc-seg button.egc-sb{flex:1 1 0;min-height:52px;padding:0 16px;border-radius:14px!important;background-color:#1A1A1A!important;border:1px solid #2A2A2A!important;color:#9E9E9A!important;font-size:15px!important;font-weight:500!important;cursor:pointer}
 .egc .egc-seg button.egc-sb:hover{color:#fff!important;border-color:#3A3A3A!important}
 .egc .egc-seg button.egc-sb[aria-pressed=true]{color:#fff!important;border-color:#F3001B!important;background-color:rgba(243,0,27,.12)!important;box-shadow:0 0 0 4px rgba(243,0,27,.10)!important}
@@ -213,7 +213,7 @@ function segs(panel){
  panel.querySelectorAll('[data-element="select"]').forEach(f=>{
   const inp=f.querySelector('.js-product-option-input'),dd=f.querySelector('.js-product-option-dropdown'),box=f.querySelector('[data-sub-item="input-field"]');
   if(!inp||!dd||!box)return;
-  const cur=()=>(inp.value||'').trim();
+  const cur=()=>{const dv=inp.dataset.value;return (dv&&dv!=='undefined'?dv:inp.value||'').trim()};
   let sg=f.querySelector('.egc-seg');
   if(!sg){const names=[...dd.children].map(e=>(e.textContent||'').trim()).filter(Boolean);if(names.length<2||names.length>4)return;
    sg=document.createElement('div');sg.className='egc-seg';sg.setAttribute('role','group');
