@@ -42,6 +42,14 @@ nav a{opacity:.72;transition:opacity .2s}nav a:hover,nav a[aria-current=true]{op
 .bg i:before,.bg i:after{content:"";position:absolute;left:0}.bg i:before{top:-5px}.bg i:after{top:5px}
 .h.open .bg i{background:transparent}.h.open .bg i:before{transform:translateY(5px) rotate(45deg)}.h.open .bg i:after{transform:translateY(-5px) rotate(-45deg)}
 .mm{display:none}
+.tel{display:none;margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid currentColor;place-items:center}
+@media(max-width:1000px){.tel{display:grid}.tel+.bg{margin-left:10px}}
+/* phones: bottom action bar (home and other pages; product pages have their own «Купити» bar) */
+.ab{display:none}
+@media(max-width:900px){.ab{position:fixed;left:12px;right:12px;bottom:12px;z-index:2147482500;display:flex;gap:8px;padding:6px;border-radius:999px;background:rgba(14,14,14,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1);transform:translateY(150%);transition:transform .45s cubic-bezier(.2,.7,.2,1);font:500 15px Geologica,system-ui,sans-serif}
+ .ab.on{transform:none}
+ .ab a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:999px;color:#fff;text-decoration:none}
+ .ab a.r{background:#F3001B}.ab a.g{border:1px solid rgba(255,255,255,.25)}}
 .h{transition:color .5s,background .4s,backdrop-filter .4s,transform .35s cubic-bezier(.2,.7,.2,1)}
 @media(max-width:1000px){.h.scr:not(.lt):not(.open){background:rgba(12,12,12,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.h.hid:not(.open){transform:translateY(-100%)}}
 @media(max-width:1000px){
@@ -57,10 +65,12 @@ nav a{opacity:.72;transition:opacity .2s}nav a:hover,nav a[aria-current=true]{op
  <a class="logo" href="/" aria-label="Електрогідравліка, головна"><img class="ld" src="${BASE}logo-on-dark.png" alt="EG Електрогідравліка"><img class="lc" src="${BASE}logo-color.png" alt="EG Електрогідравліка"></a>
  <nav aria-label="Головне меню">${NAV.map(([t,u])=>`<a href="${u}">${t}</a>`).join('')}</nav>
  <div class="ic">${LINKS.map(([k,u,t])=>`<a href="${u}" aria-label="${t}" title="${t}">${svg(k)}</a>`).join('')}</div>
+ <a class="tel" href="tel:+380676100194" aria-label="Подзвонити">${svg('ph')}</a>
  <button class="bg" aria-label="Меню" aria-expanded="false"><i></i></button>
 </div>
 <div class="mm">${NAV.map(([t,u])=>`<a href="${u}">${t}</a>`).join('')}<div class="ic">${LINKS.map(([k,u,t])=>`<a href="${u}" aria-label="${t}">${svg(k)}</a>`).join('')}</div></div>
-</div>`;
+</div>
+<div class="ab" aria-hidden="true"><a class="r" href="tel:+380676100194" tabindex="-1">${svg('ph')}Подзвонити</a><a class="g" href="https://t.me/+380676100194" target="_blank" rel="noopener" tabindex="-1">${svg('tg')}Telegram</a></div>`;
 const h=root.getElementById('h'),bg=root.querySelector('.bg');
 bg.addEventListener('click',()=>{const o=h.classList.toggle('open');bg.setAttribute('aria-expanded',o)});
 
@@ -87,7 +97,14 @@ root.addEventListener('click',e=>{if(e.target.closest('.mm a'))h.classList.remov
 /* fallback tone on pages without the home block: none needed (solid) */
 window.EG_HDR={tone:t=>{if(ovl()){window.EG_HDR_TONED=1;setTone(t)}},mode:()=>mode(),el:host,height:()=>(innerWidth<=1000?64:76)*(matchMedia('(pointer: coarse)').matches?1:EG_K())};
 /* phones/tablets: the fixed header must not sit on top of headings - hide it while scrolling down, bring it back on scroll up */
+const ab=root.querySelector('.ab');
+const abOn=on=>{if(ab.classList.contains('on')===on)return;ab.classList.toggle('on',on);ab.setAttribute('aria-hidden',!on);ab.querySelectorAll('a').forEach(a=>a.tabIndex=on?0:-1)};
+/* the bar is for pages without their own buy bar: hide it where product.js rendered a product */
+const prodPage=()=>{const p=document.getElementById('eg-product');return !!(window.EG_HDR_OVERLAY||p&&p.shadowRoot&&p.shadowRoot.querySelector('.bb'))};
+if(!document.querySelector('.eg-ab-sp')){const sp=document.createElement('div');sp.className='eg-ab-sp';sp.style.background='#0A0A0A';document.body.appendChild(sp)}
+hs.textContent+='@media(max-width:900px){.eg-ab-sp{height:80px}}';
 let lastY=scrollY;addEventListener('scroll',()=>{const y=scrollY,m=innerWidth<=1000;h.classList.toggle('scr',m&&y>40);
+ abOn(innerWidth<=900&&y>innerHeight*.5&&!prodPage()&&!h.classList.contains('open'));
  if(m&&!h.classList.contains('open')){if(y>lastY+6&&y>120)h.classList.add('hid');else if(y<lastY-6||y<120)h.classList.remove('hid')}else h.classList.remove('hid');
  if(Math.abs(y-lastY)>6)lastY=y},{passive:true});
 document.body.prepend(host);mode();addEventListener('resize',mode);

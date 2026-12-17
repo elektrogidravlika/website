@@ -104,6 +104,9 @@ const LP=[['rdy',46.5,18.3,'r'],['pwr',49.3,18.3,'g'],['net',52,18.3,'g'],['chg'
 const LPX=(H&&H.lp)||LP;
 const HOME=window.EG_HOME||'/new';
 const rel=(P.related||[]).map(k=>D[k]).filter(Boolean);
+/* ВИХОР vs ВИХОР-MINI quick compare (figures from products.json tiles / настанови) */
+const CMR=['ЕД послідовно','ЕД паралельно','Напруга розряду','Опір мережі','Вага','Габарити, мм'];
+const CMP=(id=='vykhor'||id=='mini')&&D.vykhor&&D.mini?[{k:'vykhor',n:D.vykhor.name,slug:D.vykhor.slug||'vykhor',price:D.vykhor.price,v:['до 50','до 4','400 В','2,4–150 Ом','0,5 кг','185×74×38']},{k:'mini',n:D.mini.name,slug:D.mini.slug||'mini',price:D.mini.price,v:['до 4','до 2','35 В','до 50 Ом','190 г','84×83×27']}]:null;
 
 root.innerHTML=`<style>
 :host{display:block;contain:inline-size;width:100%;max-width:100%;--k:#0A0A0A;--g1:#131313;--g2:#1C1C1C;--ln:#262626;--fog:#ECECE8;--w:#fff;--t2:#9E9E9A;--t3:#62625E;--r:#F3001B;--rd:#C80016;--gr:#3BE37A;
@@ -490,11 +493,37 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
  .tiles.uni{--fs:38px}
  .fg{padding:28px 16px 26px}.fg:nth-child(odd){padding-left:0}
  .bb{left:12px;right:12px;transform:translateY(140%);gap:10px}.bb.on{transform:none}
- .bb span{display:none}
+ .bb span{margin-left:auto;font-size:15px}
  .buy .bts .btn{flex:1;justify-content:center}
 }
+/* compare ВИХОР / ВИХОР-MINI */
+#cmp .wrap{max-width:1000px}
+#cmp h2{font-size:clamp(40px,4vw,64px);margin-bottom:22px}
+.cmt{width:100%;border-collapse:collapse;font-size:15px}
+.cmt th,.cmt td{padding:13px 10px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:baseline}
+.cmt th{font:400 14px/1.35 var(--bd);color:var(--t2);padding-left:0}
+.cmt thead td{font:900 clamp(24px,2.2vw,34px)/1 var(--hd);text-transform:uppercase}
+.cmt thead td a{text-decoration:none}.cmt thead td a:hover{color:var(--r)}
+.cmt td{font-weight:500;white-space:nowrap}.cmt td.me{color:#fff}.cmt td:not(.me){color:#BDBDB8}
+.cmt tr.pr td{font-size:18px;white-space:nowrap}.cmt thead td{white-space:nowrap}
+.more-sp{display:none}
+/* phones: shorter page — no duplicated figures, sticky panel photo over the steps, 6 tiles + «all», swipe for related */
+@media(max-width:900px){
+ #figs{display:none}
+ #how .wrap{display:flex;flex-direction:column}
+ #how .wrap>div:first-child{display:contents}
+ #how h2{order:0}#how .lead{order:1;margin-bottom:16px}
+ #how .viz{order:2;position:sticky;top:8px;z-index:3;max-height:44vh;width:100%;margin:0 0 14px}
+ #how .steps{order:3}#how .cancel{order:4}
+ .tiles.lim .tl:nth-child(n+7){display:none}
+ .more-sp{grid-column:1/-1!important;grid-row:auto!important;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:52px;margin-top:12px;border-radius:999px;border:1px solid #BDBDB7;background:#fff;color:var(--k);font:500 15px var(--bd)}
+ .rl{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 calc(-1*var(--pad));padding:4px var(--pad) 10px;scroll-padding:0 var(--pad);scrollbar-width:none}
+ .rl::-webkit-scrollbar{display:none}
+ .rl .card{flex:0 0 min(76%,320px);scroll-snap-align:start}
+ .cmt{font-size:14px}.cmt th,.cmt td{padding:11px 6px}.cmt td{white-space:normal}
+}
 /* phones: long section titles (ХАРАКТЕРИСТИКИ) must fit the width */
-@media(max-width:600px){#specs h2,#how h2,#rel h2,#build h2,#cta h2,.box h2{font-size:min(56px,12vw);overflow-wrap:anywhere}}
+@media(max-width:600px){#specs h2,#how h2,#rel h2,#build h2,#cta h2,#cmp h2,.box h2{font-size:min(56px,12vw);overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.mask>span{transform:none}}
 </style>
 <div class="eg${arrive?' arr':''}">
@@ -558,7 +587,7 @@ ${H?`<section id="how"><div class="wrap">
 ${SP.length?`<section id="specs" class="lt"><div class="wrap">
  <div class="top"><div><h2><span class="mask"><span>Характеристики</span></span></h2>${P.specLead?`<p class="lead rv d1">${P.specLead}</p>`:''}</div>
   ${P.tiles?`<div class="seg rv d2" role="group" aria-label="Вигляд"><i class="th"></i><button type="button" data-v="tiles" aria-pressed="true">Плитки</button><button type="button" data-v="list" aria-pressed="false">Список</button></div>`:''}</div>
- ${P.tiles?`<div class="view tiles on ${P.grid||'gE uni'}" data-view="tiles"${P.ga?` style="--c:${P.ga[0].split(' ').length};--r:${P.ga.length};--a:${P.ga.map(r=>`'${r}'`).join(' ')}"`:''}>${P.tiles.map((t,i)=>`<article class="tl${t.img?' im':' ic'}${t.f.length>5?' sm':t.f.length>3?' md':''} rv d${i%4}" style="grid-area:${t.id}">${t.img?`<img src="${img(t.img)}" alt="${t.t}" loading="lazy"${t.pos?` style="object-position:${t.pos}"`:''}>`:`<span class="i"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[t.ic]||''}</svg></span>`}<div class="tx"><b class="vx" data-vt="${i}">${t.f}${t.u?`<small>${t.u}</small>`:''}</b><h3>${t.t}</h3>${t.d?`<p>${t.d}</p>`:''}</div></article>`).join('')}</div>`:''}
+ ${P.tiles?`<div class="view tiles on${P.tiles.length>6?' lim':''} ${P.grid||'gE uni'}" data-view="tiles"${P.ga?` style="--c:${P.ga[0].split(' ').length};--r:${P.ga.length};--a:${P.ga.map(r=>`'${r}'`).join(' ')}"`:''}>${P.tiles.map((t,i)=>`<article class="tl${t.img?' im':' ic'}${t.f.length>5?' sm':t.f.length>3?' md':''} rv d${i%4}" style="grid-area:${t.id}">${t.img?`<img src="${img(t.img)}" alt="${t.t}" loading="lazy"${t.pos?` style="object-position:${t.pos}"`:''}>`:`<span class="i"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[t.ic]||''}</svg></span>`}<div class="tx"><b class="vx" data-vt="${i}">${t.f}${t.u?`<small>${t.u}</small>`:''}</b><h3>${t.t}</h3>${t.d?`<p>${t.d}</p>`:''}</div></article>`).join('')}${P.tiles.length>6?`<button type="button" class="more-sp">Усі характеристики (${P.tiles.length})</button>`:''}</div>`:''}
  <div class="view list${P.tiles?'':' on'}" data-view="list"><div class="lg" style="--n:${Math.ceil(SP.length/2)}">${SP.map((r,i)=>`<div class="lr"><span>${r[0]}</span><b class="vx" data-vs="${i}">${r[1]}</b></div>`).join('')}</div></div>
  ${P.access?`<p class="acc rv"><b>!</b>${P.access}</p>`:''}
 </div></section>`:''}
@@ -567,6 +596,8 @@ ${P.kit||P.warranty?`<section id="kit"><div class="wrap${P.kit&&P.warranty?'':' 
  ${P.kit?`<div class="box rv"><h2>Комплект</h2><ol>${P.kit.map(k=>`<li>${k}</li>`).join('')}</ol>${P.kitNote?`<p class="note">${P.kitNote}</p>`:''}</div>`:''}
  ${P.warranty?`<div class="box w rv d1"><span class="bg36" aria-hidden="true">36</span><h2>Гарантія</h2>${P.warranty.map(w=>`<div class="wr">${w[3]?`<svg viewBox="0 0 24 24" aria-hidden="true">${WI[w[3]]||IC[w[3]]||''}</svg>`:'<i></i>'}<div><h4>${w[1]}</h4><p>${w[2]}</p></div><b>${w[0]}</b></div>`).join('')}${P.warrantyNote?`<p class="note">${P.warrantyNote}</p>`:''}</div>`:''}
 </div></section>`:''}
+
+${CMP?`<section id="cmp"><div class="wrap"><h2 class="rv">ВИХОР чи ВИХОР-MINI?</h2><table class="cmt rv d1"><thead><tr><th></th>${CMP.map(c=>`<td class="${c.k==id?'me':''}">${c.k==id?c.n:`<a href="${SHOP}${c.slug}">${c.n} →</a>`}</td>`).join('')}</tr></thead><tbody>${CMR.map((r,i)=>`<tr><th>${r}</th>${CMP.map(c=>`<td class="${c.k==id?'me':''}">${c.v[i]}</td>`).join('')}</tr>`).join('')}<tr class="pr"><th>Ціна</th>${CMP.map(c=>`<td class="${c.k==id?'me':''}">${uah(c.price)}</td>`).join('')}</tr></tbody></table></div></section>`:''}
 
 ${rel.length?`<section id="rel" class="lt"><div class="wrap">
  <div class="top"><h2><span class="mask"><span>Разом з ${P.nameWith||P.name}</span></span></h2><p class="lead rv d1">Решта приладів для однієї мережі: прокласти, перевірити, захистити.</p></div>
@@ -612,24 +643,26 @@ function step(i){cur=i;lis.forEach((l,j)=>{l.classList.toggle('on',j==i);const b
   const g1=$('.gw .g1');if(g1){g1.setAttribute('d',WV[s.wave]||WV.flat);g1.classList.toggle('ok',s.vc=='g');g1.classList.remove('dr');void g1.getBoundingClientRect();g1.classList.add('dr')}
   tag.textContent=s.tag||'';tag.classList.toggle('r',!!s.red);
   viz.classList.remove('vib','boom');void viz.offsetWidth;if(s.vib)viz.classList.add('vib');if(s.boom)viz.classList.add('boom');
-  clearTimeout(timer);if(inView)timer=setTimeout(()=>step((cur+1)%S.length),4200);return}
+  clearTimeout(timer);if(inView&&!matchMedia('(max-width:900px)').matches)timer=setTimeout(()=>step((cur+1)%S.length),4200);return}
  $$('.lp').forEach(l=>{const k=l.dataset.led,b=/^b\d$/.test(k)?+k[1]<=(led.bat||0):!!led[k];l.classList.toggle('on',b)});
  if(H.rings){const rg=s.ring||{};$$('.lit').forEach(r=>{const k=r.dataset.lit,v=/^b\d$/.test(k)?+k[1]<=(led.bat||0):rg[k];r.classList.toggle('on',!!v);r.classList.toggle('blink',v=='b')});
   const pr=s.press||[];$$('.cap2').forEach(c=>{const on=pr.includes(c.dataset.cap2);c.classList.toggle('dn',on);c.previousElementSibling.classList.toggle('on',on)});$$('.lit').forEach(l=>{const c=$$('.cap2').find(c=>c.dataset.cap2==l.dataset.lit);l.classList.toggle('dn',pr.includes(l.dataset.lit));if(c)l.style.transformOrigin=c.style.transformOrigin});
   viz.classList.remove('vib','boom');void viz.offsetWidth;if(s.vib)viz.classList.add('vib');if(s.boom)viz.classList.add('boom');
   tag.textContent=s.tag||'';tag.classList.toggle('r',!!s.red);
-  clearTimeout(timer);if(inView)timer=setTimeout(()=>step((cur+1)%S.length),4200);return}
+  clearTimeout(timer);if(inView&&!matchMedia('(max-width:900px)').matches)timer=setTimeout(()=>step((cur+1)%S.length),4200);return}
  $$('.pb').forEach(p=>p.classList.toggle('on',p.dataset.pb==s.btn||(s.btn=='fire'&&p.dataset.pb=='chg')));
  $$('.cap').forEach(p=>{const on=p.dataset.cap==s.btn||(s.btn=='fire'&&p.dataset.cap=='chg');p.classList.toggle('on',on);const h=p.previousElementSibling;h.classList.toggle('on',on);h.classList.toggle('fire',p.dataset.cap=='fire')});
  viz.classList.remove('vib','boom');void viz.offsetWidth;if(s.vib)viz.classList.add('vib');if(s.boom)viz.classList.add('boom');
  tag.textContent=s.btn=='fire'?'«ПІДРИВ»':s.btn=='chg'?'«ЗАРЯД ТРИМАТИ»':'«АКБ/МЕРЕЖА»';tag.classList.toggle('r',s.btn=='fire');
- clearTimeout(timer);if(inView)timer=setTimeout(()=>step((cur+1)%S.length),4200)}
+ clearTimeout(timer);if(inView&&!matchMedia('(max-width:900px)').matches)timer=setTimeout(()=>step((cur+1)%S.length),4200)}
 lis.forEach((l,i)=>l.querySelector('button').addEventListener('click',()=>step(i)));
 const how=$('#how');
 if(how){how.addEventListener('mouseenter',()=>{how.classList.add('paused');clearTimeout(timer)});
 how.addEventListener('mouseleave',()=>{how.classList.remove('paused');step(cur)});
 new IntersectionObserver(es=>{inView=es[0].isIntersecting;if(inView)step(cur<0?0:cur);else clearTimeout(timer)},{threshold:.35}).observe(how);}
 
+/* phones: «all specs» button */
+{const b=$('.more-sp');if(b)b.addEventListener('click',()=>{$('.tiles.lim').classList.remove('lim');b.remove()})}
 /* sticky buy bar after the hero */
 const bb=$('.bb');
 new IntersectionObserver(es=>{const on=!es[0].isIntersecting&&es[0].boundingClientRect.top<0;bb.classList.toggle('on',on);bb.setAttribute('aria-hidden',!on);bb.querySelector('.btn').tabIndex=on?0:-1},{threshold:0}).observe($('#hero'));
