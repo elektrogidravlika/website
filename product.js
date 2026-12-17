@@ -514,7 +514,7 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
  #how .wrap{display:flex;flex-direction:column}
  #how .wrap>div:first-child{display:contents}
  #how h2{order:0}#how .lead{order:1;margin-bottom:16px}
- #how .viz{order:2;position:sticky;top:8px;z-index:3;max-height:44vh;width:100%;margin:0 0 14px}
+ #how .viz{order:2;position:sticky;top:8px;z-index:3;max-height:none;width:min(100%,calc(46vh*1186/1379));align-self:center;margin:0 0 14px}
  #how .steps{order:3}#how .cancel{order:4}
  .tiles.lim .tl:nth-child(n+7){display:none}
  .more-sp{grid-column:1/-1!important;grid-row:auto!important;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:52px;margin-top:12px;border-radius:999px;border:1px solid #BDBDB7;background:#fff;color:var(--k);font:500 15px var(--bd)}
@@ -522,6 +522,16 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
  .rl::-webkit-scrollbar{display:none}
  .rl .card{flex:0 0 min(76%,320px);scroll-snap-align:start}
  .cmt{font-size:14px}.cmt th,.cmt td{padding:11px 6px}.cmt td{white-space:normal}
+}
+/* phones: compact spec tiles */
+@media(max-width:600px){
+ .tiles[class*=" g"]{grid-auto-rows:112px;gap:8px}
+ .tiles.uni{--fs:30px}
+ .tl{border-radius:16px}
+ .tl.ic{padding:12px 14px 12px}
+ .tl.ic .i{top:10px;right:10px;width:28px;height:28px}.tl.ic .i svg{width:16px;height:16px}
+ .tl .tx{padding:12px 14px 12px}
+ .tl h3,.tl p{font-size:12.5px;line-height:1.3}
 }
 /* phones: long section titles (ХАРАКТЕРИСТИКИ) must fit the width */
 @media(max-width:600px){#specs h2,#how h2,#rel h2,#build h2,#cta h2,#cmp h2,.box h2{font-size:min(56px,12vw);overflow-wrap:anywhere}}
