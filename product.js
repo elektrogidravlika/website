@@ -371,6 +371,8 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
 
 /* other devices: long names, variants, no price */
 #hero h1{font-size:min(clamp(96px,min(13vw,24vh),230px),calc(min(620px,44vw)*2.05/var(--n)))}
+@media(min-width:901px){#hero.hf .wrap{justify-content:flex-start}#hero.hf .crumb{margin-bottom:1vh}}
+#hero h1.fit{font-size:clamp(96px,min(13vw,24vh),230px);width:max-content;max-width:none}
 .pr .na{font-size:.62em;letter-spacing:-.01em}
 .vars{display:inline-flex;gap:4px;padding:4px;margin-top:26px;border-radius:999px;border:1px solid #333}
 .vars a{padding:8px 16px;border-radius:999px;font:500 13px/1 var(--bd);text-decoration:none;color:#CFCFCB;transition:background .25s,color .25s}
@@ -474,7 +476,7 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.mask>span{transform:none}}
 </style>
 <div class="eg${arrive?' arr':''}">
-<section id="hero">
+<section id="hero"${P.hs?' class="hf"':''}>
  <div class="shot${(P.hs||1)<1?'':' full'}" style="--hs:${P.hs||1}"><img src="${img(P.hero||P.img)}" alt="${P.type} «${P.name}»" fetchpriority="high"></div>
  <div class="wrap">
   <nav class="crumb rv" aria-label="Навігація"><a href="/shop">Каталог</a><span>/</span><a href="${P.cat[1]}">${P.cat[0]}</a><span>/</span><span>${P.name}</span></nav>
@@ -612,7 +614,7 @@ const segB=$$('.seg button'),th=$('.seg .th'),RM=matchMedia('(prefers-reduced-mo
 const mv=b=>{if(!th||!b)return;th.style.width=b.offsetWidth+'px';th.style.transform=`translateX(${b.offsetLeft-3}px)`};
 const mvOn=()=>mv(segB.find(x=>x.getAttribute('aria-pressed')=='true'));
 mvOn();(document.fonts&&document.fonts.ready||Promise.resolve()).then(mvOn);addEventListener('resize',mvOn);
-{const h=$('#hero h1.fit'),hx=h&&h.closest('.hx');const fit=()=>{if(!h)return;h.style.fontSize='';const sp=h.querySelector('.mask>span')||h,av=hx.clientWidth,w=sp.scrollWidth;if(w>av)h.style.fontSize=(parseFloat(getComputedStyle(h).fontSize)*av/w*.98)+'px'};fit();(document.fonts&&document.fonts.ready||Promise.resolve()).then(fit);addEventListener('resize',fit)}
+{const h=$('#hero h1.fit'),hx=h&&h.closest('.hx');const fit=()=>{if(!h)return;h.style.fontSize='';const sp=h.querySelector('.mask>span')||h,wr=hx.parentElement,av=innerWidth>900?Math.max(hx.clientWidth,wr.clientWidth*.46):hx.clientWidth,w=sp.scrollWidth;if(w>av)h.style.fontSize=(parseFloat(getComputedStyle(h).fontSize)*av/w*.98)+'px'};fit();(document.fonts&&document.fonts.ready||Promise.resolve()).then(fit);addEventListener('resize',fit)}
 let busy=0;
 segB.forEach(b=>b.addEventListener('click',async()=>{const cur=$('.view.on'),nx=$(`.view[data-view="${b.dataset.v}"]`);if(cur==nx||busy)return;busy=1;
  segB.forEach(x=>x.setAttribute('aria-pressed',x==b));mv(b);
