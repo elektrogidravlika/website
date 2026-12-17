@@ -267,7 +267,7 @@ secs.forEach(s=>io.observe(s));
   cs.forEach(c=>c.textContent='2026');requestAnimationFrame(st)};
  new MutationObserver(()=>{if(ab.classList.contains('in'))run()}).observe(ab,{attributes:true,attributeFilter:['class']});}
 window.EGH_GO=id=>{const i=secs.findIndex(s=>s.id==id);if(i<0)return false;go(i);return true};
-layout();setTimeout(layout,800);addEventListener('load',()=>{layout();const id=location.hash.slice(1);if(id&&secs.some(s=>s.id==id))setTimeout(()=>EGH_GO(id),300)});
+layout();setTimeout(layout,800);addEventListener('load',()=>{layout();const id=location.hash.slice(1),mc=id.match(/^line-(\w+)$/);if(mc&&$('#line'))setTimeout(()=>{const li=secs.indexOf($('#line'));go(li);setTimeout(()=>trkCat(mc[1]),flow?300:900)},300);else if(id&&secs.some(s=>s.id==id))setTimeout(()=>EGH_GO(id),300)});
 requestAnimationFrame(()=>secs[0].classList.add('in'));
 
 import(BASE+'home3d.js?v=73b62b64').catch(e=>console.warn('EG 3D',e));
