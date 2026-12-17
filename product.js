@@ -567,7 +567,7 @@ ${rel.length?`<section id="rel" class="lt"><div class="wrap">
 </div></section>`:''}
 
 <section id="cta"><div class="wrap">
- <div><h2><span class="mask"><span>Залишились питання?</span></span></h2><p class="lead rv d1">Допоможемо підібрати комплект під вашу мережу. Відповідаємо в робочі дні з 10:00 до 17:00.</p></div>
+ <div><h2><span class="mask"><span>Залишились питання?</span></span></h2><p class="lead rv d1">Консультація, комплектація, рахунок для організації. Відповідаємо в робочі дні з 10:00 до 17:00.</p></div>
  <div class="bts rv d2"><a class="btn red" href="https://t.me/+380676100194" target="_blank" rel="noopener">Telegram <span class="ar">→</span></a><a class="btn ghost" href="tel:+380676100194">+38 067 610 01 94</a></div>
 </div>
 <div class="wrap fw"><footer><img src="${img('logo-on-dark.png')}" alt="EG"><span>© 2000–2026 ТОВ «Електрогідравліка»</span><span>ЄДРПОУ 30847608</span><a href="https://res2.weblium.site/res/6318427287c983000e7073ef/6a61f1f9b148d71dbe17ab86" target="_blank" rel="noopener">Каталог PDF</a><a href="https://www.youtube.com/channel/UCvZ2HRa170asNK8kjFK1uTw" target="_blank" rel="noopener">YouTube</a></footer></div></section>
