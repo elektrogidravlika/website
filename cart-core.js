@@ -253,7 +253,9 @@ function tagFab(){
  fab=best;if(getComputedStyle(fab).position==='static')fab.style.position='relative';T(fab,'egc-fab');chkFab()}
 function chkFab(){
  const b=[...fab.querySelectorAll('*')].find(e=>/^\d+$/.test(own(e)));if(b){T(b,'egc-badge');const v=own(b);if(fab.__v&&fab.__v!==v){fab.classList.remove('egc-bump');void fab.offsetWidth;fab.classList.add('egc-bump')}fab.__v=v}}
-let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{tag()}catch(e){}try{tagFab()}catch(e){}})};
+/* Weblium shows English "Waiting" on the submit button while the order is sent */
+function ukr(){document.querySelectorAll('.egc').forEach(r=>{const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/^\s*waiting\.{0,3}\s*$/i.test(n.data))n.data='Зачекайте…'})}
+let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{tag()}catch(e){}try{tagFab()}catch(e){}try{ukr()}catch(e){}})};
 new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});
 run();
 })();
