@@ -11,6 +11,9 @@ const PIMG=[[/ВИХОР[\s-]*MINI|ВИХОР[\s-]*МІНІ/i,'p-mini.webp','К�
 let test=false;try{const m=location.search.match(/[?&]egtest(=0)?/);if(m)localStorage.setItem('egtest',m[1]?'':'1');test=!!localStorage.getItem('egtest')}catch(e){}
 const LIVE=window.EG_CART_LIVE||false;
 if(!LIVE&&!test)return;
+window.EG_PIMG=PIMG;
+/* order confirmation page (/shop/order/<id>): our own screen */
+if(/^\/shop\/order\//.test(location.pathname)&&!window.__egOrder){const o=document.createElement('script');o.src=BASE+'order.js?v='+((document.currentScript&&document.currentScript.src.match(/v=(\w+)/)||[])[1]||Date.now());document.head.appendChild(o)}
 
 /* hide the empty embed block that loaded us (only if it holds nothing visible) */
 
@@ -224,7 +227,10 @@ function segs(panel){
    const hint=box.dataset.placeholder||inp.placeholder;if(hint){const h=document.createElement('div');h.className='egc-hint';h.textContent=hint;box.after(h)}
    sg.addEventListener('click',async e=>{const b=e.target.closest('.egc-sb');if(!b)return;e.preventDefault();const v=b.textContent;if(cur()===v)return;
     let it=[...dd.children].find(x=>(x.textContent||'').trim()===v);if(!it){inp.click();await new Promise(r=>setTimeout(r,200));it=[...dd.children].find(x=>(x.textContent||'').trim()===v)}
-    if(it)it.click();setTimeout(()=>sg.querySelectorAll('.egc-sb').forEach(x=>x.setAttribute('aria-pressed',x.textContent===cur())),120)})}
+    if(it)it.click();
+    /* «Організація»: ЄДРПОУ goes into the comment (Daniel's choice), so say so in its placeholder */
+    {const ta=panel.querySelector('textarea');if(ta){if(ta.dataset.egPh==null)ta.dataset.egPh=ta.placeholder;ta.placeholder=/організац/i.test(v)?'ЄДРПОУ і назва організації':ta.dataset.egPh}}
+    setTimeout(()=>sg.querySelectorAll('.egc-sb').forEach(x=>x.setAttribute('aria-pressed',x.textContent===cur())),120)})}
   sg.querySelectorAll('.egc-sb').forEach(x=>{const on=String(x.textContent===cur());if(x.getAttribute('aria-pressed')!==on)x.setAttribute('aria-pressed',on)})})}
 let fab=null;
 function tagFab(){
