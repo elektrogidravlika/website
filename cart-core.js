@@ -185,7 +185,7 @@ function tag(){
  panel.querySelectorAll('*').forEach(e=>{
   const t=own(e);
   if(t==='Кошик')T(e,'egc-t');
-  else if(/^(Продукти|Залиште замовлення|Доставка|Оплата|Спосіб доставки|Спосіб оплати|Контактні дані)$/i.test(t))T(e,'egc-l');
+  else if(/^(Продукти|Залиште замовлення|Доставка|Оплата|Спосіб доставки|Спосіб оплати|Контактні дані)$/i.test(t)&&!e.closest('.w-form__label')){T(e,'egc-l')}
   else if(/Сума замовлення/.test(t))T(e,'egc-sum');
   else if(/^\*$/.test(t))T(e,'egc-req');
   else if(/^[\d\s.,]+\s*(грн|₴)$/.test(t))T(e,'egc-pr');
