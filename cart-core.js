@@ -93,6 +93,7 @@ html{scrollbar-gutter:stable!important}
 @keyframes egcShine{0%{left:-40%}35%,100%{left:130%}}
 @media (prefers-reduced-motion:reduce){.egc,.egc *,.egc-ov,.egc::before,.egc::after,.egc *::after{animation:none!important}}
 .egc .egc-hold{visibility:hidden!important}
+.egc-sk,.egc-sk::before,.egc-sk::after{background:#1A1A1A!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important;animation:egcSk 1.3s ease-in-out infinite alternate!important}
 /* Weblium loading skeleton blocks: dark, quiet pulse instead of bright grey bars */
 .egc .egc-sk,.egc .egc-sk::before,.egc .egc-sk::after{background:#1A1A1A!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important;border-radius:10px;animation:egcSk 1.3s ease-in-out infinite alternate!important}
 @keyframes egcSk{from{opacity:.35}to{opacity:.85}}
@@ -168,6 +169,13 @@ function skel(panel){panel.querySelectorAll('*').forEach(e=>{if(e.children.lengt
  const r=e.getBoundingClientRect();if(r.width<8||r.height<4||r.width>panel.getBoundingClientRect().width*.9&&r.height>200)return;
  const cs=getComputedStyle(e);const cl=typeof e.className==='string'?e.className:'';
  if(/skelet|placeholder|shimmer|loading|stub/i.test(cl)||(cs.animationName!=='none'&&!/^egc/.test(cs.animationName))||/gradient/.test(cs.backgroundImage))e.classList.add('egc-sk')})}
+/* skeleton blocks can live outside the cart panel (Weblium overlay): scan the whole overlay for empty light boxes while rows load */
+function skel2(){const ov=document.querySelector('.egc-ov')||(document.querySelector('.egc')||{}).parentElement;if(!ov)return;const pn=document.querySelector('.egc');if(pn&&pn.querySelector('input[type=number]'))return;
+ const pw=pn?pn.getBoundingClientRect().width:innerWidth;
+ ov.querySelectorAll('*').forEach(e=>{if(e.children.length||e.classList.contains('egc-sk')||/^(IMG|SVG|PATH|INPUT|BUTTON|HR|TEXTAREA|SELECT|BR|SCRIPT|STYLE)$/i.test(e.tagName)||(e.textContent||'').trim()||e.closest('.egc-x,.egc-seg,.egc-trust,.egc-go,.egc-fab,form'))return;
+  const r=e.getBoundingClientRect();if(r.width<8||r.height<4||r.width>pw*.95)return;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return;
+  const m=cs.backgroundColor.match(/[\d.]+/g)||[];const lum=m.length>=3?(+m[0]+ +m[1]+ +m[2])/3:0,al=m.length>3?+m[3]:1;
+  if((al>.3&&lum>150)||/gradient/.test(cs.backgroundImage))e.classList.add('egc-sk')})}
 function tag(){
  const x=document.evaluate("//*[contains(normalize-space(text()),'Сума замовлення')]",document.body,null,9,null).singleNodeValue;
  if(!x)return;
@@ -303,8 +311,8 @@ const phSet2=(el,v)=>{const proto=el.tagName==='TEXTAREA'?HTMLTextAreaElement.pr
 /* debug: in the console type  copy(egDump())  with the cart open, then paste the result into the chat */
 window.egDump=(root)=>{const p=root||document.querySelector('.egc');if(!p)return 'no cart';const f=e=>{const t=[...e.childNodes].filter(n=>n.nodeType==3).map(n=>n.textContent.trim()).join(' ').slice(0,40);const c=typeof e.className=='string'?e.className:'';const d=[...e.attributes].filter(a=>/^data-eg|^href$|^style$/.test(a.name)).map(a=>' '+a.name+'="'+a.value.replace(/\n/g,'|').slice(0,80)+'"').join('');let bg='';if(!e.children.length&&!t){const cs=getComputedStyle(e);bg=' bg="'+cs.backgroundColor+' '+cs.backgroundImage.slice(0,40)+' anim='+cs.animationName+' '+Math.round(e.getBoundingClientRect().width)+'x'+Math.round(e.getBoundingClientRect().height)+'"'}return '<'+e.tagName.toLowerCase()+(c?' c="'+c+'"':'')+d+bg+'>'+t+[...e.children].filter(x=>!/^(SCRIPT|STYLE|TEMPLATE|PATH|SVG)$/i.test(x.tagName)).map(f).join('')+'</>'};return f(p)};
 /* the cart skeleton lasts a moment: keep a dump of it in window.__egSkel for debugging (copy(__egSkel)) */
-function skelSnap(){document.querySelectorAll('.egc').forEach(panel=>{if(panel.querySelector('input[type=number]')){window.__egSkelOn=0;return}if(![...panel.querySelectorAll('.egc-l')].some(e=>/^Продукти$/i.test(own(e))))return;if(!window.__egSkelOn){window.__egSkelOn=1;window.__egSkel=window.egDump(panel);setTimeout(()=>{window.__egSkel2=window.egDump(panel)},150)}})}
-let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{tag()}catch(e){}try{tagFab()}catch(e){}try{ukr()}catch(e){}try{document.querySelectorAll('.egc').forEach(skel)}catch(e){}try{hold()}catch(e){}try{forms()}catch(e){}try{skelSnap()}catch(e){}try{pickup()}catch(e){}})};
+function skelSnap(){document.querySelectorAll('.egc').forEach(panel=>{if(panel.querySelector('input[type=number]')){window.__egSkelOn=0;return}if(![...panel.querySelectorAll('.egc-l')].some(e=>/^Продукти$/i.test(own(e))))return;if(!window.__egSkelOn){window.__egSkelOn=1;const ovv=panel.closest('.egc-ov')||panel.parentElement;window.__egSkel=window.egDump(ovv);setTimeout(()=>{window.__egSkel2=window.egDump(ovv)},150)}})}
+let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{tag()}catch(e){}try{tagFab()}catch(e){}try{ukr()}catch(e){}try{document.querySelectorAll('.egc').forEach(skel)}catch(e){}try{hold()}catch(e){}try{skel2()}catch(e){}try{forms()}catch(e){}try{skelSnap()}catch(e){}try{pickup()}catch(e){}})};
 /* Weblium re-renders rows and resets their class attribute (our tags vanish, name/photo look broken until something else changes): watch class changes too */
 new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-pressed']});
 run();
