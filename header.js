@@ -79,7 +79,9 @@ bg.addEventListener('click',()=>{const o=h.classList.toggle('open');bg.setAttrib
 /* home block present -> transparent header over its screens; elsewhere solid + spacer */
 const home=()=>document.getElementById('eg-home');
 /* pages that draw their own dark first screen under the header (product pages) set window.EG_HDR_OVERLAY */
-const ovl=()=>home()||window.EG_HDR_OVERLAY;
+/* the home page path is overlay from the very first frame (header.js may run before #eg-home exists: no 76px spacer that vanishes later = layout shift) */
+const hp=x=>(x||'').replace(/\/+$/,'');
+const ovl=()=>home()||window.EG_HDR_OVERLAY||hp(location.pathname)===hp(window.EG_HOME||'/new');
 let tone=null,spacer=null;
 function setTone(t){if(t===tone)return;tone=t;h.classList.toggle('solid',t=='solid');h.classList.toggle('lt',t=='lt')}
 /* wide screens: header is zoomed like the home block (design size 1536x860) on every page, so it looks the same everywhere */
