@@ -104,7 +104,7 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
   <div class="next">
    <div class="st rv" style="--d:5"><em>01</em><h3>Підтвердження</h3><p>Менеджер зв'яжеться з вами в робочі дні з 10:00 до 17:00.</p></div>
    <div class="st rv" style="--d:6"><em>02</em><h3>Оплата</h3><p>Для організацій виставимо рахунок.</p></div>
-   <div class="st rv" style="--d:7"><em>03</em><h3>Доставка</h3><p>Новою Поштою або Укрпоштою. Від 1000 грн доставка безкоштовна.</p></div>
+   <div class="st rv" style="--d:7"><em>03</em><h3>Доставка</h3><p>Новою Поштою або самовивіз з офісу. Від 1000 грн доставка безкоштовна.</p></div>
   </div>
   <div class="cta"><p>Є питання щодо замовлення? Напишіть або зателефонуйте.</p><div class="bts"><a class="btn red" href="https://t.me/+380676100194" target="_blank" rel="noopener">Telegram →</a><a class="btn gh" href="tel:+380676100194">+38 067 610 01 94</a><a class="btn gh" href="${HOME}#line">До каталогу</a></div></div>
   <footer><img src="${BASE}logo-on-dark.png" alt="EG"><span>© 2000–2026 ТОВ «Електрогідравліка»</span><span>ЄДРПОУ 30847608</span><a href="https://res2.weblium.site/res/6318427287c983000e7073ef/6a61f1f9b148d71dbe17ab86" target="_blank" rel="noopener">Каталог PDF</a><a href="https://www.youtube.com/channel/UCvZ2HRa170asNK8kjFK1uTw" target="_blank" rel="noopener">YouTube</a></footer>
