@@ -278,17 +278,34 @@ const fset=(k,v)=>{try{const o=fget();if(v)o[k]=v;else delete o[k];sessionStorag
 if(/^\/shop\/order\//.test(location.pathname))try{sessionStorage.removeItem(FK)}catch(e){}
 const fkey=el=>{const f=el.closest('.w-form__field');const l=f&&f.querySelector('.w-form__label');return l?(l.textContent||'').replace(/\*/g,'').replace(/\s+/g,' ').trim():''};
 document.addEventListener('input',e=>{const el=e.target;if(!el.matches||!el.matches('.egc form input,.egc form textarea')||el.matches('.js-product-option-input,[type=checkbox],[type=radio]'))return;const k=fkey(el);if(k)fset(k,el.value)},true);
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.egc-sb');if(b&&e.isTrusted)fset('__buyer',b.textContent)},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.egc-sb');if(b&&e.isTrusted){const sg=b.closest('.egc-seg');fset('sel:'+(sg?fkey(sg):''),b.textContent)}},true);
 function forms(){const sv=fget();if(!Object.keys(sv).length)return;
  const setv=(el,v)=>{const proto=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};
  document.querySelectorAll('.egc form input,.egc form textarea').forEach(el=>{if(el.__egr||el.matches('.js-product-option-input,[type=checkbox],[type=radio],[type=hidden]'))return;const k=fkey(el);if(!k)return;el.__egr=1;if(sv[k]&&!el.value&&document.activeElement!==el)setv(el,sv[k])});
- document.querySelectorAll('.egc .egc-seg').forEach(sg=>{if(sg.__egr)return;sg.__egr=1;const v=sv.__buyer;if(!v)return;const b=[...sg.querySelectorAll('.egc-sb')].find(x=>x.textContent===v);if(b&&b.getAttribute('aria-pressed')!=='true')b.click()})}
+ document.querySelectorAll('.egc .egc-seg').forEach(sg=>{if(sg.__egr)return;sg.__egr=1;const v=sv['sel:'+fkey(sg)];if(!v)return;const b=[...sg.querySelectorAll('.egc-sb')].find(x=>x.textContent===v);if(b&&b.getAttribute('aria-pressed')!=='true')b.click()})}
+/* phone: Ukrainian format, fixed «+38 0» start, shaped as +38 0XX XXX XX XX */
+const isPhone=el=>/^телефон/i.test(fkey(el));
+let phBusy=false;
+const phFmt=v=>{let d=String(v).replace(/\D/g,'');if(d.startsWith('380'))d=d;else if(d.startsWith('80'))d='3'+d;else if(d.startsWith('38'))d='380'+d.slice(2);else if(d.startsWith('0'))d='38'+d;else d='380'+d;d=d.slice(0,12);
+ const r=d.slice(2);return '+38 '+r.slice(0,3)+(r.length>3?' '+r.slice(3,6):'')+(r.length>6?' '+r.slice(6,8):'')+(r.length>8?' '+r.slice(8,10):'')};
+const phSet=(el,v)=>{if(el.value===v)return;phBusy=true;Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));phBusy=false;try{el.setSelectionRange(v.length,v.length)}catch(e){}};
+document.addEventListener('focusin',e=>{const el=e.target;if(el.matches&&el.matches('.egc form input')&&isPhone(el)&&!el.value.trim())phSet(el,'+38 0')},true);
+document.addEventListener('focusout',e=>{const el=e.target;if(el.matches&&el.matches('.egc form input')&&isPhone(el)&&el.value.replace(/\D/g,'').length<=3)phSet(el,'')},true);
+document.addEventListener('input',e=>{const el=e.target;if(phBusy||!el.matches||!el.matches('.egc form input')||!isPhone(el))return;phSet(el,phFmt(el.value))},true);
+document.addEventListener('keydown',e=>{const el=e.target;if(el.matches&&el.matches('.egc form input')&&isPhone(el)&&(e.key==='Backspace'||e.key==='Delete')&&el.value.replace(/\D/g,'').length<=3)e.preventDefault()},true);
+/* pickup chosen in a delivery switch: the address field is not needed. Weblium still wants it filled, so we put «Самовивіз» in it and hide it. */
+function pickup(){document.querySelectorAll('.egc .egc-seg').forEach(sg=>{const on=sg.querySelector('.egc-sb[aria-pressed="true"]');const pick=!!on&&/самовивіз/i.test(on.textContent);
+ const fld=[...document.querySelectorAll('.egc form .w-form__field')].find(f=>/адрес/i.test((f.querySelector('.w-form__label')||{}).textContent||''));if(!fld||!sg.querySelector('.egc-sb')||![...sg.querySelectorAll('.egc-sb')].some(b=>/самовивіз/i.test(b.textContent)))return;
+ const inp=fld.querySelector('input,textarea');if(!inp)return;
+ if(pick){if(inp.value!=='Самовивіз')phSet2(inp,'Самовивіз');fld.style.display='none';fld.__egPick=1}
+ else if(fld.__egPick){fld.__egPick=0;fld.style.display='';if(inp.value==='Самовивіз')phSet2(inp,'')}})}
+const phSet2=(el,v)=>{const proto=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};
 /* debug: in the console type  copy(egDump())  with the cart open, then paste the result into the chat */
 window.egDump=(root)=>{const p=root||document.querySelector('.egc');if(!p)return 'no cart';const f=e=>{const t=[...e.childNodes].filter(n=>n.nodeType==3).map(n=>n.textContent.trim()).join(' ').slice(0,40);const c=typeof e.className=='string'?e.className:'';const d=[...e.attributes].filter(a=>/^data-eg|^href$|^style$/.test(a.name)).map(a=>' '+a.name+'="'+a.value.replace(/\n/g,'|').slice(0,80)+'"').join('');let bg='';if(!e.children.length&&!t){const cs=getComputedStyle(e);bg=' bg="'+cs.backgroundColor+' '+cs.backgroundImage.slice(0,40)+' anim='+cs.animationName+' '+Math.round(e.getBoundingClientRect().width)+'x'+Math.round(e.getBoundingClientRect().height)+'"'}return '<'+e.tagName.toLowerCase()+(c?' c="'+c+'"':'')+d+bg+'>'+t+[...e.children].filter(x=>!/^(SCRIPT|STYLE|TEMPLATE|PATH|SVG)$/i.test(x.tagName)).map(f).join('')+'</>'};return f(p)};
 /* the cart skeleton lasts a moment: keep a dump of it in window.__egSkel for debugging (copy(__egSkel)) */
 function skelSnap(){document.querySelectorAll('.egc').forEach(panel=>{if(panel.querySelector('input[type=number]')){window.__egSkelOn=0;return}if(![...panel.querySelectorAll('.egc-l')].some(e=>/^Продукти$/i.test(own(e))))return;if(!window.__egSkelOn){window.__egSkelOn=1;window.__egSkel=window.egDump(panel);setTimeout(()=>{window.__egSkel2=window.egDump(panel)},150)}})}
-let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{tag()}catch(e){}try{tagFab()}catch(e){}try{ukr()}catch(e){}try{document.querySelectorAll('.egc').forEach(skel)}catch(e){}try{hold()}catch(e){}try{forms()}catch(e){}try{skelSnap()}catch(e){}})};
+let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{tag()}catch(e){}try{tagFab()}catch(e){}try{ukr()}catch(e){}try{document.querySelectorAll('.egc').forEach(skel)}catch(e){}try{hold()}catch(e){}try{forms()}catch(e){}try{skelSnap()}catch(e){}try{pickup()}catch(e){}})};
 /* Weblium re-renders rows and resets their class attribute (our tags vanish, name/photo look broken until something else changes): watch class changes too */
-new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-pressed']});
 run();
 })();
