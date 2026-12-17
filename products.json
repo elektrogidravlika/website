@@ -2183,7 +2183,9 @@
    "s1d",
    "mini"
   ],
-  "nameWith": "ВСМ-0152"
+  "nameWith": "ВСМ-0152",
+  "hero": "p-vsm-hero.webp",
+  "hs": 0.74
  },
  "cerber": {
   "name": "ЦЕРБЕР",
