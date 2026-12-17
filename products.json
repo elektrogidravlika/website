@@ -2206,7 +2206,9 @@
    "petd",
    "s2"
   ],
-  "nameWith": "ЦЕРБЕРОМ"
+  "nameWith": "ЦЕРБЕРОМ",
+  "hero": "p-cerber-hero.webp",
+  "hs": 0.74
  },
  "kairos": {
   "page": 1,
@@ -2230,7 +2232,9 @@
    "s2",
    "kratos"
   ],
-  "nameWith": "КАЙРОСОМ"
+  "nameWith": "КАЙРОСОМ",
+  "hero": "p-kairos-hero.webp",
+  "hs": 0.74
  },
  "s1v": {
   "name": "СЕНСОР-1В",
@@ -2254,6 +2258,8 @@
    "s1m",
    "kratos"
   ],
-  "nameWith": "СЕНСОРОМ-1В"
+  "nameWith": "СЕНСОРОМ-1В",
+  "hero": "p-s1v-hero.webp",
+  "hs": 0.74
  }
 }
