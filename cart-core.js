@@ -92,6 +92,7 @@ html{scrollbar-gutter:stable!important}
 @keyframes egcPulse{30%{color:#F3001B!important;transform:scale(1.04)}}
 @keyframes egcShine{0%{left:-40%}35%,100%{left:130%}}
 @media (prefers-reduced-motion:reduce){.egc,.egc *,.egc-ov,.egc::before,.egc::after,.egc *::after{animation:none!important}}
+.egc .egc-hold{visibility:hidden!important}
 /* Weblium loading skeleton blocks: dark, quiet pulse instead of bright grey bars */
 .egc .egc-sk,.egc .egc-sk::before,.egc .egc-sk::after{background:#1A1A1A!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important;border-radius:10px;animation:egcSk 1.3s ease-in-out infinite alternate!important}
 @keyframes egcSk{from{opacity:.35}to{opacity:.85}}
@@ -266,9 +267,13 @@ function chkFab(){
  const b=[...fab.querySelectorAll('*')].find(e=>/^\d+$/.test(own(e)));if(b){T(b,'egc-badge');const v=own(b);if(fab.__v&&fab.__v!==v){fab.classList.remove('egc-bump');void fab.offsetWidth;fab.classList.add('egc-bump')}fab.__v=v}}
 /* Weblium shows English "Waiting" on the submit button while the order is sent */
 function ukr(){document.querySelectorAll('.egc').forEach(r=>{const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/^\s*waiting\.{0,3}\s*$/i.test(n.data))n.data='Зачекайте…'})}
+/* while the cart rows are still loading (no quantity input yet) keep everything under the «Продукти» label hidden: Weblium's grey skeleton never shows. Gives up after 4 s. */
+function hold(){document.querySelectorAll('.egc').forEach(panel=>{const t=[...panel.querySelectorAll('.egc-l')].find(e=>/^Продукти$/i.test(own(e)));if(!t)return;
+ const has=!!panel.querySelector('input[type=number]');if(has)panel.__t0=0;else if(!panel.__t0){panel.__t0=Date.now();setTimeout(run,4100)}
+ const h=!has&&Date.now()-panel.__t0<4000;for(let x=t.nextElementSibling;x;x=x.nextElementSibling)x.classList.toggle('egc-hold',h)})}
 /* debug: in the console type  copy(egDump())  with the cart open, then paste the result into the chat */
 window.egDump=()=>{const p=document.querySelector('.egc');if(!p)return 'no cart';const f=e=>{const t=[...e.childNodes].filter(n=>n.nodeType==3).map(n=>n.textContent.trim()).join(' ').slice(0,40);const c=typeof e.className=='string'?e.className:'';const d=[...e.attributes].filter(a=>/^data-eg|^href$/.test(a.name)).map(a=>' '+a.name+'="'+a.value.replace(/\n/g,'|')+'"').join('');return '<'+e.tagName.toLowerCase()+(c?' c="'+c+'"':'')+d+'>'+t+[...e.children].filter(x=>!/^(SCRIPT|STYLE|TEMPLATE|PATH|SVG)$/i.test(x.tagName)).map(f).join('')+'</>'};return f(p.querySelector('.js-order-details-limit-min-order')?p:p)};
-let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{tag()}catch(e){}try{tagFab()}catch(e){}try{ukr()}catch(e){}try{document.querySelectorAll('.egc').forEach(skel)}catch(e){}})};
+let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{tag()}catch(e){}try{tagFab()}catch(e){}try{ukr()}catch(e){}try{document.querySelectorAll('.egc').forEach(skel)}catch(e){}try{hold()}catch(e){}})};
 /* Weblium re-renders rows and resets their class attribute (our tags vanish, name/photo look broken until something else changes): watch class changes too */
 new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 run();
