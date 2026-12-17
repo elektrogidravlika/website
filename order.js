@@ -53,7 +53,7 @@ function draw(d){
 h1{font:900 clamp(60px,8.4vw,150px)/.88 var(--hd);text-transform:uppercase;margin-top:18px;letter-spacing:0}
 h1 em{font-style:normal;color:var(--r)}
 .no{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline;color:var(--t2);font-size:15px}
-.no b{font:500 clamp(28px,2.6vw,40px)/1 var(--bd);color:#fff;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.no b{font:500 clamp(28px,2.6vw,40px)/1 var(--bd);color:var(--r);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;padding-bottom:16px}
 .card{display:flex;flex-direction:column;background:#121212;border:1px solid var(--ln);border-radius:24px;padding:clamp(20px,2.4vw,32px)}
 .lbl{font:400 12px/1 var(--mono);color:var(--t2);text-transform:lowercase;margin-bottom:18px}
@@ -94,7 +94,7 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
  <div class="wrap">
   <section class="top">
    <div class="ok rv"><i></i>замовлення прийнято</div>
-   <h1 class="rv" style="--d:1">Дякуємо<br>за <em>замовлення</em></h1>
+   <h1 class="rv" style="--d:1">Дякуємо<br>за замовлення</h1>
    <div class="no rv" style="--d:2"><b>№ ${esc(d.no.replace(/^#/,''))}</b><span>Менеджер зв'яжеться з вами, щоб підтвердити замовлення.</span></div>
   </section>
   <div class="grid">
