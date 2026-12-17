@@ -112,7 +112,7 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
 </div>`;
 }
 let done=false;
-const tryIt=()=>{if(done)return;const d=read();if(!d||!d.block)return;done=true;mo.disconnect();draw(d)};
+const tryIt=()=>{if(done)return;const d=read();if(!d||!d.block)return;done=true;mo.disconnect();draw(d);requestAnimationFrame(()=>requestAnimationFrame(()=>window.egOrdUncover&&window.egOrdUncover()))};
 const mo=new MutationObserver(tryIt);mo.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 tryIt();
 })();

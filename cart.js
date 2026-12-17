@@ -2,6 +2,14 @@
    Used by the embed block inside the Weblium cart popup and by header.js. */
 (()=>{
 if(window.__egCart)return;window.__egCart=1;
+/* order confirmation page: hide Weblium's own screen at once under a dark cover until our screen is drawn (order.js removes it); safety timeout shows Weblium's screen */
+try{if(/^\/shop\/order\//.test(location.pathname)){let t=false;try{const m=location.search.match(/[?&]egtest(=0)?/);t=m?!m[1]:!!localStorage.getItem('egtest')}catch(e){}
+ if(window.EG_CART_LIVE||t){const st=document.createElement('style');st.id='eg-ord-cover-css';
+ st.textContent='#eg-ord-cover{position:fixed;inset:0;z-index:2147483000;background:#0B0B0B;display:flex;align-items:center;justify-content:center;transition:opacity .35s}#eg-ord-cover i{width:28px;height:28px;border-radius:50%;border:2px solid #262626;border-top-color:#F3001B;animation:egoc .8s linear infinite}@keyframes egoc{to{transform:rotate(360deg)}}';
+ document.documentElement.appendChild(st);
+ const c=document.createElement('div');c.id='eg-ord-cover';c.innerHTML='<i></i>';document.documentElement.appendChild(c);
+ window.egOrdUncover=()=>{const e=document.getElementById('eg-ord-cover');if(!e)return;e.style.opacity=0;setTimeout(()=>{e.remove();const s=document.getElementById('eg-ord-cover-css');s&&s.remove()},400)};
+ setTimeout(()=>window.egOrdUncover(),3500)}}}catch(e){}
 const BASE=(document.currentScript&&document.currentScript.src||'https://elektrogidravlika.github.io/website/cart.js').replace(/[^/]*$/,'');
 {const s=document.currentScript;const hide=()=>{try{let e=s&&s.parentElement,top=null;
  for(let i=0;e&&i<4;i++,e=e.parentElement){if(e.textContent.trim()||e.querySelector('img,input,button,svg,iframe,textarea,select'))break;top=e}
