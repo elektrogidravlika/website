@@ -1858,7 +1858,9 @@
   ],
   "nameWith": "ПЕТД-200",
   "hero": "p-petd-hero.webp",
-  "hs": 0.74
+  "hs": 0.74,
+  "go": "kotushka-petd200",
+  "ct": "Котушка спеціальна, 60 / 120 м"
  },
  "petd120": {
   "name": "ПЕТД-200",
@@ -2032,7 +2034,8 @@
   ],
   "nameWith": "ПЕТД-200",
   "hero": "p-petd-hero.webp",
-  "hs": 0.74
+  "hs": 0.74,
+  "opt": "Довжина"
  },
  "vsm": {
   "page": 1,
