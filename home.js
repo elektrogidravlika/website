@@ -212,7 +212,7 @@ function animTo(y,dur){
  const st=now=>{const k=Math.min(1,(now-t0)/dur);scrollTo(0,y0+dy*ease(k));if(k<1)requestAnimationFrame(st);else setTimeout(()=>busy=false,250)};
  requestAnimationFrame(st);
 }
-function go(i){i=Math.max(0,Math.min(secs.length-1,i));if(flow){scrollTo({top:tops[i],behavior:'smooth'});return}animTo(tops[i],1150)}
+function go(i){i=Math.max(0,Math.min(secs.length-1,i));if(flow){/* live position: on phones sections are reordered with CSS, cached tops are stale */const y=secs[i].getBoundingClientRect().top+scrollY-(i?56:0);scrollTo({top:Math.max(0,y),behavior:'smooth'});return}animTo(tops[i],1150)}
 function paint(){
  const vh=innerHeight,y=scrollY;
  if(!flow)secs.forEach((s,i)=>{
