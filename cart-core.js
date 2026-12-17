@@ -303,10 +303,10 @@ let phBusy=false;
 const phFmt=v=>{let d=String(v).replace(/\D/g,'');if(d.startsWith('380'))d=d;else if(d.startsWith('80'))d='3'+d;else if(d.startsWith('38'))d='380'+d.slice(2);else if(d.startsWith('0'))d='38'+d;else d='380'+d;d=d.slice(0,12);
  const r=d.slice(2);return '+38 '+r.slice(0,3)+(r.length>3?' '+r.slice(3,6):'')+(r.length>6?' '+r.slice(6,8):'')+(r.length>8?' '+r.slice(8,10):'')};
 const phSet=(el,v)=>{if(el.value===v)return;phBusy=true;Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));phBusy=false;try{el.setSelectionRange(v.length,v.length)}catch(e){}};
-document.addEventListener('focusin',e=>{const el=e.target;if(el.matches&&el.matches('.egc form input')&&isPhone(el)&&!el.value.trim())phSet(el,'+38 0')},true);
-document.addEventListener('focusout',e=>{const el=e.target;if(el.matches&&el.matches('.egc form input')&&isPhone(el)&&el.value.replace(/\D/g,'').length<=3)phSet(el,'')},true);
-document.addEventListener('input',e=>{const el=e.target;if(phBusy||!el.matches||!el.matches('.egc form input')||!isPhone(el))return;phSet(el,phFmt(el.value))},true);
-document.addEventListener('keydown',e=>{const el=e.target;if(el.matches&&el.matches('.egc form input')&&isPhone(el)&&(e.key==='Backspace'||e.key==='Delete')&&el.value.replace(/\D/g,'').length<=3)e.preventDefault()},true);
+if(window.EG_PHONE_FMT)document.addEventListener('focusin',e=>{const el=e.target;if(el.matches&&el.matches('.egc form input')&&isPhone(el)&&!el.value.trim())phSet(el,'+38 0')},true);
+if(window.EG_PHONE_FMT)document.addEventListener('focusout',e=>{const el=e.target;if(el.matches&&el.matches('.egc form input')&&isPhone(el)&&el.value.replace(/\D/g,'').length<=3)phSet(el,'')},true);
+if(window.EG_PHONE_FMT)document.addEventListener('input',e=>{const el=e.target;if(phBusy||!el.matches||!el.matches('.egc form input')||!isPhone(el))return;phSet(el,phFmt(el.value))},true);
+if(window.EG_PHONE_FMT)document.addEventListener('keydown',e=>{const el=e.target;if(el.matches&&el.matches('.egc form input')&&isPhone(el)&&(e.key==='Backspace'||e.key==='Delete')&&el.value.replace(/\D/g,'').length<=3)e.preventDefault()},true);
 /* pickup chosen in a delivery switch: the address field is not needed. Weblium still wants it filled, so we put «Самовивіз» in it and hide it. */
 function pickup(){document.querySelectorAll('.egc .egc-seg').forEach(sg=>{const on=sg.querySelector('.egc-sb[aria-pressed="true"]');const pick=!!on&&/самовивіз/i.test(on.textContent);
  const fld=[...document.querySelectorAll('.egc form .w-form__field')].find(f=>/адрес/i.test((f.querySelector('.w-form__label')||{}).textContent||''));if(!fld||!sg.querySelector('.egc-sb')||![...sg.querySelectorAll('.egc-sb')].some(b=>/самовивіз/i.test(b.textContent)))return;
