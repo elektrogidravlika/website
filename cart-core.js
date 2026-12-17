@@ -194,7 +194,7 @@ function tag(){
  const pw=panel.getBoundingClientRect().width;
  panel.querySelectorAll('input[type=number]').forEach(inp=>{let r=inp.parentElement;for(let i=0;i<7&&r&&r!==panel;i++,r=r.parentElement){if(/(грн|₴)/.test(r.textContent)&&(r.querySelector('a[href*="/shop/"]')||(r.getBoundingClientRect().width>pw*.6&&/[А-ЯІЇЄ]/.test(r.textContent.replace(/грн/g,''))))){T(r,'egc-prow');break}}});
  /* Weblium keeps the thumbnail next to the row, not inside it: find it in the nearest ancestor that holds one picture */
- panel.querySelectorAll('.egc-prow').forEach(r=>{if(r.querySelector('img')||(r.__img&&r.__img.isConnected))return;let a=r.parentElement;for(let k=0;k<3&&a&&a!==panel;k++,a=a.parentElement){const ims=a.querySelectorAll('img');if(ims.length===1){r.__img=ims[0];T(ims[0],'egc-pimg');if(ims[0].parentElement!==a)T(ims[0].parentElement,'egc-pv');break}if(ims.length>1)break}});
+ panel.querySelectorAll('.egc-prow').forEach(r=>{if(r.querySelector('img'))return;if(r.__img&&r.__img.isConnected){const im=r.__img;T(im,'egc-pimg');if(im.parentElement&&im.parentElement!==r.parentElement)T(im.parentElement,'egc-pv');return}let a=r.parentElement;for(let k=0;k<3&&a&&a!==panel;k++,a=a.parentElement){const ims=a.querySelectorAll('img');if(ims.length===1){r.__img=ims[0];T(ims[0],'egc-pimg');if(ims[0].parentElement!==a)T(ims[0].parentElement,'egc-pv');break}if(ims.length>1)break}});
  panel.querySelectorAll('.egc-prow').forEach(r=>{if(r.querySelector('img')||r.__img)return;const th=[...r.querySelectorAll('*')].find(e=>{const b=getComputedStyle(e).backgroundImage;const q=e.getBoundingClientRect();return b&&b.startsWith('url')&&q.width>=24&&q.width<=140});if(th)T(th,'egc-th')});
  panel.querySelectorAll('.egc-prow button,.egc-prow [role=button]').forEach(b=>{if(!b.classList.contains('egc-go')&&!b.closest('.egc-qty'))T(b,'egc-del')});
  if(!panel.__egIn){panel.__egIn=1;let d=0;const seen=new Set();
@@ -222,7 +222,7 @@ function tag(){
   /* the product name is the link to its page; other texts in the row (e.g. chosen options) go under it as a caption */
   {const ln=[...r.querySelectorAll('a[href*="/shop/"]')].find(a=>own(a));if(ln)best=ln}
   if(best){const op=cand.filter(e=>e!==best&&!e.contains(best)&&!best.contains(e)).map(e=>{T(e,'egc-opt');return own(e)}).join(' · ');const v=op?op+'\n':'';if(best.dataset.ego!==v)best.dataset.ego=v}
-  if(best){const t=own(best);if(best.__t!==t){best.__t=t;const m=t.match(/^(.*?)\s*\(([^)]+)\)\s*$/);const nm=(m?m[1]:t).replace(/[«»"]/g,'').trim();best.dataset.egn=nm;best.dataset.egc=m?'арт. '+m[2]:'';const h0=PIMG.find(x=>x[0].test(nm));best.dataset.egk=h0&&h0[2]?h0[2].toLowerCase()+'\n':'';}T(best,'egc-nm');
+  if(best){const t=own(best);if(best.__t!==t||best.dataset.egn==null){best.__t=t;const m=t.match(/^(.*?)\s*\(([^)]+)\)\s*$/);const nm=(m?m[1]:t).replace(/[«»"]/g,'').trim();best.dataset.egn=nm;best.dataset.egc=m?'арт. '+m[2]:'';const h0=PIMG.find(x=>x[0].test(nm));best.dataset.egk=h0&&h0[2]?h0[2].toLowerCase()+'\n':'';}T(best,'egc-nm');
    {const pr=r.querySelector('.egc-pr'),qi=r.querySelector('input[type=number]');if(pr&&qi){const n=parseInt(qi.value)||1,tot=parseInt(own(pr).replace(/\D/g,''))||0;const u=n>1&&tot?Math.round(tot/n).toLocaleString('uk-UA').replace(/\u00a0/g,' ')+' грн × '+n:'';if(pr.dataset.egu!==u)pr.dataset.egu=u}}
    const hit=PIMG.find(x=>x[0].test(best.dataset.egn||''));const im=r.querySelector('img')||r.__img,th=r.querySelector('.egc-th');if(hit&&im&&!im.src.endsWith(hit[1])){im.removeAttribute('srcset');im.removeAttribute('sizes');im.src=BASE+hit[1];im.classList.add('egc-mine')}if(hit&&th&&!th.style.backgroundImage.includes(hit[1]))th.style.setProperty('background-image','url('+BASE+hit[1]+')','important')}});
 }
@@ -264,6 +264,7 @@ function chkFab(){
 /* Weblium shows English "Waiting" on the submit button while the order is sent */
 function ukr(){document.querySelectorAll('.egc').forEach(r=>{const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/^\s*waiting\.{0,3}\s*$/i.test(n.data))n.data='Зачекайте…'})}
 let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{tag()}catch(e){}try{tagFab()}catch(e){}try{ukr()}catch(e){}try{document.querySelectorAll('.egc').forEach(skel)}catch(e){}})};
-new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});
+/* Weblium re-renders rows and resets their class attribute (our tags vanish, name/photo look broken until something else changes): watch class changes too */
+new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 run();
 })();
