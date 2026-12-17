@@ -220,7 +220,7 @@ function segs(panel){
    sg.innerHTML=names.map(n=>`<button type="button" class="egc-sb" aria-pressed="false">${n.replace(/</g,'&lt;')}</button>`).join('');
    box.before(sg);T(box,'egc-hid');
    /* Weblium's popup closes on a click from a dropdown option it has just re-rendered: keep such clicks inside the form */
-   const fm=f.closest('form')||f.parentElement;if(fm&&!fm.__egStop){fm.__egStop=1;fm.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.egc-hid'))e.stopPropagation()})}
+   const fm=f.closest('form')||f.parentElement;if(fm&&!fm.__egStop){fm.__egStop=1;fm.addEventListener('click',e=>{const t=e.target;if(!t.isConnected||(t.closest&&t.closest('.egc-hid,.js-product-option-dropdown')))e.stopPropagation()})}
    const hint=box.dataset.placeholder||inp.placeholder;if(hint){const h=document.createElement('div');h.className='egc-hint';h.textContent=hint;box.after(h)}
    sg.addEventListener('click',async e=>{const b=e.target.closest('.egc-sb');if(!b)return;e.preventDefault();const v=b.textContent;if(cur()===v)return;
     let it=[...dd.children].find(x=>(x.textContent||'').trim()===v);if(!it){inp.click();await new Promise(r=>setTimeout(r,200));it=[...dd.children].find(x=>(x.textContent||'').trim()===v)}
