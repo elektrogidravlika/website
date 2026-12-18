@@ -69,6 +69,10 @@ nav a{opacity:.72;transition:opacity .2s}nav a:hover,nav a[aria-current=true]{op
 @media(max-width:1000px){.lng{margin-left:auto}.lng+.tel{margin-left:10px}}
 .tel{display:none;margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid currentColor;place-items:center}
 @media(max-width:1000px){.tel{display:grid}.tel+.bg{margin-left:10px}}
+/* phones: logo, UA/EN/FR, phone and menu must fit one row (a squeezed .tel turned into an oval and pushed the menu button off-screen) */
+@media(max-width:1000px){.w{gap:0}.logo,.lng,.tel,.bg{flex:none}.logo{margin-right:12px}}
+@media(max-width:400px){.lng b,.lng a,.lng i{width:30px}.lng i{transform:translateX(calc(var(--p)*32px))}.tel,.bg{width:40px;height:40px}.tel+.bg,.lng+.tel{margin-left:8px}}
+@media(max-width:340px){.w .logo,.w .logo img{height:24px}.logo{margin-right:8px}.lng b,.lng a,.lng i{width:27px}.lng i{transform:translateX(calc(var(--p)*29px))}}
 /* phones: bottom action bar (home and other pages; product pages have their own «Купити» bar) */
 .ab{display:none}
 @media(max-width:900px){.ab{position:fixed;left:12px;right:12px;bottom:12px;z-index:2147482500;display:flex;gap:8px;padding:6px;border-radius:999px;background:rgba(14,14,14,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1);transform:translateY(150%);transition:transform .45s cubic-bezier(.2,.7,.2,1);font:500 15px Geologica,system-ui,sans-serif}
