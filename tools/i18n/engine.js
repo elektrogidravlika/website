@@ -67,7 +67,7 @@ function el1(el){
 }
 function run(root){
  if(!root)return;
- if(root.nodeType===3){const t=trText(root.data);if(t!=null&&t!==root.data)root.data=t;return}
+ if(root.nodeType===3){const pe=root.parentElement;if(pe&&SKIP.has(pe.tagName))return;const t=trText(root.data);if(t!=null&&t!==root.data)root.data=t;return}
  if(root.nodeType===1){if(SKIP.has(root.tagName))return;el1(root)}
  if(!root.querySelectorAll)return;
  for(const el of root.querySelectorAll('*')){if(el.closest&&el.closest('style,script,textarea'))continue;el1(el)}
