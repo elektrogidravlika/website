@@ -5,7 +5,7 @@ if(window.__egCart)return;window.__egCart=1;
 /* order confirmation page: hide Weblium's own screen under a dark cover until our screen is drawn (order.js removes it).
    The cover can already exist: tools/order-cover-head.html puts it in from inline code in the page head (before first paint). Safety timeout shows Weblium's screen. */
 try{if(/^\/shop\/order\//.test(location.pathname)){let t=false;try{const m=location.search.match(/[?&]egtest(=0)?/);t=m?!m[1]:!!localStorage.getItem('egtest')}catch(e){}
- const on=!!(window.EG_CART_LIVE||t);
+ const on=window.EG_CART_LIVE!==false;
  const un=()=>{const e=document.getElementById('eg-ord-cover');if(!e)return;e.style.opacity=0;setTimeout(()=>{e.remove();const s=document.getElementById('eg-ord-cover-css');s&&s.remove()},400)};
  window.egOrdUncover=un;
  if(!on)un();

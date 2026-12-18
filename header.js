@@ -5,7 +5,7 @@ const BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^/
 /* restyle of the Weblium cart popup (test mode inside cart.js) */
 if(BASE&&!window.__egCart){const c=document.createElement('script');c.src=BASE+'cart.js';c.async=true;document.head.appendChild(c)}
 /* menu items are sections of the home page; while the new home lives on /new its address is window.EG_HOME (change in one place when it moves to /) */
-const HOME=window.EG_HOME||'/new';
+const HOME=window.EG_HOME||'/';
 const NAV=[['Головна',HOME+'#hero'],['Каталог',HOME+'#line'],['Про нас',HOME+'#about'],['Доставка й гарантія',HOME+'#buy'],['Контакти',HOME+'#contact']];
 const IC={
  tg:'<path d="M21.5 3.6 2.9 10.8c-1.3.5-1.2 1.3-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.6ZM9.4 14l9.1-5.8-7.2 6.9-.3 3.2L9.4 14Z"/>',
@@ -128,7 +128,7 @@ const home=()=>document.getElementById('eg-home');
 /* pages that draw their own dark first screen under the header (product pages) set window.EG_HDR_OVERLAY */
 /* the home page path is overlay from the very first frame (header.js may run before #eg-home exists: no 76px spacer that vanishes later = layout shift) */
 const hp=x=>(x||'').replace(/\/+$/,'');
-const ovl=()=>home()||window.EG_HDR_OVERLAY||hp(location.pathname)===hp(window.EG_HOME||'/new');
+const ovl=()=>home()||window.EG_HDR_OVERLAY||hp(location.pathname)===hp(window.EG_HOME||'/');
 let tone=null,spacer=null;
 function setTone(t){if(t===tone)return;tone=t;h.classList.toggle('solid',t=='solid');h.classList.toggle('lt',t=='lt')}
 /* wide screens: header is zoomed like the home block (design size 1536x860) on every page, so it looks the same everywhere */

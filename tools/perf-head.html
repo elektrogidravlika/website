@@ -1,15 +1,15 @@
 <!-- Weblium: Налаштування сайту -> Сторонній код -> <HEAD> (третій скрипт, поряд з order-cover-head.html і product-head.html).
-     Що робить, тільки на головній (/new) і на сторінках приладів у тестовому режимі (egtest):
+     Що робить, на головній (корінь сайту) і на сторінках приладів:
      1) з'єднується зі шрифтами й нашим сервером раніше і просить шрифти одразу, а не після header.js;
      2) на головній заздалегідь вантажить перше фото (на ПК hero.webp, на телефоні b-hands.webp);
      3) ховає рідну шапку Weblium на головній з першого кадру (header.js знімає цей стиль), щоб сторінка не стрибала вгору;
      4) резервує висоту екрана під наш блок (темний фон), щоб нижня частина сторінки Weblium не «стрибала» (CLS), коли блок з'являється.
         Резерв знімають home.js / product.js у ту ж мить, як малюють блок; запасний таймер 4 с.
-     Після запуску: на головній змінити '/new' на '' (порожній шлях = корінь), для приладів прибрати умову "&&localStorage.getItem('egtest')".
+     Версія для запуску: головна = корінь сайту (p===''), прилади для всіх (без умови egtest).
      Список слагів = як у product-head.html. -->
 <script>(function(){try{var p=location.pathname.replace(/\/+$/,''),m=p.match(/^\/shop\/([^\/]+)$/),
-home=p==='/new',
-prod=!!m&&'|vykhor|vihor-mini|sensor-2|sensor-1m|sensor-1d|kratos|kotushka-petd-200-120-m|kotushka-petd200|vsm-0152|cerberus|kairos|sensor-1v|'.indexOf('|'+m[1]+'|')>=0&&(!!localStorage.getItem('egtest')||/[?&]egtest(?!=0)/.test(location.search));
+home=p==='',
+prod=!!m&&'|vykhor|vihor-mini|sensor-2|sensor-1m|sensor-1d|kratos|kotushka-petd-200-120-m|kotushka-petd200|vsm-0152|cerberus|kairos|sensor-1v|'.indexOf('|'+m[1]+'|')>=0;
 if(!home&&!prod)return;
 var B='https://elektrogidravlika.github.io/website/',h=document.head;
 function L(a){var l=document.createElement('link');for(var k in a)l.setAttribute(k,a[k]);h.appendChild(l)}
