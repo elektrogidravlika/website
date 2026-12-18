@@ -149,7 +149,7 @@ export default function start(w) {
   const st = document.createElement('style'); st.textContent = CSS; (root.head || root).appendChild(st);
 
   const Z = 0;                                    /* trucks drive on the map surface (cities too) */
-  const SPEED = 70;                               /* map units per second */
+  const SPEED = 35;                               /* map units per second */
   const EVERY = (navigator.hardwareConcurrency || 8) <= 4 ? 1.1 : 0.6;   /* seconds between departures */
   const MAX = 9;
 
