@@ -4,7 +4,7 @@
 if(window.__egCart)return;window.__egCart=1;
 /* order confirmation page: hide Weblium's own screen under a dark cover until our screen is drawn (order.js removes it).
    The cover can already exist: tools/order-cover-head.html puts it in from inline code in the page head (before first paint). Safety timeout shows Weblium's screen. */
-try{if(/^(\/en)?\/shop\/order\//.test(location.pathname)){let t=false;try{const m=location.search.match(/[?&]egtest(=0)?/);t=m?!m[1]:!!localStorage.getItem('egtest')}catch(e){}
+try{if(/^(\/(en|fr))?\/shop\/order\//.test(location.pathname)){let t=false;try{const m=location.search.match(/[?&]egtest(=0)?/);t=m?!m[1]:!!localStorage.getItem('egtest')}catch(e){}
  const on=window.EG_CART_LIVE!==false;
  const un=()=>{const e=document.getElementById('eg-ord-cover');if(!e)return;e.style.opacity=0;setTimeout(()=>{e.remove();const s=document.getElementById('eg-ord-cover-css');s&&s.remove()},400)};
  window.egOrdUncover=un;
@@ -20,6 +20,6 @@ const BASE=(document.currentScript&&document.currentScript.src||'https://elektro
  if(top)top.style.display='none'}catch(e){}};
  if(document.readyState==='loading')addEventListener('DOMContentLoaded',()=>setTimeout(hide,0));else setTimeout(hide,0)}
 const load=v=>{const c=document.createElement('script');c.src=BASE+'cart-core.js?v='+v;
- if(/^\/en(\/|$)/.test(location.pathname)&&!window.EG_I18N){const i=document.createElement('script');i.src=BASE+'i18n.js?v='+v;i.onload=i.onerror=()=>document.head.appendChild(c);document.head.appendChild(i)}else document.head.appendChild(c)};
+ if(/^\/(en|fr)(\/|$)/.test(location.pathname)&&!window.EG_I18N){const i=document.createElement('script');i.src=BASE+(/^\/fr(\/|$)/.test(location.pathname)?'i18n-fr.js':'i18n.js')+'?v='+v;i.onload=i.onerror=()=>document.head.appendChild(c);document.head.appendChild(i)}else document.head.appendChild(c)};
 fetch(BASE+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>load(j.v)).catch(()=>load(Date.now()));
 })();

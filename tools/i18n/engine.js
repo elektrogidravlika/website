@@ -1,34 +1,36 @@
-/* EG i18n: English for eg.ua/en/… Loaded ONLY on /en/ pages (boot.js, product.js, cart.js, popup.js load it first there),
+/* EG i18n: @LANGNAME@ for eg.ua@PFX@/… Loaded ONLY on @PFX@/  pages (boot.js, product.js, cart.js, popup.js load it first there),
    so the Ukrainian site never runs this file. It translates text inside our Shadow DOM blocks (and our own bits in the
    Weblium cart) right after they are drawn, before paint, using the dictionary below (built from tools/i18n/en_dict.py
-   by tools/i18n/build.py: do not edit the D / N blocks by hand). Links to eg.ua pages get the /en prefix. */
+   by tools/i18n/build.py: do not edit the D / N blocks by hand). Links to eg.ua pages get the @PFX@ prefix. */
 (()=>{
 if(window.EG_I18N)return;
-const EN=/^\/en(\/|$)/.test(location.pathname);
-window.EG_LANG=EN?'en':'uk';
+const CODE='/*CODE*/en/*END*/',PFX='/'+CODE;
+const EN=location.pathname===PFX||location.pathname.startsWith(PFX+'/');
+window.EG_LANG=EN?CODE:'uk';
 if(!EN){window.EG_I18N=()=>{};return}
-window.EG_HOME='/en/';
+window.EG_HOME=PFX+'/';
+const L=/*LCFG*/{}/*END*/;
 const D=/*DICT*/{}/*END*/;
 const N=/*NAMES*/[]/*END*/;
 const CY=/[А-ЯҐЄІЇа-яґєії]/;
 const norm=s=>s.replace(/\s+/g,' ').trim();
 const MISS=window.EG_I18N_MISS=new Set();
 /* numbers and units: "2,4–150 Ом" -> "2.4–150 Ω" (only when the whole text is a measurement) */
-const U={'Ом':'Ω','В':'V','мА':'mA','мГн':'mH','мкс':'µs','мм':'mm','кг':'kg','г':'g','с':'s','год':'h','м':'m','шт':'pcs','грн':'UAH'};
+const U=L.units;
 const unitRe=new RegExp('^([≤<>±⌀ \\d.,×–\\-%]*\\d[\\d.,×–\\-% ]*)\\s*('+Object.keys(U).sort((a,b)=>b.length-a.length).join('|')+')?(\\s*±\\s*[\\d.,]+\\s*('+Object.keys(U).join('|')+')?%?)?$');
-const num=s=>s.replace(/(\d),(\d)/g,'$1.$2');
+const num=L.dot?s=>s.replace(/(\d),(\d)/g,'$1.$2'):s=>s;
 function units(k){const m=k.match(unitRe);if(!m)return null;
  return num(m[1]).trimEnd()+(m[2]?' '+U[m[2]]:'')+(m[3]?num(m[3]).replace(/\s*([А-Яа-яІіЇї]+)\s*$/,(x,u)=>' '+(U[u]||u)):'')}
 function pattern(k){let m;
- if(m=k.match(/^(\d+) позиці[яї]$/))return m[1]+(m[1]==='1'?' item':' items');
- if(m=k.match(/^(\d+) позицій$/))return m[1]+' items';
- if(m=k.match(/^від (.+)$/)){const t=tr1(m[1]);return 'from '+(t==null?m[1]:t)}
- if(m=k.match(/^до (.+)$/)){const t=tr1(m[1]);return 'up to '+(t==null?m[1]:t)}
+ if(m=k.match(/^(\d+) позиці[яї]$/))return m[1]+(m[1]==='1'?L.item1:L.items);
+ if(m=k.match(/^(\d+) позицій$/))return m[1]+L.items;
+ if(m=k.match(/^від (.+)$/)){const t=tr1(m[1]);return L.from+(t==null?m[1]:t)}
+ if(m=k.match(/^до (.+)$/)){const t=tr1(m[1]);return L.upto+(t==null?m[1]:t)}
  if(m=k.match(/^(.*?)\s*грн\s*×$/))return m[1]+' UAH ×';
  if(m=k.match(/^([\d\s ]+)\s*грн\.?$/))return m[1].trim()+' UAH';
- if(m=k.match(/^Усі характеристики \((\d+)\)$/))return 'All specifications ('+m[1]+')';
- if(m=k.match(/^(.+) — детальніше$/)){const t=tr1(m[1]);if(t!=null)return t+': details'}
- if(m=k.match(/^(.+) — перегляд сторінки приладу$/))return names(m[1])+': product page preview';
+ if(m=k.match(/^Усі характеристики \((\d+)\)$/))return L.allspec+' ('+m[1]+')';
+ if(m=k.match(/^(.+) — детальніше$/)){const t=tr1(m[1]);if(t!=null)return t+L.details}
+ if(m=k.match(/^(.+) — перегляд сторінки приладу$/))return names(m[1])+L.preview;
  return null}
 function names(s){for(const [a,b] of N)if(s.includes(a))s=s.split(a).join(b);return s.replace(/[«»]/g,'')}
 /* one text -> English, or null when it has no Cyrillic */
@@ -48,13 +50,13 @@ function trText(s){const k=norm(s);
 const INL=new Set(['B','I','EM','STRONG','SMALL','BR','SUP','SUB','SPAN','U','S','MARK','NOBR','A']);
 const ATTR=['alt','title','placeholder','aria-label','data-name'];
 const SKIP=new Set(['STYLE','SCRIPT','style','script','TEXTAREA','INPUT','SELECT','OPTION']);
-/* eg.ua links -> /en/… */
+/* eg.ua links -> /<lang>/… */
 function link(el){const h=el.getAttribute('href');if(!h||el.hasAttribute('hreflang'))return;let u;
  try{u=new URL(h,location.href)}catch(e){return}
  if(u.origin!==location.origin&&u.hostname!=='eg.ua'&&u.hostname!=='www.eg.ua')return;
- if(/^\/en(\/|$)/.test(u.pathname)||/\.\w{2,5}$/.test(u.pathname))return;
+ if(/^\/(en|fr)(\/|$)/.test(u.pathname)||/\.\w{2,5}$/.test(u.pathname))return;
  if(h.startsWith('#'))return;
- u.pathname='/en'+(u.pathname==='/'?'/':u.pathname);
+ u.pathname=PFX+(u.pathname==='/'?'/':u.pathname);
  el.setAttribute('href',u.origin===location.origin&&!/^https?:/.test(h)?u.pathname+u.search+u.hash:u.href)}
 function el1(el){
  if(SKIP.has(el.tagName))return;
@@ -86,5 +88,5 @@ function watch(root,filter){
 const AS=Element.prototype.attachShadow;
 Element.prototype.attachShadow=function(o){const r=AS.call(this,o);watch(r);return r};
 window.EG_I18N=run;window.EG_T=k=>{const v=tr1(norm(k));return v==null?k:v};
-document.documentElement.lang='en';
+document.documentElement.lang=CODE;
 })();

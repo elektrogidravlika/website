@@ -6,7 +6,7 @@
 if(window.EG_FX)return;window.EG_FX=1;
 const st=document.createElement('style');st.textContent='@view-transition{navigation:auto}';document.head.appendChild(st);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const isShop=u=>{const m=u.pathname.match(/^(?:\/en)?\/shop\/([^/]+)\/?$/);return m&&m[1]!='cat'?m[1]:null};
+const isShop=u=>{const m=u.pathname.match(/^(?:\/(?:en|fr))?\/shop\/([^/]+)\/?$/);return m&&m[1]!='cat'?m[1]:null};
 let cover=null;
 addEventListener('pageshow',e=>{if(e.persisted&&cover){cover._cl.remove();cover.remove();cover=null}});
 document.addEventListener('click',e=>{
