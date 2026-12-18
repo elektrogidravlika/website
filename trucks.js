@@ -14,6 +14,10 @@ export default function start(w) {
   if (!tp) return;
   const pl = w.querySelector('svg.pl') || tp;
   const paths = [...pl.querySelectorAll('.ar0')];
+  /* road ends on the surface: the cities float above it, so mark their footprints (Kyiv = red hub) */
+  const pn = w.querySelector('svg.pn');
+  if (pn) pn.querySelectorAll('circle').forEach(c => { const kyiv = Math.abs(c.getAttribute('cx') - 465.6) < 1 && Math.abs(c.getAttribute('cy') - 169.1) < 1;
+    c.setAttribute('r', kyiv ? 5 : 2.8); c.setAttribute('opacity', kyiv ? 1 : 0.6); if (kyiv) c.setAttribute('fill', '#F3001B'); });
   if (!paths.length) return;
   /* roads, not flight arcs: mostly straight with a little of the old bend, plus smooth winding
      (a few sines, fixed per route so they never change), zero at both ends */
