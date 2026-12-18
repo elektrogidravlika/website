@@ -1,0 +1,19 @@
+<script>(function(){try{if(!/^\/shop\/order\//.test(location.pathname))return;var d=document,e=d.documentElement,s=d.createElement('style');s.id='eg-ord-cover-css';s.textContent='#eg-ord-cover{position:fixed;inset:0;z-index:2147483000;background:#0B0B0B;display:flex;align-items:center;justify-content:center;transition:opacity .35s}#eg-ord-cover i{width:28px;height:28px;border-radius:50%;border:2px solid #262626;border-top-color:#F3001B;animation:egoc .8s linear infinite}@keyframes egoc{to{transform:rotate(360deg)}}';e.appendChild(s);var c=d.createElement('div');c.id='eg-ord-cover';c.innerHTML='<i></i>';e.appendChild(c);setTimeout(function(){var x=d.getElementById('eg-ord-cover');if(x){x.remove();s.remove()}},3500)}catch(x){}})()</script>
+<script>(function(){try{var m=location.pathname.match(/^\/shop\/([^\/]+)\/?$/);if(!m||'|vykhor|vihor-mini|sensor-2|sensor-1m|sensor-1d|kratos|kotushka-petd-200-120-m|kotushka-petd200|vsm-0152|cerberus|kairos|sensor-1v|'.indexOf('|'+m[1]+'|')<0)return;var s=document.createElement('style');s.id='eg-hdr-pre';s.textContent='.w-block-wrapper:has(>header[data-block-content-type="header"]),.w-block-wrapper:has(header[data-block-content-type="header"]){display:none!important}';document.documentElement.appendChild(s);setTimeout(function(){s.remove()},3500)}catch(x){}})()</script>
+<script>(function(){try{var p=location.pathname.replace(/\/+$/,''),m=p.match(/^\/shop\/([^\/]+)$/),
+home=p==='',
+prod=!!m&&'|vykhor|vihor-mini|sensor-2|sensor-1m|sensor-1d|kratos|kotushka-petd-200-120-m|kotushka-petd200|vsm-0152|cerberus|kairos|sensor-1v|'.indexOf('|'+m[1]+'|')>=0;
+if(!home&&!prod)return;
+var B='https://elektrogidravlika.github.io/website/',h=document.head;
+function L(a){var l=document.createElement('link');for(var k in a)l.setAttribute(k,a[k]);h.appendChild(l)}
+L({rel:'preconnect',href:'https://fonts.googleapis.com'});
+L({rel:'preconnect',href:'https://fonts.gstatic.com',crossorigin:''});
+L({rel:'preconnect',href:'https://elektrogidravlika.github.io'});
+L({rel:'stylesheet','data-eg-fonts':'1',href:'https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600;800;900&family=Geologica:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap'});
+if(home){L({rel:'preload',as:'image',href:B+'hero.webp',media:'(min-width:901px)',fetchpriority:'high'});
+L({rel:'preload',as:'image',href:B+'b-hands.webp',media:'(max-width:900px)',fetchpriority:'high'})}
+var s=document.createElement('style');s.id='eg-ph';
+s.textContent=(home?'#eg-home':'#eg-product')+'{display:block;min-height:100vh;background:#07080a}';
+document.documentElement.appendChild(s);setTimeout(function(){s.remove()},4000);
+/* на головній рідна шапка Weblium зникає, коли стартує наш header.js, і сторінка стрибає вгору: ховаємо її (display:none) із самого початку; header.js знімає цей стиль */
+if(home){var q=document.createElement('style');q.id='eg-hdr-pre';q.textContent='.w-block-wrapper:has(>header[data-block-content-type="header"]),.w-block-wrapper:has(header[data-block-content-type="header"]){display:none!important}';document.documentElement.appendChild(q);setTimeout(function(){q.remove()},3500)}}catch(x){}})()</script>
