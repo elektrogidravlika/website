@@ -192,21 +192,36 @@ export default function start(w) {
     return e;
   }
 
-  const live = []; let t = 0, next = 0, order = [];
+  const live = []; let t = 0, next = 0, order = [], gap = 60;
+  /* trucks keep their distance: a new one leaves Kyiv only when the start is clear, and a truck waits
+     while another one is right in front of it (on a shared trunk they queue instead of driving through) */
   function spawn() {
-    if (live.length >= MAX) return;
+    if (live.length >= MAX) return true;
+    if (live.some(v => v.s < gap)) return false;
     if (!order.length) order = paths.map((_, i) => i).sort(() => Math.random() - 0.5);
     const p = paths[order.pop()], L = p.getTotalLength(), el = truck();
-    w.appendChild(el); live.push({ p, L, el, t0: t, dur: L / SPEED });
+    w.appendChild(el); live.push({ p, L, el, s: 0 }); return true;
   }
   function step(dt) {
     t += dt; placeLabels();
-    if (t >= next) { spawn(); next = t + EVERY; }
     const g = geo(), k = Math.max(0.55, g.s) * 1.3;
+    gap = 42 * k / g.s + 12;                       /* truck length on the map + a little air */
+    if (t >= next && spawn()) next = t + EVERY;
+    for (let i = 0; i < live.length; i++) {
+      const v = live[i];
+      let s1 = Math.min(v.L, v.s + SPEED * dt);
+      const q = v.p.getPointAtLength(s1), q2 = v.p.getPointAtLength(Math.min(v.L, s1 + 2));
+      const hx = q2.x - q.x, hy = q2.y - q.y;
+      for (let j = 0; j < i; j++) { const o = live[j]; if (!o.pos) continue;
+        const dx = o.pos.x - q.x, dy = o.pos.y - q.y;
+        if (Math.hypot(dx, dy) < gap && dx * hx + dy * hy > 0) { s1 = v.s; break; } }
+      v.s = s1;
+    }
     for (let i = live.length - 1; i >= 0; i--) {
-      const v = live[i], u = (t - v.t0) / v.dur;
+      const v = live[i], u = v.s / v.L;
       if (u >= 1) { v.el.remove(); live.splice(i, 1); continue; }
-      const d = u * v.L, a = v.p.getPointAtLength(d), b = v.p.getPointAtLength(Math.min(v.L, d + 2)), a0 = v.p.getPointAtLength(Math.max(0, d - 2));
+      const d = v.s, a = v.p.getPointAtLength(d), b = v.p.getPointAtLength(Math.min(v.L, d + 2)), a0 = v.p.getPointAtLength(Math.max(0, d - 2));
+      v.pos = a;
       const ang = Math.atan2(b.y - a0.y, b.x - a0.x) * 180 / Math.PI;
       /* arrive/leave: grow out of the city point and shrink into it. Opacity goes on the faces (--o),
          never on the truck itself: opacity on a preserve-3d group flattens it into a flat card. */
@@ -226,5 +241,5 @@ export default function start(w) {
   let vis = false;
   new IntersectionObserver(es => { vis = es[es.length - 1].isIntersecting; run(vis); }).observe(w.parentNode || w);
   document.addEventListener('visibilitychange', () => run(vis));
-  window.__egTrucks = { step };                   /* for previews/recording */
+  window.__egTrucks = { step, live };                   /* for previews/recording */
 }
