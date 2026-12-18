@@ -508,7 +508,7 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
  #how .wrap,#kit .wrap{grid-template-columns:1fr}
  .viz{justify-self:stretch;max-height:none}
  .lg{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none}
- .lr b{white-space:normal}
+ .lr{flex-wrap:wrap;row-gap:2px}.lr span{flex:0 0 auto;max-width:100%}.lr b{white-space:normal;flex:1 1 auto}
 }
 @media(max-width:600px){
  .rl{grid-template-columns:1fr}
@@ -622,7 +622,7 @@ ${H?`<section id="how"><div class="wrap">
 ${SP.length?`<section id="specs" class="lt"><div class="wrap">
  <div class="top"><div><h2><span class="mask"><span>Характеристики</span></span></h2>${P.specLead?`<p class="lead rv d1"><span class="vx" data-vf="specLead">${P.specLead}</span></p>`:''}</div>
   ${P.tiles?`<div class="seg rv d2" role="group" aria-label="Вигляд"><i class="th"></i><button type="button" data-v="tiles" aria-pressed="true">Плитки</button><button type="button" data-v="list" aria-pressed="false">Список</button></div>`:''}</div>
- ${P.tiles?`<div class="view tiles on${P.tiles.length>6?' lim':''} ${P.grid||'gE uni'}" data-view="tiles"${P.ga?` style="--c:${P.ga[0].split(' ').length};--rw:${P.ga.length};--a:${P.ga.map(r=>`'${r}'`).join(' ')}"`:''}>${P.tiles.map((t,i)=>`<article class="tl${t.img?' im':' ic'}${t.f.length>5?' sm':t.f.length>3?' md':''} rv d${i%4}" style="grid-area:${t.id}">${t.img?`<img src="${img(t.img)}" alt="${t.t}" loading="lazy"${t.pos?` style="object-position:${t.pos}"`:''}>`:`<span class="i"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[t.ic]||''}</svg></span>`}<div class="tx"><b class="vx" data-vt="${i}">${t.f}${t.u?`<small>${t.u}</small>`:''}</b><h3>${t.t}</h3>${t.d?`<p>${t.d}</p>`:''}</div></article>`).join('')}${P.tiles.length>6?`<button type="button" class="more-sp">Усі характеристики (${P.tiles.length})</button>`:''}</div>`:''}
+ ${P.tiles?`<div class="view tiles on${P.tiles.length>8?' lim':''} ${P.grid||'gE uni'}" data-view="tiles"${P.ga?` style="--c:${P.ga[0].split(' ').length};--rw:${P.ga.length};--a:${P.ga.map(r=>`'${r}'`).join(' ')}"`:''}>${P.tiles.map((t,i)=>`<article class="tl${t.img?' im':' ic'}${t.f.length>5?' sm':t.f.length>3?' md':''} rv d${i%4}" style="grid-area:${t.id}">${t.img?`<img src="${img(t.img)}" alt="${t.t}" loading="lazy"${t.pos?` style="object-position:${t.pos}"`:''}>`:`<span class="i"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[t.ic]||''}</svg></span>`}<div class="tx"><b class="vx" data-vt="${i}">${t.f}${t.u?`<small>${t.u}</small>`:''}</b><h3>${t.t}</h3>${t.d?`<p>${t.d}</p>`:''}</div></article>`).join('')}${P.tiles.length>8?`<button type="button" class="more-sp">Усі характеристики (${P.tiles.length})</button>`:''}</div>`:''}
  <div class="view list${P.tiles?'':' on'}" data-view="list"><div class="lg" style="--n:${Math.ceil(SP.length/2)}">${SP.map((r,i)=>`<div class="lr"><span>${r[0]}</span><b class="vx" data-vs="${i}">${r[1]}</b></div>`).join('')}</div></div>
  ${P.access?`<p class="acc rv"><b>!</b>${P.access}</p>`:''}
 </div></section>`:''}
