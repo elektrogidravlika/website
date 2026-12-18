@@ -738,6 +738,8 @@ D = {
 'ЄДРПОУ і назва організації': 'Company registration number and name',
 'Зачекайте…': 'Please wait…',
 'Самовивіз': 'Pickup',
+'Підтвердити замовлення': 'Confirm order',
+'Оформити замовлення': 'Place order',
 # ---------- order screen ----------
 'замовлення прийнято': 'order received',
 'Дякуємо': 'Thank you',
