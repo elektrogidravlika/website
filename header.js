@@ -2,19 +2,21 @@
 (()=>{
 if(window.EG_HDR)return;
 /* /en/: load i18n.js first (English texts), then run this script again */
-if(/^\/en(\/|$)/.test(location.pathname)&&!window.EG_I18N){const me=document.currentScript&&document.currentScript.src;if(me){const b=me.replace(/[?#].*$/,'').replace(/[^/]*$/,'');
- let s=document.querySelector('script[data-eg-i18n]');if(!s){s=document.createElement('script');s.src=b+'i18n.js';s.dataset.egI18n='1';document.head.appendChild(s)}
+if(/^\/(en|fr)(\/|$)/.test(location.pathname)&&!window.EG_I18N){const me=document.currentScript&&document.currentScript.src;if(me){const b=me.replace(/[?#].*$/,'').replace(/[^/]*$/,'');
+ let s=document.querySelector('script[data-eg-i18n]');if(!s){s=document.createElement('script');s.src=b+(/^\/fr(\/|$)/.test(location.pathname)?'i18n-fr.js':'i18n.js');s.dataset.egI18n='1';document.head.appendChild(s)}
  const go=()=>{const r=document.createElement('script');r.src=me;document.head.appendChild(r)};s.addEventListener('load',go);s.addEventListener('error',go);return}}
 const BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 /* restyle of the Weblium cart popup (test mode inside cart.js) */
 if(BASE&&!window.__egCart){const c=document.createElement('script');c.src=BASE+'cart.js';c.async=true;document.head.appendChild(c)}
 /* menu items are sections of the home page; while the new home lives on /new its address is window.EG_HOME (change in one place when it moves to /) */
 const HOME=window.EG_HOME||'/';
-/* language switch UA / EN (English site = Weblium language version under /en/; texts by i18n.js). Shown on every page */
-const EN=/^\/en(\/|$)/.test(location.pathname);
-const LNG=true; /* EN live since 2026-12-18: switch shown to everyone */
-const ALT=()=>{const p=location.pathname;return (EN?(p.replace(/^\/en/,'')||'/'):'/en'+(p==='/'?'/':p))+location.search+location.hash};
-const lngHtml=()=>LNG?`<div class="lng" data-on="${EN?1:0}"><i></i>${EN?`<a href="${ALT()}" hreflang="uk" lang="uk">UA</a><b>EN</b>`:`<b>UA</b><a href="${ALT()}" hreflang="en" lang="en">EN</a>`}</div>`:'';
+/* language switch UA / EN / FR (EN, FR = Weblium language versions under /en/ and /fr/; texts by i18n.js / i18n-fr.js). Shown on every page */
+const LG=(location.pathname.match(/^\/(en|fr)(\/|$)/)||[])[1]||'uk';
+const EN=LG!=='uk';
+const LNG=true;
+const LGS=[['uk','UA'],['en','EN'],['fr','FR']];
+const ALT=c=>{const p=location.pathname.replace(/^\/(en|fr)(?=\/|$)/,'')||'/';return (c==='uk'?p:'/'+c+(p==='/'?'/':p))+location.search+location.hash};
+const lngHtml=()=>LNG?`<div class="lng" data-on="${LGS.findIndex(x=>x[0]===LG)}"><i></i>${LGS.map(([c,t],n)=>c===LG?`<b>${t}</b>`:`<a href="${ALT(c)}" hreflang="${c}" lang="${c}" data-i="${n}">${t}</a>`).join('')}</div>`:'';
 const NAV=[['Головна',HOME+'#hero'],['Каталог',HOME+'#line'],['Про нас',HOME+'#about'],['Доставка й гарантія',HOME+'#buy'],['Контакти',HOME+'#contact']];
 const IC={
  tg:'<path d="M21.5 3.6 2.9 10.8c-1.3.5-1.2 1.3-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.6ZM9.4 14l9.1-5.8-7.2 6.9-.3 3.2L9.4 14Z"/>',
@@ -59,9 +61,9 @@ nav a{opacity:.72;transition:opacity .2s}nav a:hover,nav a[aria-current=true]{op
 .lng a{opacity:.55}.lng a:hover{opacity:1}
 /* switch animation: the ring slides to the other language (and stretches a bit on the way), then the page changes (the new page shows it already in place) */
 .lng i{position:absolute;left:0;top:0;width:34px;height:30px;border:1px solid currentColor;border-radius:999px;box-sizing:border-box;pointer-events:none;transform:translateX(calc(var(--p)*36px));transition:transform .38s cubic-bezier(.65,0,.25,1)}
-.lng[data-on="0"]{--p:0}.lng[data-on="1"]{--p:1}
+.lng[data-on="0"]{--p:0}.lng[data-on="1"]{--p:1}.lng[data-on="2"]{--p:2}
 .lng.go i{animation:egLs .38s cubic-bezier(.65,0,.25,1)}
-@keyframes egLs{50%{width:52px;margin-left:calc((1 - var(--p))*-18px)}}
+@keyframes egLs{50%{width:calc(34px + var(--s,18px));margin-left:var(--ml,0)}}
 .lng.go b{opacity:.55}.lng.go a{opacity:1}
 @media(prefers-reduced-motion:reduce){.lng i{transition:none;animation:none!important}}
 @media(max-width:1000px){.lng{margin-left:auto}.lng+.tel{margin-left:10px}}
@@ -96,11 +98,12 @@ nav a{opacity:.72;transition:opacity .2s}nav a:hover,nav a[aria-current=true]{op
 </div>
 <div class="ab" aria-hidden="true"><a class="r" href="tel:+380676100194" tabindex="-1">${svg('ph')}Подзвонити</a><a class="g" href="https://t.me/+380676100194" target="_blank" rel="noopener" tabindex="-1">${svg('tg')}Telegram</a></div>`;
 const h=root.getElementById('h'),bg=root.querySelector('.bg');
-/* UA/EN click: slide the ring first, then go */
-(()=>{const l=root.querySelector('.lng');if(!l)return;const a=l.querySelector('a');
- a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();
-  l.dataset.on=l.dataset.on==='1'?'0':'1';l.classList.add('go');
-  setTimeout(()=>{location.href=a.href},matchMedia('(prefers-reduced-motion: reduce)').matches?0:340)})})();
+/* UA/EN/FR click: slide the ring first, then go */
+(()=>{const l=root.querySelector('.lng');if(!l)return;
+ l.querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();
+  const from=+l.dataset.on,to=+a.dataset.i;l.style.setProperty('--s',18*Math.abs(to-from)+'px');l.style.setProperty('--ml',to<from?-18*Math.abs(to-from)+'px':'0px');
+  l.dataset.on=to;l.classList.add('go');
+  setTimeout(()=>{location.href=a.href},matchMedia('(prefers-reduced-motion: reduce)').matches?0:340)}))})();
 /* logo hover: an electric discharge wave runs right to left across the logo (canvas, no deps), then repeats every ~3 s while hovered. Cold white/blue arcs (graphite on the light header). Mouse/pen + keyboard focus only; prefers-reduced-motion = a soft glow, no arcs */
 (()=>{const lg=root.querySelector('.logo');if(!lg)return;
  const rm=matchMedia('(prefers-reduced-motion: reduce)'),hv=matchMedia('(hover: hover)');
