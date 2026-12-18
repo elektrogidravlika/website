@@ -4,7 +4,8 @@
 const LOGO = new URL('logo-on-dark.png', import.meta.url).href;
 const CSS = `
 #buy .m3d .ar1,#buy .m3d .tp .ar0{display:none}
-#buy .m3d .pl .ar0{display:inline!important;stroke:#111;stroke-opacity:.3;stroke-width:1.3;stroke-linejoin:round}
+#buy .m3d .pl .ar0{display:inline!important;stroke:#3a3a38;stroke-opacity:.55;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#buy .m3d .pl .via circle{fill:#ECECE8;stroke:#3a3a38;stroke-opacity:.75;stroke-width:1.6}
 .eg-trk{position:absolute;left:0;top:0;transform-style:preserve-3d;pointer-events:none}
 .eg-trk i{position:absolute;display:block;opacity:var(--o,1)}
 .eg-trk .sh{background:rgba(0,0,0,.22);filter:blur(3px);border-radius:3px}`;
@@ -14,10 +15,9 @@ export default function start(w) {
   if (!tp) return;
   const pl = w.querySelector('svg.pl') || tp;
   const paths = [...pl.querySelectorAll('.ar0')];
-  /* road ends on the surface: the cities float above it, so mark their footprints (Kyiv = red hub) */
-  const pn = w.querySelector('svg.pn');
-  if (pn) pn.querySelectorAll('circle').forEach(c => { const kyiv = Math.abs(c.getAttribute('cx') - 465.6) < 1 && Math.abs(c.getAttribute('cy') - 169.1) < 1;
-    c.setAttribute('r', kyiv ? 5 : 2.8); c.setAttribute('opacity', kyiv ? 1 : 0.6); if (kyiv) c.setAttribute('fill', '#F3001B'); });
+  /* cities sit on the board, not floating above it (from this angle they looked off the map) */
+  tp.style.setProperty('--z', '1px');
+  const pn = w.querySelector('svg.pn'); if (pn) pn.style.display = 'none';
   if (!paths.length) return;
   /* roads, not flight arcs: a small tree. Cities are grouped by direction from Kyiv; each group shares
      a gently bending trunk that forks at a junction into smooth branches. Branches leave the junction
@@ -32,25 +32,44 @@ export default function start(w) {
     let da = c.a - g[0].a; while (da < 0) da += 2 * Math.PI;
     let step = c.a - g[g.length - 1].a; while (step < 0) step += 2 * Math.PI;
     if (step > 0.5 || da > 1.0 || g.length >= 5) groups.push([c]); else g.push(c); }
-  const f1 = v => v.toFixed(1);
-  groups.forEach((g, gi) => {
+  /* PCB look: every trace runs at 0/45/90 degrees with rounded corners; each group shares a trunk that
+     forks at a via; a branch tries both bend orders and keeps the one that crosses nothing already laid */
+  const f1 = v => v.toFixed(1), R8 = Math.PI / 4;
+  const snap = a => Math.round(a / R8) * R8;
+  const oct = (A, B, diagFirst) => { const dx = B.x - A.x, dy = B.y - A.y, m = Math.min(Math.abs(dx), Math.abs(dy));
+    const D = { x: Math.sign(dx) * m, y: Math.sign(dy) * m }, S = { x: dx - D.x, y: dy - D.y };
+    const f = diagFirst ? D : S; const M = { x: A.x + f.x, y: A.y + f.y };
+    return Math.hypot(M.x - A.x, M.y - A.y) < 1 || Math.hypot(B.x - M.x, B.y - M.y) < 1 ? [A, B] : [A, M, B]; };
+  const segs = [], X = (p, q, r, t) => { const d = (q.x - p.x) * (t.y - r.y) - (q.y - p.y) * (t.x - r.x); if (Math.abs(d) < 1e-9) return false;
+    const u = ((r.x - p.x) * (t.y - r.y) - (r.y - p.y) * (t.x - r.x)) / d, v = ((r.x - p.x) * (q.y - p.y) - (r.y - p.y) * (q.x - p.x)) / d;
+    return u > 0.02 && u < 0.98 && v > 0.02 && v < 0.98; };
+  const hits = pts => { let n = 0; for (let i = 1; i < pts.length; i++) for (const s of segs) if (X(pts[i - 1], pts[i], s[0], s[1])) n++; return n; };
+  const lay = pts => { for (let i = 1; i < pts.length; i++) segs.push([pts[i - 1], pts[i]]); };
+  /* polyline -> path with rounded corners (radius 7) so trucks turn smoothly */
+  const draw = pts => { let d = `M${f1(pts[0].x)} ${f1(pts[0].y)}`;
+    for (let i = 1; i < pts.length - 1; i++) { const p = pts[i - 1], c = pts[i], n = pts[i + 1];
+      const l1 = Math.hypot(c.x - p.x, c.y - p.y), l2 = Math.hypot(n.x - c.x, n.y - c.y), r = Math.min(7, l1 / 2, l2 / 2);
+      d += `L${f1(c.x - (c.x - p.x) / l1 * r)} ${f1(c.y - (c.y - p.y) / l1 * r)}Q${f1(c.x)} ${f1(c.y)} ${f1(c.x + (n.x - c.x) / l2 * r)} ${f1(c.y + (n.y - c.y) / l2 * r)}`; }
+    const z = pts[pts.length - 1]; return d + `L${f1(z.x)} ${f1(z.y)}`; };
+  const vias = [];
+  groups.forEach(g => {
     let sx = 0, sy = 0; g.forEach(c => { sx += Math.cos(c.a); sy += Math.sin(c.a); });
-    const ux = sx / Math.hypot(sx, sy), uy = sy / Math.hypot(sx, sy), px = -uy, py = ux, sgn = gi % 2 ? 1 : -1;
-    const dmin = Math.min(...g.map(c => c.d)), tl = g.length > 1 ? dmin * 0.5 : 0;
-    const J = { x: K.x + ux * tl, y: K.y + uy * tl }, bend = tl * 0.12 * sgn;
-    const trunk = tl ? `C${f1(K.x + ux * tl * 0.35 + px * bend)} ${f1(K.y + uy * tl * 0.35 + py * bend)} ${f1(J.x - ux * tl * 0.35 + px * bend)} ${f1(J.y - uy * tl * 0.35 + py * bend)} ${f1(J.x)} ${f1(J.y)}` : '';
-    g.forEach(c => {
-      const bx = c.x - J.x, by = c.y - J.y, bl = Math.hypot(bx, by), vx = bx / bl, vy = by / bl;
-      /* leave the junction along the trunk, arrive with a slight S so the road looks driven, not drawn */
-      const s2 = (tl ? 0.06 : 0.1) * bl * -sgn, wx = -vy, wy = vx;
-      const q1x = J.x + (tl ? ux : vx) * bl * 0.38, q1y = J.y + (tl ? uy : vy) * bl * 0.38;
-      const q2x = c.x - vx * bl * 0.32 + wx * s2, q2y = c.y - vy * bl * 0.32 + wy * s2;
-      c.p.setAttribute('d', `M${f1(K.x)} ${f1(K.y)}${trunk}C${f1(q1x)} ${f1(q1y)} ${f1(q2x)} ${f1(q2y)} ${f1(c.x)} ${f1(c.y)}`);
-    });
+    const ua = snap(Math.atan2(sy, sx)), dmin = Math.min(...g.map(c => c.d)), tl = g.length > 1 ? dmin * 0.45 : 0;
+    const J = { x: K.x + Math.cos(ua) * tl, y: K.y + Math.sin(ua) * tl }, trunk = tl ? [K, J] : [K];
+    if (tl) { lay(trunk); vias.push(J); }
+    g.forEach(c => { const C = { x: c.x, y: c.y };
+      const opts = [oct(J, C, true), oct(J, C, false)].map(r => ({ r, h: hits(r) }));
+      const best = opts[0].h <= opts[1].h ? opts[0].r : opts[1].r; lay(best);
+      const pts = tl ? [K].concat(best) : best;
+      c.p.setAttribute('d', draw(pts)); vias.push(C); });
   });
+  /* vias: pads where traces fork and where they land in a city */
+  const NS = 'http://www.w3.org/2000/svg', vg = document.createElementNS(NS, 'g'); vg.setAttribute('class', 'via');
+  vg.innerHTML = vias.map(v => `<circle cx="${f1(v.x)}" cy="${f1(v.y)}" r="3.6"/>`).join('') + `<circle cx="${K.x}" cy="${K.y}" r="6"/>`;
+  pl.appendChild(vg);
   const st = document.createElement('style'); st.textContent = CSS; (root.head || root).appendChild(st);
 
-  const Z = 0;                                    /* trucks drive on the map surface (cities float at 34px) */
+  const Z = 0;                                    /* trucks drive on the map surface (cities too) */
   const SPEED = 70;                               /* map units per second */
   const EVERY = (navigator.hardwareConcurrency || 8) <= 4 ? 1.1 : 0.6;   /* seconds between departures */
   const MAX = 9;
