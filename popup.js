@@ -36,6 +36,7 @@ sh.innerHTML=`<style>
 *{box-sizing:border-box;margin:0}
 .c{position:relative;width:100%;max-width:520px;margin:0 auto;padding:40px 40px 36px;background:#0A0A0A;border:1px solid #262626;border-radius:28px;color:#fff;font-family:'Geologica',system-ui,sans-serif;overflow:hidden;
  background-image:radial-gradient(120% 80% at 100% 0%,rgba(243,0,27,.16),transparent 55%)}
+.c:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#fff}
 .x{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:50%;border:1px solid #262626;background:#131313;color:#fff;cursor:pointer;display:grid;place-items:center;transition:.2s}
 .x:hover{background:#1C1C1C;border-color:#444}
 .x svg{width:14px;height:14px}
