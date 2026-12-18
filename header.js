@@ -32,7 +32,7 @@ root.innerHTML=`<style>
 .h.solid{background:rgba(12,12,12,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .h.lt{color:#111;background:rgba(236,236,232,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .w{max-width:1400px;margin:0 auto;padding:0 var(--hp,40px);display:flex;align-items:center;gap:28px;height:76px;box-sizing:border-box}
-.logo{display:block;height:34px}.logo img{height:34px;width:auto;display:block}.lc{display:none!important}.h.lt .lc{display:block!important}.h.lt .ld{display:none!important}
+.logo{display:block;height:34px;position:relative}.logo img{transition:filter .5s}.logo canvas{position:absolute;left:-16px;top:-16px;width:calc(100% + 32px);height:calc(100% + 32px);pointer-events:none}.logo.zap img{filter:brightness(1.12) drop-shadow(0 0 6px rgba(150,190,255,.4));transition:filter .15s}.h.lt .logo.zap img{filter:none}.logo img{height:34px;width:auto;display:block}.lc{display:none!important}.h.lt .lc{display:block!important}.h.lt .ld{display:none!important}
 nav{display:flex;gap:26px;margin-left:auto}
 a{color:inherit;text-decoration:none}
 nav a{opacity:.72;transition:opacity .2s}nav a:hover,nav a[aria-current=true]{opacity:1}
@@ -74,6 +74,53 @@ nav a{opacity:.72;transition:opacity .2s}nav a:hover,nav a[aria-current=true]{op
 </div>
 <div class="ab" aria-hidden="true"><a class="r" href="tel:+380676100194" tabindex="-1">${svg('ph')}Подзвонити</a><a class="g" href="https://t.me/+380676100194" target="_blank" rel="noopener" tabindex="-1">${svg('tg')}Telegram</a></div>`;
 const h=root.getElementById('h'),bg=root.querySelector('.bg');
+/* logo hover: an electric discharge wave runs right to left across the logo (canvas, no deps), then repeats every ~3 s while hovered. Cold white/blue arcs (graphite on the light header). Mouse/pen + keyboard focus only; prefers-reduced-motion = a soft glow, no arcs */
+(()=>{const lg=root.querySelector('.logo');if(!lg)return;
+ const rm=matchMedia('(prefers-reduced-motion: reduce)'),hv=matchMedia('(hover: hover)');
+ const cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');lg.appendChild(cv);const c=cv.getContext('2d');
+ const PAD=16,D=700,R=Math.random;let arcs=[],on=false,raf=0,wv=0,spawn=0,W=0,H=0,S=1,wl=0,hl=0;
+ function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=cv.offsetWidth;H=cv.offsetHeight;S=W?r.width/W*d:d;cv.width=Math.round(W*S);cv.height=Math.round(H*S);wl=W-2*PAD+6;hl=H-2*PAD+6}
+ /* point on the logo outline (3 px outside it) by distance along the perimeter (clockwise from top-left), with outward normal */
+ function at(t){const x0=PAD-3,y0=PAD-3,P=2*(wl+hl);t=((t%P)+P)%P;
+  if(t<wl)return[x0+t,y0,0,-1];t-=wl;if(t<hl)return[x0+wl,y0+t,1,0];t-=hl;if(t<wl)return[x0+wl-t,y0+hl,0,1];t-=wl;return[x0,y0+hl-t,-1,0]}
+ /* jagged path along the outline from a for len: random walk outwards, ends pinned; sometimes a short fork */
+ function arc(a,len,w,life){const n=Math.max(4,len/4|0),pts=[];let o=0;
+  for(let i=0;i<=n;i++){const e=i==0||i==n;o=e?0:Math.max(-1.5,Math.min(4.5,o+(R()-.45)*3.4));const[x,y,nx,ny]=at(a+len*i/n);pts.push([x+nx*o+(e?0:(R()-.5)*1.4),y+ny*o+(e?0:(R()-.5)*1.4)])}
+  const fk=[];if(R()<.3){const k=1+(R()*(n-2)|0),[x,y]=pts[k],[,,nx,ny]=at(a+len*k/n);let fx=x,fy=y;fk.push([x,y]);for(let j=0;j<2+R()*2;j++){fx+=nx*(1.5+R()*2)+(R()-.5)*3.5;fy+=ny*(1.5+R()*2)+(R()-.5)*3.5;fk.push([fx,fy])}}
+  arcs.push({pts,fk,life,b:performance.now(),w})}
+ /* lightning between two points: midpoint displacement, perpendicular jitter; sometimes a short fork */
+ function bolt(A,B,w,life,fork){let pts=[A,B],d=Math.hypot(B[0]-A[0],B[1]-A[1])*.28;
+  while(d>1.1){const n=[pts[0]];for(let i=1;i<pts.length;i++){const[a,b]=[pts[i-1],pts[i]],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,o=(R()-.5)*d;n.push([(a[0]+b[0])/2-dy/L*o,(a[1]+b[1])/2+dx/L*o],b)}pts=n;d*=.55}
+  const fk=[];if(fork&&R()<.45){const k=pts.length*(.25+R()*.5)|0;let[fx,fy]=pts[k];fk.push([fx,fy]);const dir=R()<.5?-1:1;for(let j=0;j<3+R()*3;j++){fx+=dir*(1.5+R()*2.5);fy+=(R()-.3)*3.5;fk.push([fx,fy])}}
+  arcs.push({pts,fk,life,b:performance.now(),w})}
+ const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+ const line=p=>{c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()};
+ function draw(now){c.setTransform(S,0,0,S,0,0);c.clearRect(0,0,W,H);
+  const lt=h.classList.contains('lt')&&!h.classList.contains('open');c.lineJoin=c.lineCap='round';
+  /* wave front: x along the logo, from the right edge to the left */
+  const q=(now-wv)/D,live=on&&q>=0&&q<=1,fx=wl*(1-ease(Math.min(1,Math.max(0,q))));
+  if(live){
+   if(now>=spawn){const x=PAD-3+fx,y0=PAD-3,y1=y0+hl;
+    /* main bolt across the logo at the front, top to bottom (slight slant towards the travel direction) */
+    bolt([x+(R()-.3)*8,y0-2-R()*3],[x-4-R()*10,y1+2+R()*3],1.15,110+R()*90,1);
+    /* short crackles over the face, trailing behind the front */
+    if(R()<.7){const yy=y0+R()*hl,l=10+R()*22;bolt([x+2,yy],[x+l,yy+(R()-.5)*14],.8,90+R()*90,0)}
+    if(q<.06||q>.94)bolt([x+(R()-.5)*4,y0-4],[x+(R()-.5)*4,y1+4],1.3,200,1);
+    spawn=now+30+R()*26}}
+  if(on&&q>1){wv=now+2300+R()*1100;}
+  if(on&&q>=0&&q<.05&&!lg.classList.contains('zap')){lg.classList.add('zap');setTimeout(()=>lg.classList.remove('zap'),D*.9)}
+  c.globalCompositeOperation=lt?'source-over':'lighter';
+  arcs=arcs.filter(z=>now-z.b<z.life);
+  for(const z of arcs){const k=1-(now-z.b)/z.life,f=k*(.55+.45*R());
+   c.shadowColor=lt?'rgba(70,95,135,'+(.6*f)+')':'rgba(120,170,255,'+(.95*f)+')';c.shadowBlur=lt?5:9;
+   c.strokeStyle=lt?'rgba(70,95,135,'+(.28*f)+')':'rgba(130,175,255,'+(.4*f)+')';c.lineWidth=z.w*3.2;line(z.pts);z.fk.length&&line(z.fk);
+   c.shadowBlur=0;c.strokeStyle=lt?'rgba(20,26,36,'+f+')':'rgba(240,247,255,'+f+')';c.lineWidth=z.w;line(z.pts);if(z.fk.length){c.lineWidth=z.w*.7;line(z.fk)}}
+  raf=on||arcs.length?requestAnimationFrame(draw):(c.clearRect(0,0,W,H),0)}
+ function start(){if(on)return;if(rm.matches){lg.classList.add('zap');return}on=true;size();wv=spawn=performance.now();if(!raf)raf=requestAnimationFrame(draw)}
+ function stop(){on=false;lg.classList.remove('zap')}
+ lg.addEventListener('pointerenter',e=>{if(e.pointerType!='touch'&&hv.matches)start()});lg.addEventListener('pointerleave',stop);
+ lg.addEventListener('focus',()=>{if(lg.matches(':focus-visible'))start()});lg.addEventListener('blur',stop);
+})();
 bg.addEventListener('click',()=>{const o=h.classList.toggle('open');bg.setAttribute('aria-expanded',o)});
 
 /* home block present -> transparent header over its screens; elsewhere solid + spacer */
