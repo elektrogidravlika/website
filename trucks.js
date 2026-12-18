@@ -3,7 +3,8 @@
    after it builds the 3D map (.m3d). Pauses while the section is off screen or the tab is hidden. */
 const LOGO = new URL('logo-on-dark.png', import.meta.url).href;
 const CSS = `
-#buy .m3d .ar1{display:none}
+#buy .m3d .ar1,#buy .m3d .tp .ar0{display:none}
+#buy .m3d .pl .ar0{display:inline!important;stroke:#111;stroke-opacity:.3;stroke-width:1.3;stroke-linejoin:round}
 .eg-trk{position:absolute;left:0;top:0;transform-style:preserve-3d;pointer-events:none}
 .eg-trk i{position:absolute;display:block;opacity:var(--o,1)}
 .eg-trk .sh{background:rgba(0,0,0,.22);filter:blur(3px);border-radius:3px}`;
@@ -11,11 +12,28 @@ const CSS = `
 export default function start(w) {
   const root = w.getRootNode(), tp = w.querySelector('svg.tp');
   if (!tp) return;
-  const paths = [...tp.querySelectorAll('.ar0')];
+  const pl = w.querySelector('svg.pl') || tp;
+  const paths = [...pl.querySelectorAll('.ar0')];
   if (!paths.length) return;
+  /* roads, not flight arcs: mostly straight with a little of the old bend, plus smooth winding
+     (a few sines, fixed per route so they never change), zero at both ends */
+  paths.forEach((p, i) => {
+    const L = p.getTotalLength(), A = p.getPointAtLength(0), B = p.getPointAtLength(L);
+    const dx = B.x - A.x, dy = B.y - A.y, D = Math.hypot(dx, dy) || 1, nx = -dy / D, ny = dx / D;
+    const r = n => { const x = Math.sin((i + 1) * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
+    const amp = Math.min(22, D * 0.07), ph = [r(1), r(2), r(3)].map(v => v * 6.283), fr = [2 + Math.floor(r(4) * 2), 4 + Math.floor(r(5) * 3), 8 + Math.floor(r(6) * 4)];
+    const N = Math.max(24, Math.round(D / 6)); let d = '';
+    for (let j = 0; j <= N; j++) {
+      const u = j / N, q = p.getPointAtLength(u * L), bx = A.x + dx * u, by = A.y + dy * u;
+      const env = Math.sin(Math.PI * u), off = amp * env * (Math.sin(fr[0] * Math.PI * u + ph[0]) * 0.6 + Math.sin(fr[1] * Math.PI * u + ph[1]) * 0.3 + Math.sin(fr[2] * Math.PI * u + ph[2]) * 0.12);
+      const x = bx + (q.x - bx) * 0.35 + nx * off, y = by + (q.y - by) * 0.35 + ny * off;
+      d += (j ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+    }
+    p.setAttribute('d', d);
+  });
   const st = document.createElement('style'); st.textContent = CSS; (root.head || root).appendChild(st);
 
-  const Z = 34;                                   /* height of the floating cities layer */
+  const Z = 0;                                    /* trucks drive on the map surface (cities float at 34px) */
   const SPEED = 70;                               /* map units per second */
   const EVERY = (navigator.hardwareConcurrency || 8) <= 4 ? 1.1 : 0.6;   /* seconds between departures */
   const MAX = 9;
@@ -36,7 +54,7 @@ export default function start(w) {
   function truck() {
     const e = document.createElement('div'); e.className = 'eg-trk';
     const W = 12, c0 = 3;                          /* width; body height above the road */
-    face(e, 42, 17, 'translate3d(1px,0,0)', '', '', 'sh');
+    face(e, 42, 17, 'translate3d(1px,0,0.4px)', '', '', 'sh');
     for (const x of [15, -9, -14.6]) for (const s of [1, -1]) wheel(e, x, s * (W / 2 - 0.5), 2.7);
     face(e, 36, W - 3, `translate3d(1px,0,${c0 - 0.4}px)`, '#050505');
     /* cargo box, logo on both sides */
