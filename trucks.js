@@ -38,10 +38,10 @@ export default function start(w) {
     ov.appendChild(e); t.style.display = 'none'; return { e, pr, x: +t.getAttribute('x'), y: +t.getAttribute('y'), fs: kyiv ? 24 : 22 }; });
   let lk = '';
   const placeLabels = force => { const rx = parseFloat(w.style.getPropertyValue('--rx')) || 50, rz = parseFloat(w.style.getPropertyValue('--rz')) || -9;
-    const key = rx.toFixed(2) + rz.toFixed(2) + w.clientWidth; if (!force && key === lk) return; lk = key; const g = geo(), m = mp.getBoundingClientRect();
+    const key = rx.toFixed(2) + rz.toFixed(2) + w.clientWidth + (root.host && root.host.style.zoom); if (!force && key === lk) return; lk = key; const g = geo(), m = mp.getBoundingClientRect(), Kz = parseFloat(root.host && root.host.style.zoom) || 1;  /* the block may be CSS-zoomed on wide screens */
     lbls.forEach(l => l.pr.style.transform = `translate3d(${(g.ox + l.x * g.s).toFixed(1)}px,${(g.oy + l.y * g.s).toFixed(1)}px,0)`);
     lbls.forEach(l => { const r = l.pr.getBoundingClientRect();
-      l.e.style.transform = `translate(${(r.left - m.left).toFixed(1)}px,${(r.top - m.top).toFixed(1)}px)`; l.e.style.fontSize = (l.fs * g.s * 0.95).toFixed(1) + 'px'; }); };
+      l.e.style.transform = `translate(${((r.left - m.left) / Kz).toFixed(1)}px,${((r.top - m.top) / Kz).toFixed(1)}px)`; l.e.style.fontSize = (l.fs * g.s * 0.95).toFixed(1) + 'px'; }); };
   if (!paths.length) return;
   /* roads, not flight arcs: a small tree. Cities are grouped by direction from Kyiv; each group shares
      a gently bending trunk that forks at a junction into smooth branches. Branches leave the junction
