@@ -33,7 +33,7 @@ html{scrollbar-gutter:stable!important}
 .egc hr{border-color:#262626!important}
 .egc .egc-t{font-family:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif!important;font-weight:800!important;font-size:46px!important;line-height:.95!important;text-transform:uppercase!important;letter-spacing:0!important;color:#fff!important}
 .egc .egc-l{font-family:'JetBrains Mono',monospace!important;font-weight:400!important;font-size:12px!important;text-transform:lowercase!important;letter-spacing:0!important;color:#9E9E9A!important}
-.egc .egc-sum,.egc .egc-sum *{font-family:'Geologica',system-ui,sans-serif!important;font-weight:500!important;font-size:22px!important;font-variant-numeric:tabular-nums;color:#fff!important}
+.egc .egc-sum,.egc .egc-sum *{white-space:nowrap!important;font-family:'Geologica',system-ui,sans-serif!important;font-weight:500!important;font-size:22px!important;font-variant-numeric:tabular-nums;color:#fff!important}
 .egc .egc-pr{font-weight:500!important;font-variant-numeric:tabular-nums;color:#fff!important}
 .egc .egc-nm{font-weight:500!important;font-size:16px!important;color:#fff!important}
 .egc label,.egc .egc-fl{color:#9E9E9A!important;font-size:14px!important;font-weight:400!important}
@@ -194,8 +194,8 @@ function tag(){
  if(panel!==ov)T(ov,'egc-ov');T(panel,'egc');
  panel.querySelectorAll('*').forEach(e=>{
   const t=own(e);
-  if(t==='Кошик'||/^(shopping )?cart$/i.test(t))T(e,'egc-t');
-  else if(/^(Продукти|Залиште замовлення|Доставка|Оплата|Спосіб доставки|Спосіб оплати|Контактні дані|Products|Place your order|Delivery|Payment|Delivery method|Payment method|Contact details|Produits|Passez votre commande|Livraison|Paiement|Mode de livraison|Mode de paiement|Coordonnées)$/i.test(t)&&!e.closest('.w-form__label')){T(e,'egc-l')}
+  if(t==='Кошик'||/^(shopping )?cart$|^(votre )?panier$/i.test(t))T(e,'egc-t');
+  else if(/^(Продукти|Залиште замовлення|Доставка|Оплата|Спосіб доставки|Спосіб оплати|Контактні дані|Products|Place your order|Delivery|Payment|Delivery method|Payment method|Contact details|Place an order|Produits|Passez votre commande|Passer la commande|Passer une commande|Passez une commande|Livraison|Paiement|Mode de livraison|Mode de paiement|Coordonnées)$/i.test(t)&&!e.closest('.w-form__label')){T(e,'egc-l')}
   else if(/Сума замовлення|Order total|Total de la commande/i.test(t))T(e,'egc-sum');
   else if(/^\*$/.test(t))T(e,'egc-req');
   else if(/^[\d\s.,]+\s*(грн|₴|UAH)$/.test(t))T(e,'egc-pr');
@@ -221,7 +221,7 @@ function tag(){
  panel.querySelectorAll('.egc-prow button,.egc-prow [role=button]').forEach(b=>{if(!b.classList.contains('egc-go')&&!b.closest('.egc-qty'))T(b,'egc-del')});
  if(!panel.__egIn){panel.__egIn=1;let d=0;const seen=new Set();
   panel.querySelectorAll('.egc-t,.egc-l,.egc-prow,.egc-sum,input:not([type=number]),textarea,.egc-go').forEach(e=>{let el=e.matches('input,textarea')?e.parentElement:e;if(seen.has(el))return;seen.add(el);el.style.setProperty('--d',d++);T(el,'egc-in')})}
- {const sm=panel.querySelector('.egc-sum');if(sm&&!panel.querySelector('.egc-trust')){const t=document.createElement('div');t.className='egc-trust';t.innerHTML=EN?TT('<span>гарантія 36 місяців</span><span>доставка по Україні</span><span>менеджер підтвердить замовлення</span>'):'<span>гарантія 36 місяців</span><span>доставка по Україні</span><span>менеджер підтвердить замовлення</span>';const lb=[...panel.querySelectorAll('.egc-l')].find(e=>/залиш|оформ|контакт|contact|place your order|coordonn|passez votre commande/i.test(e.textContent));if(lb)lb.before(t);else{let a=sm;while(a.parentElement&&a.parentElement!==panel&&a.parentElement.children.length===1)a=a.parentElement;a.after(t)}}}
+ {const sm=panel.querySelector('.egc-sum');if(sm&&!panel.querySelector('.egc-trust')){const t=document.createElement('div');t.className='egc-trust';t.innerHTML=EN?TT('<span>гарантія 36 місяців</span><span>доставка по Україні</span><span>менеджер підтвердить замовлення</span>'):'<span>гарантія 36 місяців</span><span>доставка по Україні</span><span>менеджер підтвердить замовлення</span>';const lb=[...panel.querySelectorAll('.egc-l')].find(e=>/залиш|оформ|контакт|contact|place (an|your) order|coordonn|pass(er|ez) (la|votre|une) commande/i.test(e.textContent));if(lb)lb.before(t);else{let a=sm;while(a.parentElement&&a.parentElement!==panel&&a.parentElement.children.length===1)a=a.parentElement;a.after(t)}}}
  segs(panel);
  const sum=panel.querySelector('.egc-sum');if(sum){const v=sum.textContent;if(sum.__v&&sum.__v!==v){sum.classList.remove('egc-pulse');void sum.offsetWidth;sum.classList.add('egc-pulse')}sum.__v=v}
  panel.querySelectorAll('input[type=number]').forEach(i=>{let p=i.parentElement;
