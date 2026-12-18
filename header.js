@@ -6,6 +6,12 @@ const BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^/
 if(BASE&&!window.__egCart){const c=document.createElement('script');c.src=BASE+'cart.js';c.async=true;document.head.appendChild(c)}
 /* menu items are sections of the home page; while the new home lives on /new its address is window.EG_HOME (change in one place when it moves to /) */
 const HOME=window.EG_HOME||'/';
+/* language switch UA / EN (English site = Weblium language version under /en/; texts by i18n.js). Shown on /en/ pages,
+   and on Ukrainian pages once window.EG_EN_LIVE is set (or in test mode ?egtest) */
+const EN=/^\/en(\/|$)/.test(location.pathname);
+const LNG=EN||window.EG_EN_LIVE||(()=>{try{return /[?&]egtest(?!=0)/.test(location.search)||!!localStorage.getItem('egtest')}catch(e){return false}})();
+const ALT=()=>{const p=location.pathname;return (EN?(p.replace(/^\/en/,'')||'/'):'/en'+(p==='/'?'/':p))+location.search+location.hash};
+const lngHtml=()=>LNG?`<div class="lng">${EN?`<a href="${ALT()}" hreflang="uk" lang="uk">UA</a><b>EN</b>`:`<b>UA</b><a href="${ALT()}" hreflang="en" lang="en">EN</a>`}</div>`:'';
 const NAV=[['Головна',HOME+'#hero'],['Каталог',HOME+'#line'],['Про нас',HOME+'#about'],['Доставка й гарантія',HOME+'#buy'],['Контакти',HOME+'#contact']];
 const IC={
  tg:'<path d="M21.5 3.6 2.9 10.8c-1.3.5-1.2 1.3-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.6ZM9.4 14l9.1-5.8-7.2 6.9-.3 3.2L9.4 14Z"/>',
@@ -44,6 +50,10 @@ nav a{opacity:.72;transition:opacity .2s}nav a:hover,nav a[aria-current=true]{op
 .bg i:before,.bg i:after{content:"";position:absolute;left:0}.bg i:before{top:-5px}.bg i:after{top:5px}
 .h.open .bg i{background:transparent}.h.open .bg i:before{transform:translateY(5px) rotate(45deg)}.h.open .bg i:after{transform:translateY(-5px) rotate(-45deg)}
 .mm{display:none}
+.lng{display:flex;align-items:center;gap:2px;margin-left:18px;font:500 12px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em}
+.lng b,.lng a{display:grid;place-items:center;min-width:34px;height:30px;border-radius:999px;color:inherit;text-decoration:none;font-weight:500}
+.lng b{border:1px solid currentColor}.lng a{opacity:.55;transition:opacity .2s}.lng a:hover{opacity:1}
+@media(max-width:1000px){.lng{margin-left:auto}.lng+.tel{margin-left:10px}}
 .tel{display:none;margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid currentColor;place-items:center}
 @media(max-width:1000px){.tel{display:grid}.tel+.bg{margin-left:10px}}
 /* phones: bottom action bar (home and other pages; product pages have their own «Купити» bar) */
@@ -67,6 +77,7 @@ nav a{opacity:.72;transition:opacity .2s}nav a:hover,nav a[aria-current=true]{op
  <a class="logo" href="${HOME}" aria-label="Електрогідравліка, головна"><img class="ld" src="${BASE}logo-on-dark.png" alt="EG Електрогідравліка"><img class="lc" src="${BASE}logo-color.png" alt="EG Електрогідравліка"></a>
  <nav aria-label="Головне меню">${NAV.map(([t,u])=>`<a href="${u}">${t}</a>`).join('')}</nav>
  <div class="ic">${LINKS.map(([k,u,t])=>`<a href="${u}" aria-label="${t}" title="${t}">${svg(k)}</a>`).join('')}</div>
+ ${lngHtml()}
  <a class="tel" href="tel:+380676100194" aria-label="Подзвонити">${svg('ph')}</a>
  <button class="bg" aria-label="Меню" aria-expanded="false"><i></i></button>
 </div>
