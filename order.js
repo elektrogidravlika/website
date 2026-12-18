@@ -4,7 +4,7 @@
 (()=>{
 if(window.__egOrder)return;window.__egOrder=1;
 const BASE=(document.currentScript&&document.currentScript.src||'https://elektrogidravlika.github.io/website/order.js').replace(/[^/]*$/,'').replace(/\?.*$/,'');
-const HOME=window.EG_HOME||'/new';
+const HOME=window.EG_HOME||'/';
 const PIMG=window.EG_PIMG||[];
 window.EG_HDR_OVERLAY=0;
 if(!window.EG_HDR&&!document.querySelector('script[src*="header.js"]')){const h=document.createElement('script');h.src=BASE+'header.js';document.head.appendChild(h)}

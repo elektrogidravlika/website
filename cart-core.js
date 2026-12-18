@@ -9,7 +9,7 @@ const BASE=(document.currentScript&&document.currentScript.src||'https://elektro
 /* our product shots instead of Weblium thumbnails (name -> file) */
 const PIMG=[[/ВИХОР[\s-]*MINI|ВИХОР[\s-]*МІНІ/i,'p-mini.webp','Компактна машинка підривна'],[/ВИХОР/i,'p-vykhor.webp','Машинка підривна'],[/СЕНСОР[\s-]*2/i,'p-s2.webp','Вимірювач опору мережі'],[/СЕНСОР[\s-]*1М/i,'p-s1m.webp'],[/СЕНСОР[\s-]*1Д/i,'c-s1d.webp'],[/СЕНСОР[\s-]*1В/i,'p-s1v.webp','Вимірювач напруги'],[/КРАТОС/i,'p-kratos.webp','Грозозахисний пристрій'],[/ЦЕРБЕР/i,'p-cerber.webp','Комутуючий пристрій'],[/ПЕТД/i,'p-petd.webp','Котушка'],[/КАЙРОС/i,'p-kairos.webp'],[/ВСМ/i,'p-vsm.webp']];
 let test=false;try{const m=location.search.match(/[?&]egtest(=0)?/);if(m)localStorage.setItem('egtest',m[1]?'':'1');test=!!localStorage.getItem('egtest')}catch(e){}
-const LIVE=window.EG_CART_LIVE||false;
+const LIVE=window.EG_CART_LIVE!==false;
 if(!LIVE&&!test)return;
 window.EG_PIMG=PIMG;
 /* order confirmation page (/shop/order/<id>): our own screen */
