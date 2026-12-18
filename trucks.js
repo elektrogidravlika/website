@@ -5,7 +5,7 @@ const LOGO = new URL('logo-on-dark.png', import.meta.url).href;
 const CSS = `
 #buy .m3d .ar1{display:none}
 .eg-trk{position:absolute;left:0;top:0;transform-style:preserve-3d;pointer-events:none}
-.eg-trk i{position:absolute;display:block}
+.eg-trk i{position:absolute;display:block;opacity:var(--o,1)}
 .eg-trk .sh{background:rgba(0,0,0,.22);filter:blur(3px);border-radius:3px}`;
 
 export default function start(w) {
@@ -75,8 +75,12 @@ export default function start(w) {
       if (u >= 1) { v.el.remove(); live.splice(i, 1); continue; }
       const d = u * v.L, a = v.p.getPointAtLength(d), b = v.p.getPointAtLength(Math.min(v.L, d + 2)), a0 = v.p.getPointAtLength(Math.max(0, d - 2));
       const ang = Math.atan2(b.y - a0.y, b.x - a0.x) * 180 / Math.PI;
-      v.el.style.transform = `translate3d(${(g.ox + a.x * g.s).toFixed(1)}px,${(g.oy + a.y * g.s).toFixed(1)}px,${Z}px) rotateZ(${ang.toFixed(1)}deg) scale3d(${k},${k},${k})`;
-      v.el.style.opacity = Math.min(1, u / 0.08, (1 - u) / 0.08).toFixed(2);
+      /* arrive/leave: grow out of the city point and shrink into it. Opacity goes on the faces (--o),
+         never on the truck itself: opacity on a preserve-3d group flattens it into a flat card. */
+      const f = Math.min(1, u / 0.1, (1 - u) / 0.1), e = 1 - Math.pow(1 - f, 3), kk = k * (0.15 + 0.85 * e);
+      v.el.style.transform = `translate3d(${(g.ox + a.x * g.s).toFixed(1)}px,${(g.oy + a.y * g.s).toFixed(1)}px,${Z}px) rotateZ(${ang.toFixed(1)}deg) scale3d(${kk.toFixed(3)},${kk.toFixed(3)},${kk.toFixed(3)})`;
+      const o = Math.min(1, f * 2.5);
+      if (v.o !== o) { v.el.style.setProperty('--o', o.toFixed(2)); v.o = o; }
     }
   }
   for (let i = 0; i < 40; i++) step(0.1);        /* the map is already busy when the section opens */
