@@ -176,7 +176,7 @@ $$('.dv a[data-pick],.fpv a[data-pick]').forEach(a=>{const p=P.find(x=>x.n==a.da
   sv.classList.add('pl');w.appendChild(sv);
   const tp=sv.cloneNode(true);tp.classList.remove('pl');tp.classList.add('tp');tp.removeAttribute('role');tp.setAttribute('aria-hidden','true');tp.style.setProperty('--z','34px');
   w.appendChild(tp);
-  import(BASE+'trucks.js?v=7e23a580').then(m=>m.default(w)).catch(e=>console.warn('EG trucks',e));
+  import(BASE+'trucks.js?v=91bb0fa6').then(m=>m.default(w)).catch(e=>console.warn('EG trucks',e));
   /* pins: thin lines from the plate up to each floating city dot */
   const pins=mk('pn',0,'');pins.classList.add('pn');
   let pz='';tp.querySelectorAll('.ct,.kd').forEach(c=>{const x=c.getAttribute('cx'),y=c.getAttribute('cy');if(x)pz+=`<circle cx="${x}" cy="${y}" r="2.2" fill="#111" opacity=".35"/>`});
