@@ -148,9 +148,9 @@ sec,section{display:block;position:relative}
 
 /* HERO */
 #hero{min-height:100vh;min-height:100svh;display:flex;align-items:stretch;background:#0A0A0A}
-#hero .shot{position:absolute;top:0;right:0;width:58%;height:100%;overflow:hidden;view-transition-name:eg-product-photo}
+#hero .shot{position:absolute;top:0;right:max(0px,calc((100% - 1400px)/2 - 120px));width:min(58%,130vh);height:100%;overflow:hidden;view-transition-name:eg-product-photo}
 #hero .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;scale:var(--hs,1);-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(0deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(0deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
-#hero .shot.full img{-webkit-mask-image:none;mask-image:none}
+#hero .shot.full img{-webkit-mask-image:none;mask-image:none}:host(.uw) #hero .shot.full img{-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}
 #hero .shot::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0A0A0A 0%,rgba(10,10,10,.6) 14%,rgba(10,10,10,0) 34%),linear-gradient(0deg,#0A0A0A 0%,rgba(10,10,10,0) 22%)}
 .eg:not(.arr) #hero .shot img{opacity:0;transform:scale(1.06);transition:opacity 1.2s var(--out),transform 1.8s var(--out)}
 .eg.go #hero .shot img{opacity:1;transform:none}
@@ -647,7 +647,7 @@ ${rel.length?`<section id="rel" class="lt"><div class="wrap">
 <div class="toast" role="status"></div>`;
 /* wide screens: zoom the whole block like the home page (design 1536x860), vw/vh rewritten to unzoomed units */
 {const st=root.querySelector('style');st.textContent=st.textContent.replace(/(\d*\.?\d+)(s|d)?v([wh])\b/g,(m,n,_,a)=>`calc(${n}*var(--u${a}))`);
- const zk=()=>{const K=matchMedia('(pointer: coarse)').matches?1:(window.EG_K?EG_K():Math.max(1,Math.min(2.2,innerWidth/1536,innerHeight/860)));host.style.zoom=K===1?'':K;host.style.setProperty('--uw',innerWidth/K/100+'px');host.style.setProperty('--uh',innerHeight/K/100+'px');host.style.setProperty('--K',K)};
+ const zk=()=>{const K=matchMedia('(pointer: coarse)').matches?1:(window.EG_K?EG_K():Math.max(1,Math.min(2.2,innerWidth/1536,innerHeight/860)));host.style.zoom=K===1?'':K;host.style.setProperty('--uw',innerWidth/K/100+'px');host.style.setProperty('--uh',innerHeight/K/100+'px');host.style.setProperty('--K',K);host.classList.toggle('uw',innerWidth/K>1640)};
  zk();addEventListener('resize',zk)}
 
 const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];

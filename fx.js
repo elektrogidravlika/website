@@ -25,7 +25,8 @@ document.addEventListener('click',e=>{
  e.preventDefault();
  const r=im.getBoundingClientRect(),W=innerWidth,H=innerHeight;
   /* must match product.js hero .shot (header floats over it): right 58% x full height on desktop, square full width on narrow */
- const T=W>900?{x:W*.42,y:0,w:W*.58,h:H}:{x:0,y:0,w:W,h:W};
+ const K=matchMedia('(pointer: coarse)').matches?1:(window.EG_K?EG_K():Math.max(1,Math.min(2.2,W/1536,H/860))),w=Math.min(W/K*.58,H/K*1.3)*K,rt=Math.max(0,(W/K-1400)/2-120)*K;
+ const T=W>900?{x:W-rt-w,y:0,w:w,h:H}:{x:0,y:0,w:W,h:W};
  cover=document.createElement('div');
  cover.style.cssText='position:fixed;inset:0;z-index:2147483646;background:#0A0A0A;opacity:0;pointer-events:all';
  const cl=document.createElement('div');
