@@ -7,13 +7,16 @@
 if(window.__egCartCore)return;window.__egCartCore=1;
 const BASE=(document.currentScript&&document.currentScript.src||'https://elektrogidravlika.github.io/website/cart.js').replace(/[^/]*$/,'');
 /* our product shots instead of Weblium thumbnails (name -> file) */
-const PIMG=[[/ВИХОР[\s-]*MINI|ВИХОР[\s-]*МІНІ/i,'p-mini.webp','Компактна машинка підривна'],[/ВИХОР/i,'p-vykhor.webp','Машинка підривна'],[/СЕНСОР[\s-]*2/i,'p-s2.webp','Вимірювач опору мережі'],[/СЕНСОР[\s-]*1М/i,'p-s1m.webp'],[/СЕНСОР[\s-]*1Д/i,'c-s1d.webp'],[/СЕНСОР[\s-]*1В/i,'p-s1v.webp','Вимірювач напруги'],[/КРАТОС/i,'p-kratos.webp','Грозозахисний пристрій'],[/ЦЕРБЕР/i,'p-cerber.webp','Комутуючий пристрій'],[/ПЕТД/i,'p-petd.webp','Котушка'],[/КАЙРОС/i,'p-kairos.webp'],[/ВСМ/i,'p-vsm.webp']];
+/* English site (/en/, Weblium language version): Weblium shows its cart in English (terms set in Weblium «Мультимовність»),
+   product names are Latin (VYKHOR…); our own words come from i18n.js via EG_T */
+const EN=window.EG_LANG==='en';const TT=k=>EN&&window.EG_T?window.EG_T(k):k;
+const PIMG=[[/ВИХОР[\s-]*MINI|ВИХОР[\s-]*МІНІ|VYKHOR[\s-]*MINI/i,'p-mini.webp',TT('Компактна машинка підривна')],[/ВИХОР|VYKHOR/i,'p-vykhor.webp',TT('Машинка підривна')],[/СЕНСОР[\s-]*2|SENSOR[\s-]*2/i,'p-s2.webp',TT('Вимірювач опору мережі')],[/СЕНСОР[\s-]*1М|SENSOR[\s-]*1M/i,'p-s1m.webp'],[/СЕНСОР[\s-]*1Д|SENSOR[\s-]*1D/i,'c-s1d.webp'],[/СЕНСОР[\s-]*1В|SENSOR[\s-]*1V/i,'p-s1v.webp',TT('Вимірювач напруги')],[/КРАТОС|KRATOS/i,'p-kratos.webp',TT('Грозозахисний пристрій')],[/ЦЕРБЕР|CERBERUS/i,'p-cerber.webp',TT('Комутуючий пристрій')],[/ПЕТД|PETD/i,'p-petd.webp',TT('Котушка')],[/КАЙРОС|KAIROS/i,'p-kairos.webp'],[/ВСМ|VSM/i,'p-vsm.webp']];
 let test=false;try{const m=location.search.match(/[?&]egtest(=0)?/);if(m)localStorage.setItem('egtest',m[1]?'':'1');test=!!localStorage.getItem('egtest')}catch(e){}
 const LIVE=window.EG_CART_LIVE!==false;
 if(!LIVE&&!test)return;
 window.EG_PIMG=PIMG;
 /* order confirmation page (/shop/order/<id>): our own screen */
-if(/^\/shop\/order\//.test(location.pathname)&&!window.__egOrder){const o=document.createElement('script');o.src=BASE+'order.js?v='+((document.currentScript&&document.currentScript.src.match(/v=(\w+)/)||[])[1]||Date.now());document.head.appendChild(o)}
+if(/^(\/en)?\/shop\/order\//.test(location.pathname)&&!window.__egOrder){const o=document.createElement('script');o.src=BASE+'order.js?v='+((document.currentScript&&document.currentScript.src.match(/v=(\w+)/)||[])[1]||Date.now());document.head.appendChild(o)}
 
 /* hide the empty embed block that loaded us (only if it holds nothing visible) */
 
@@ -184,22 +187,22 @@ function skel2(){const ov=document.querySelector('.egc-ov')||(document.querySele
   const m=cs.backgroundColor.match(/[\d.]+/g)||[];const lum=m.length>=3?(+m[0]+ +m[1]+ +m[2])/3:0,al=m.length>3?+m[3]:1;
   if((al>.3&&lum>150)||/gradient/.test(cs.backgroundImage))e.classList.add('egc-sk')})}
 function tag(){
- const x=document.evaluate("//*[contains(normalize-space(text()),'Сума замовлення')]",document.body,null,9,null).singleNodeValue;
+ const x=document.evaluate("//*[contains(normalize-space(text()),'Сума замовлення') or contains(normalize-space(text()),'Order total')]",document.body,null,9,null).singleNodeValue;
  if(!x)return;
  const f=findPanel(x);if(!f)return;
  const {ov,panel}=f;
  if(panel!==ov)T(ov,'egc-ov');T(panel,'egc');
  panel.querySelectorAll('*').forEach(e=>{
   const t=own(e);
-  if(t==='Кошик')T(e,'egc-t');
-  else if(/^(Продукти|Залиште замовлення|Доставка|Оплата|Спосіб доставки|Спосіб оплати|Контактні дані)$/i.test(t)&&!e.closest('.w-form__label')){T(e,'egc-l')}
-  else if(/Сума замовлення/.test(t))T(e,'egc-sum');
+  if(t==='Кошик'||/^(shopping )?cart$/i.test(t))T(e,'egc-t');
+  else if(/^(Продукти|Залиште замовлення|Доставка|Оплата|Спосіб доставки|Спосіб оплати|Контактні дані|Products|Place your order|Delivery|Payment|Delivery method|Payment method|Contact details)$/i.test(t)&&!e.closest('.w-form__label')){T(e,'egc-l')}
+  else if(/Сума замовлення|Order total/i.test(t))T(e,'egc-sum');
   else if(/^\*$/.test(t))T(e,'egc-req');
-  else if(/^[\d\s.,]+\s*(грн|₴)$/.test(t))T(e,'egc-pr');
+  else if(/^[\d\s.,]+\s*(грн|₴|UAH)$/.test(t))T(e,'egc-pr');
  });
  panel.querySelectorAll('button,[role=button],input[type=submit],a').forEach(b=>{
   const t=(b.textContent||b.value||'').trim();
-  if(/оформ|замов|підтверд|відправ|надіслати|купити/i.test(t)&&!b.parentElement.closest('.egc-go')){T(b,'egc-go');let w=b.parentElement;for(let i=0;i<2&&w&&w!==panel;i++,w=w.parentElement)T(w,'egc-gw')}
+  if(/оформ|замов|підтверд|відправ|надіслати|купити|order|checkout|confirm|send|submit|buy/i.test(t)&&!b.parentElement.closest('.egc-go')){T(b,'egc-go');let w=b.parentElement;for(let i=0;i<2&&w&&w!==panel;i++,w=w.parentElement)T(w,'egc-gw')}
  });
  if(getComputedStyle(panel).position==='static')panel.style.position='relative';
  if(!ov.querySelector('.egc-x')){const pr=panel.getBoundingClientRect();let best=null,bd=1e9;
@@ -208,7 +211,7 @@ function tag(){
    if(getComputedStyle(e).cursor!=='pointer'&&!e.matches('button,[role=button]'))return;const d=dx+dy;if(d<bd-4||(Math.abs(d-bd)<=4&&best&&e.contains(best))){bd=d;best=e}});
   if(best){if(best.tagName==='svg'||best.tagName==='SVG'){best=best.parentElement}if(getComputedStyle(best).position==='static')best.style.position='relative';T(best,'egc-x');T(best,'egc-xin')}}
  const pw=panel.getBoundingClientRect().width;
- panel.querySelectorAll('input[type=number]').forEach(inp=>{let r=inp.parentElement;for(let i=0;i<7&&r&&r!==panel;i++,r=r.parentElement){if(r.querySelectorAll('input[type=number]').length>1)break;if(/(грн|₴)/.test(r.textContent)&&(r.querySelector('a[href*="/shop/"]')||(r.getBoundingClientRect().width>pw*.6&&/[А-ЯІЇЄ]/.test(r.textContent.replace(/грн/g,''))))){T(r,'egc-prow');break}}});
+ panel.querySelectorAll('input[type=number]').forEach(inp=>{let r=inp.parentElement;for(let i=0;i<7&&r&&r!==panel;i++,r=r.parentElement){if(r.querySelectorAll('input[type=number]').length>1)break;if(/(грн|₴|UAH)/.test(r.textContent)&&(r.querySelector('a[href*="/shop/"]')||(r.getBoundingClientRect().width>pw*.6&&(EN?/[A-Z]/:/[А-ЯІЇЄ]/).test(r.textContent.replace(/грн|UAH/g,''))))){T(r,'egc-prow');break}}});
  /* a row holds exactly one quantity input: a wrapper around several rows (tagged while a row was still loading) is not a row, and a name link is never a caption */
  panel.querySelectorAll('.egc-prow').forEach(r=>{if(r.querySelectorAll('input[type=number]').length>1)r.classList.remove('egc-prow')});
  panel.querySelectorAll('.egc-opt').forEach(e=>{if(e.matches('a[href*="/shop/"]')||e.querySelector('a[href*="/shop/"]'))e.classList.remove('egc-opt')});
@@ -218,7 +221,7 @@ function tag(){
  panel.querySelectorAll('.egc-prow button,.egc-prow [role=button]').forEach(b=>{if(!b.classList.contains('egc-go')&&!b.closest('.egc-qty'))T(b,'egc-del')});
  if(!panel.__egIn){panel.__egIn=1;let d=0;const seen=new Set();
   panel.querySelectorAll('.egc-t,.egc-l,.egc-prow,.egc-sum,input:not([type=number]),textarea,.egc-go').forEach(e=>{let el=e.matches('input,textarea')?e.parentElement:e;if(seen.has(el))return;seen.add(el);el.style.setProperty('--d',d++);T(el,'egc-in')})}
- {const sm=panel.querySelector('.egc-sum');if(sm&&!panel.querySelector('.egc-trust')){const t=document.createElement('div');t.className='egc-trust';t.innerHTML='<span>гарантія 36 місяців</span><span>доставка по Україні</span><span>менеджер підтвердить замовлення</span>';const lb=[...panel.querySelectorAll('.egc-l')].find(e=>/залиш|оформ|контакт/i.test(e.textContent));if(lb)lb.before(t);else{let a=sm;while(a.parentElement&&a.parentElement!==panel&&a.parentElement.children.length===1)a=a.parentElement;a.after(t)}}}
+ {const sm=panel.querySelector('.egc-sum');if(sm&&!panel.querySelector('.egc-trust')){const t=document.createElement('div');t.className='egc-trust';t.innerHTML=EN?'<span>36-month warranty</span><span>delivery within Ukraine, other countries on request</span><span>a manager will confirm your order</span>':'<span>гарантія 36 місяців</span><span>доставка по Україні</span><span>менеджер підтвердить замовлення</span>';const lb=[...panel.querySelectorAll('.egc-l')].find(e=>/залиш|оформ|контакт|contact|place your order/i.test(e.textContent));if(lb)lb.before(t);else{let a=sm;while(a.parentElement&&a.parentElement!==panel&&a.parentElement.children.length===1)a=a.parentElement;a.after(t)}}}
  segs(panel);
  const sum=panel.querySelector('.egc-sum');if(sum){const v=sum.textContent;if(sum.__v&&sum.__v!==v){sum.classList.remove('egc-pulse');void sum.offsetWidth;sum.classList.add('egc-pulse')}sum.__v=v}
  panel.querySelectorAll('input[type=number]').forEach(i=>{let p=i.parentElement;
@@ -237,12 +240,12 @@ function tag(){
   p.addEventListener('click',e=>{if(!e.isTrusted||e.target===i)return;const r=p.getBoundingClientRect();if(e.clientX<r.left+40){e.preventDefault();e.stopPropagation();step(-1)}else if(e.clientX>r.right-40){e.preventDefault();e.stopPropagation();step(1)}},true);
   p.addEventListener('mousemove',e=>{const r=p.getBoundingClientRect();p.classList.toggle('egc-hl',e.clientX<r.left+40);p.classList.toggle('egc-hr',e.clientX>r.right-40)});
   p.addEventListener('mouseleave',()=>p.classList.remove('egc-hl','egc-hr'))});
- panel.querySelectorAll('.egc-prow').forEach(r=>{let best=null;const cand=[];r.querySelectorAll('*').forEach(e=>{const t=own(e);if(!t||!/[А-ЯІЇЄҐа-яіїєґ]/.test(t)||e.closest('.egc-qty')||e.classList.contains('egc-pr')||/^[\d\s.,]+\s*(грн|₴)?$/.test(t))return;cand.push(e);if(!best||t.length>own(best).length)best=e});
+ panel.querySelectorAll('.egc-prow').forEach(r=>{let best=null;const cand=[];r.querySelectorAll('*').forEach(e=>{const t=own(e);if(!t||!(EN?/[A-Za-z]{2}/:/[А-ЯІЇЄҐа-яіїєґ]/).test(t)||e.closest('.egc-qty')||e.classList.contains('egc-pr')||/^[\d\s.,]+\s*(грн|₴)?$/.test(t))return;cand.push(e);if(!best||t.length>own(best).length)best=e});
   /* the product name is the link to its page; other texts in the row (e.g. chosen options) go under it as a caption */
   {const ln=[...r.querySelectorAll('a[href*="/shop/"]')].find(a=>own(a));if(ln)best=ln}
   if(best){const op=cand.filter(e=>e!==best&&!e.contains(best)&&!best.contains(e)).map(e=>{T(e,'egc-opt');return own(e)}).join(' · ');const v=op?op+'\n':'';if(best.dataset.ego!==v)best.dataset.ego=v}
-  if(best){const t=own(best);if(best.__t!==t||best.dataset.egn==null){best.__t=t;const m=t.match(/^(.*?)\s*\(([^)]+)\)\s*$/);const nm=(m?m[1]:t).replace(/[«»"]/g,'').trim();best.dataset.egn=nm;best.dataset.egc=m?'арт. '+m[2]:'';const h0=PIMG.find(x=>x[0].test(nm));best.dataset.egk=h0&&h0[2]?h0[2].toLowerCase()+'\n':'';}T(best,'egc-nm');
-   {const pr=r.querySelector('.egc-pr'),qi=r.querySelector('input[type=number]');if(pr&&qi){const n=parseInt(qi.value)||1,tot=parseInt(own(pr).replace(/\D/g,''))||0;const u=n>1&&tot?Math.round(tot/n).toLocaleString('uk-UA').replace(/\u00a0/g,' ')+' грн × '+n:'';if(pr.dataset.egu!==u)pr.dataset.egu=u}}
+  if(best){const t=own(best);if(best.__t!==t||best.dataset.egn==null){best.__t=t;const m=t.match(/^(.*?)\s*\(([^)]+)\)\s*$/);const nm=(m?m[1]:t).replace(/[«»"]/g,'').trim();best.dataset.egn=nm;best.dataset.egc=m?TT('арт.')+' '+m[2]:'';const h0=PIMG.find(x=>x[0].test(nm));best.dataset.egk=h0&&h0[2]?h0[2].toLowerCase()+'\n':'';}T(best,'egc-nm');
+   {const pr=r.querySelector('.egc-pr'),qi=r.querySelector('input[type=number]');if(pr&&qi){const n=parseInt(qi.value)||1,tot=parseInt(own(pr).replace(/\D/g,''))||0;const u=n>1&&tot?Math.round(tot/n).toLocaleString('uk-UA').replace(/\u00a0/g,' ')+(EN?' UAH × ':' грн × ')+n:'';if(pr.dataset.egu!==u)pr.dataset.egu=u}}
    const hit=PIMG.find(x=>x[0].test(best.dataset.egn||''));const im=r.querySelector('img')||r.__img,th=r.querySelector('.egc-th');if(hit&&im&&!im.src.endsWith(hit[1])){im.removeAttribute('srcset');im.removeAttribute('sizes');im.src=BASE+hit[1];im.classList.add('egc-mine')}if(hit&&th&&!th.style.backgroundImage.includes(hit[1]))th.style.setProperty('background-image','url('+BASE+hit[1]+')','important')}});
 }
 function segs(panel){
@@ -262,7 +265,7 @@ function segs(panel){
     let it=[...dd.children].find(x=>(x.textContent||'').trim()===v);if(!it){inp.click();await new Promise(r=>setTimeout(r,200));it=[...dd.children].find(x=>(x.textContent||'').trim()===v)}
     if(it)it.click();
     /* «Організація»: ЄДРПОУ goes into the comment (Daniel's choice), so say so in its placeholder */
-    {const ta=panel.querySelector('textarea');if(ta){if(ta.dataset.egPh==null)ta.dataset.egPh=ta.placeholder;ta.placeholder=/організац/i.test(v)?'ЄДРПОУ і назва організації':ta.dataset.egPh}}
+    {const ta=panel.querySelector('textarea');if(ta){if(ta.dataset.egPh==null)ta.dataset.egPh=ta.placeholder;ta.placeholder=/організац|organi[sz]ation|company/i.test(v)?TT('ЄДРПОУ і назва організації'):ta.dataset.egPh}}
     setTimeout(()=>sg.querySelectorAll('.egc-sb').forEach(x=>x.setAttribute('aria-pressed',x.textContent===cur())),120)})}
   sg.querySelectorAll('.egc-sb').forEach(x=>{const on=String(x.textContent===cur());if(x.getAttribute('aria-pressed')!==on)x.setAttribute('aria-pressed',on)})})}
 let fab=null;
@@ -281,16 +284,16 @@ function tagFab(){
 function chkFab(){
  const b=[...fab.querySelectorAll('*')].find(e=>/^\d+$/.test(own(e)));if(b){T(b,'egc-badge');const v=own(b);if(fab.__v&&fab.__v!==v){fab.classList.remove('egc-bump');void fab.offsetWidth;fab.classList.add('egc-bump')}fab.__v=v}}
 /* Weblium shows English "Waiting" on the submit button while the order is sent */
-function ukr(){document.querySelectorAll('.egc').forEach(r=>{const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/^\s*waiting\.{0,3}\s*$/i.test(n.data))n.data='Зачекайте…'})}
+function ukr(){document.querySelectorAll('.egc').forEach(r=>{const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/^\s*waiting\.{0,3}\s*$/i.test(n.data))n.data=TT('Зачекайте…')})}
 /* while the cart rows are still loading (no quantity input yet) keep everything under the «Продукти» label hidden: Weblium's grey skeleton never shows. Gives up after 4 s. */
-function hold(){document.querySelectorAll('.egc').forEach(panel=>{const t=[...panel.querySelectorAll('.egc-l')].find(e=>/^Продукти$/i.test(own(e)));if(!t)return;
+function hold(){document.querySelectorAll('.egc').forEach(panel=>{const t=[...panel.querySelectorAll('.egc-l')].find(e=>/^(Продукти|Products)$/i.test(own(e)));if(!t)return;
  const has=!!panel.querySelector('input[type=number]');if(has)panel.__t0=0;else if(!panel.__t0){panel.__t0=Date.now();setTimeout(run,4100)}
  const h=!has&&Date.now()-panel.__t0<4000;panel.classList.toggle('egc-wait',h);{let cur=t,stop=false;for(let lv=0;lv<5&&cur&&cur!==panel&&!stop;lv++,cur=cur.parentElement){for(let x=cur.nextElementSibling;x;x=x.nextElementSibling){if(x.matches('.egc-trust,form')||x.querySelector('.egc-trust,form')){stop=true;break}x.classList.toggle('egc-hold',h)}}}})}
 /* cart form: keep what the customer typed while the cart is closed/reopened (and across pages in this tab); cleared on the order confirmation page */
 const FK='egcf';
 const fget=()=>{try{return JSON.parse(sessionStorage.getItem(FK)||'{}')}catch(e){return {}}};
 const fset=(k,v)=>{try{const o=fget();if(v)o[k]=v;else delete o[k];sessionStorage.setItem(FK,JSON.stringify(o))}catch(e){}};
-if(/^\/shop\/order\//.test(location.pathname))try{sessionStorage.removeItem(FK)}catch(e){}
+if(/^(\/en)?\/shop\/order\//.test(location.pathname))try{sessionStorage.removeItem(FK)}catch(e){}
 const fkey=el=>{const f=el.closest('.w-form__field');const l=f&&f.querySelector('.w-form__label');return l?(l.textContent||'').replace(/\*/g,'').replace(/\s+/g,' ').trim():''};
 document.addEventListener('input',e=>{const el=e.target;if(!el.matches||!el.matches('.egc form input,.egc form textarea')||el.matches('.js-product-option-input,[type=checkbox],[type=radio]'))return;const k=fkey(el);if(k)fset(k,el.value)},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.egc-sb');if(b&&e.isTrusted){const sg=b.closest('.egc-seg');fset('sel:'+(sg?fkey(sg):''),b.textContent)}},true);
@@ -299,7 +302,7 @@ function forms(){const sv=fget();if(!Object.keys(sv).length)return;
  document.querySelectorAll('.egc form input,.egc form textarea').forEach(el=>{if(el.__egr||el.matches('.js-product-option-input,[type=checkbox],[type=radio],[type=hidden]'))return;const k=fkey(el);if(!k)return;el.__egr=1;if(sv[k]&&!el.value&&document.activeElement!==el)setv(el,sv[k])});
  document.querySelectorAll('.egc .egc-seg').forEach(sg=>{if(sg.__egr)return;sg.__egr=1;const v=sv['sel:'+fkey(sg)];if(!v)return;const b=[...sg.querySelectorAll('.egc-sb')].find(x=>x.textContent===v);if(b&&b.getAttribute('aria-pressed')!=='true')b.click()})}
 /* phone: Ukrainian format, fixed «+38 0» start, shaped as +38 0XX XXX XX XX */
-const isPhone=el=>/^телефон/i.test(fkey(el));
+const isPhone=el=>/^(телефон|phone)/i.test(fkey(el));
 let phBusy=false;
 const phFmt=v=>{let d=String(v).replace(/\D/g,'');if(d.startsWith('380'))d=d;else if(d.startsWith('80'))d='3'+d;else if(d.startsWith('38'))d='380'+d.slice(2);else if(d.startsWith('0'))d='38'+d;else d='380'+d;d=d.slice(0,12);
  const r=d.slice(2);return '+38 '+r.slice(0,3)+(r.length>3?' '+r.slice(3,6):'')+(r.length>6?' '+r.slice(6,8):'')+(r.length>8?' '+r.slice(8,10):'')};
@@ -309,16 +312,16 @@ if(window.EG_PHONE_FMT)document.addEventListener('focusout',e=>{const el=e.targe
 if(window.EG_PHONE_FMT)document.addEventListener('input',e=>{const el=e.target;if(phBusy||!el.matches||!el.matches('.egc form input')||!isPhone(el))return;phSet(el,phFmt(el.value))},true);
 if(window.EG_PHONE_FMT)document.addEventListener('keydown',e=>{const el=e.target;if(el.matches&&el.matches('.egc form input')&&isPhone(el)&&(e.key==='Backspace'||e.key==='Delete')&&el.value.replace(/\D/g,'').length<=3)e.preventDefault()},true);
 /* pickup chosen in a delivery switch: the address field is not needed. Weblium still wants it filled, so we put «Самовивіз» in it and hide it. */
-function pickup(){document.querySelectorAll('.egc .egc-seg').forEach(sg=>{const on=sg.querySelector('.egc-sb[aria-pressed="true"]');const pick=!!on&&/самовивіз/i.test(on.textContent);
- const fld=[...document.querySelectorAll('.egc form .w-form__field')].find(f=>/адрес/i.test((f.querySelector('.w-form__label')||{}).textContent||''));if(!fld||!sg.querySelector('.egc-sb')||![...sg.querySelectorAll('.egc-sb')].some(b=>/самовивіз/i.test(b.textContent)))return;
+function pickup(){document.querySelectorAll('.egc .egc-seg').forEach(sg=>{const on=sg.querySelector('.egc-sb[aria-pressed="true"]');const pick=!!on&&/самовивіз|pick-?up/i.test(on.textContent);
+ const fld=[...document.querySelectorAll('.egc form .w-form__field')].find(f=>/адрес|address/i.test((f.querySelector('.w-form__label')||{}).textContent||''));if(!fld||!sg.querySelector('.egc-sb')||![...sg.querySelectorAll('.egc-sb')].some(b=>/самовивіз|pick-?up/i.test(b.textContent)))return;
  const inp=fld.querySelector('input,textarea');if(!inp)return;
- if(pick){if(inp.value!=='Самовивіз')phSet2(inp,'Самовивіз');fld.style.display='none';fld.__egPick=1}
- else if(fld.__egPick){fld.__egPick=0;fld.style.display='';if(inp.value==='Самовивіз')phSet2(inp,'')}})}
+ if(pick){if(inp.value!==TT('Самовивіз'))phSet2(inp,TT('Самовивіз'));fld.style.display='none';fld.__egPick=1}
+ else if(fld.__egPick){fld.__egPick=0;fld.style.display='';if(inp.value===TT('Самовивіз'))phSet2(inp,'')}})}
 const phSet2=(el,v)=>{const proto=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};
 /* debug: in the console type  copy(egDump())  with the cart open, then paste the result into the chat */
 window.egDump=(root)=>{const p=root||document.querySelector('.egc');if(!p)return 'no cart';const f=e=>{const t=[...e.childNodes].filter(n=>n.nodeType==3).map(n=>n.textContent.trim()).join(' ').slice(0,40);const c=typeof e.className=='string'?e.className:'';const d=[...e.attributes].filter(a=>/^data-eg|^href$|^style$/.test(a.name)).map(a=>' '+a.name+'="'+a.value.replace(/\n/g,'|').slice(0,80)+'"').join('');let bg='';if(!e.children.length&&!t){const cs=getComputedStyle(e);bg=' bg="'+cs.backgroundColor+' '+cs.backgroundImage.slice(0,40)+' anim='+cs.animationName+' '+Math.round(e.getBoundingClientRect().width)+'x'+Math.round(e.getBoundingClientRect().height)+'"'}return '<'+e.tagName.toLowerCase()+(c?' c="'+c+'"':'')+d+bg+'>'+t+[...e.children].filter(x=>!/^(SCRIPT|STYLE|TEMPLATE|PATH)$/i.test(x.tagName)).map(f).join('')+'</>'};return f(p)};
 /* the cart skeleton lasts a moment: keep a dump of it in window.__egSkel for debugging (copy(__egSkel)) */
-function skelSnap(){document.querySelectorAll('.egc').forEach(panel=>{if(panel.querySelector('input[type=number]')){window.__egSkelOn=0;return}if(![...panel.querySelectorAll('.egc-l')].some(e=>/^Продукти$/i.test(own(e))))return;if(!window.__egSkelOn){window.__egSkelOn=1;const ovv=panel.closest('.egc-ov')||panel.parentElement;window.__egSkel=window.egDump(ovv);setTimeout(()=>{window.__egSkel2=window.egDump(ovv)},150)}})}
+function skelSnap(){document.querySelectorAll('.egc').forEach(panel=>{if(panel.querySelector('input[type=number]')){window.__egSkelOn=0;return}if(![...panel.querySelectorAll('.egc-l')].some(e=>/^(Продукти|Products)$/i.test(own(e))))return;if(!window.__egSkelOn){window.__egSkelOn=1;const ovv=panel.closest('.egc-ov')||panel.parentElement;window.__egSkel=window.egDump(ovv);setTimeout(()=>{window.__egSkel2=window.egDump(ovv)},150)}})}
 let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{tag()}catch(e){}try{tagFab()}catch(e){}try{ukr()}catch(e){}try{document.querySelectorAll('.egc').forEach(skel)}catch(e){}try{hold()}catch(e){}try{skel2()}catch(e){}try{forms()}catch(e){}try{skelSnap()}catch(e){}try{pickup()}catch(e){}})};
 /* Weblium re-renders rows and resets their class attribute (our tags vanish, name/photo look broken until something else changes): watch class changes too */
 new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-pressed']});

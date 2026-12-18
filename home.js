@@ -16,7 +16,7 @@ async function egAdd(b){
  const wr=window.__webpack_require__;let S;try{S=wr&&wr('../client/editor-next/src/components/block-components/ecommerce/shopping-cart-next-view/cart-store.js').default}catch(e){}
  if(!S||!S.add){location.href=SHOP+slug;return}
  b.classList.add('busy');b.textContent='Додаємо…';
- try{const h=await fetch('/shop/'+slug,{credentials:'same-origin'}).then(r=>r.text());const a=h.indexOf('window.__APP_DATA__ = ')+22;
+ try{const h=await fetch((window.EG_LANG==='en'?'/en':'')+'/shop/'+slug,{credentials:'same-origin'}).then(r=>r.text());const a=h.indexOf('window.__APP_DATA__ = ')+22;
   const p=JSON.parse(h.slice(a,h.indexOf('</script>',a)).trim().replace(/;\s*$/,'')).product;
   if(b.dataset.var){const v=(p.variants||[]).find(x=>(x.values||[]).some(o=>o.value==b.dataset.var));if(v)p.variant=v}
   const vid=p.variant.slug_id;

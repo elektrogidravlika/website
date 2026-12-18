@@ -2,6 +2,9 @@
    Embed code inside the pop-up:  <div id="eg-popup"></div><script src="https://elektrogidravlika.github.io/website/popup.js"></script>
    Text lives in T below: edit it here, not in Weblium. */
 (()=>{
+/* /en/: load i18n.js (translates the shadow root), then run again */
+if(/^\/en(\/|$)/.test(location.pathname)&&!window.EG_I18N){const me=document.currentScript&&document.currentScript.src;if(me){const s=document.createElement('script');s.src=me.replace(/[?#].*$/,'').replace(/[^/]*$/,'')+'i18n.js';
+ s.onload=s.onerror=()=>{const r=document.createElement('script');r.src=me;document.head.appendChild(r)};document.head.appendChild(s);return}}
 const T={
  tag:'Увага',
  t1:'Затримки',t2:'доставки',
