@@ -128,7 +128,8 @@ html{scrollbar-gutter:stable!important}
 .egc .egc-trust span::before{content:"";width:6px;height:6px;border-radius:50%;background:#F3001B;box-shadow:0 0 8px rgba(243,0,27,.7)}
 .egc .egc-prow img{width:76px!important;height:76px!important;min-width:76px;object-fit:cover!important;border-radius:16px!important;background:#1C1C1C!important;border:1px solid #2A2A2A!important;box-sizing:border-box}
 .egc .egc-nm{font-size:0!important;line-height:0!important;color:transparent!important}
-.egc .egc-nm::before{content:attr(data-egn);display:block;font:800 40px/0.95 'Sofia Sans Extra Condensed','Arial Narrow',sans-serif!important;text-transform:uppercase;color:#fff}
+.egc .egc-nm[data-egl]::before{font-size:28px!important;line-height:1!important}
+.egc .egc-nm::before{white-space:normal!important;overflow-wrap:anywhere;content:attr(data-egn);display:block;font:800 40px/0.95 'Sofia Sans Extra Condensed','Arial Narrow',sans-serif!important;text-transform:uppercase;color:#fff}
 .egc .egc-opt{display:none!important}
 .egc .egc-nm::after{content:attr(data-egk) attr(data-ego) attr(data-egc);white-space:pre-wrap!important;white-space:pre;display:block;margin-top:10px;font:400 12px/1.6 'JetBrains Mono',monospace!important;color:#7A7A76}
 /* quantity: − 1 + pill, native arrows hidden (still used under the hood) */
@@ -244,7 +245,7 @@ function tag(){
   /* the product name is the link to its page; other texts in the row (e.g. chosen options) go under it as a caption */
   {const ln=[...r.querySelectorAll('a[href*="/shop/"]')].find(a=>own(a));if(ln)best=ln}
   if(best){const op=cand.filter(e=>e!==best&&!e.contains(best)&&!best.contains(e)).map(e=>{T(e,'egc-opt');return own(e)}).join(' · ');const v=op?op+'\n':'';if(best.dataset.ego!==v)best.dataset.ego=v}
-  if(best){const t=own(best);if(best.__t!==t||best.dataset.egn==null){best.__t=t;const m=t.match(/^(.*?)\s*\(([^)]+)\)\s*$/);const nm=(m?m[1]:t).replace(/[«»"]/g,'').trim();best.dataset.egn=nm;best.dataset.egc=m?TT('арт.')+' '+m[2]:'';const h0=PIMG.find(x=>x[0].test(nm));best.dataset.egk=h0&&h0[2]?h0[2].toLowerCase()+'\n':'';}T(best,'egc-nm');
+  if(best){const t=own(best);if(best.__t!==t||best.dataset.egn==null){best.__t=t;const m=t.match(/^(.*?)\s*\(([^)]+)\)\s*$/);const nm=(m?m[1]:t).replace(/[«»"]/g,'').trim();best.dataset.egn=nm;if(nm.length>14)best.dataset.egl='1';else delete best.dataset.egl;best.dataset.egc=m?TT('арт.')+' '+m[2]:'';const h0=PIMG.find(x=>x[0].test(nm));best.dataset.egk=h0&&h0[2]?h0[2].toLowerCase()+'\n':'';}T(best,'egc-nm');
    {const pr=r.querySelector('.egc-pr'),qi=r.querySelector('input[type=number]');if(pr&&qi){const n=parseInt(qi.value)||1,tot=parseInt(own(pr).replace(/\D/g,''))||0;const u=n>1&&tot?Math.round(tot/n).toLocaleString('uk-UA').replace(/\u00a0/g,' ')+(EN?' UAH × ':' грн × ')+n:'';if(pr.dataset.egu!==u)pr.dataset.egu=u}}
    const hit=PIMG.find(x=>x[0].test(best.dataset.egn||''));const im=r.querySelector('img')||r.__img,th=r.querySelector('.egc-th');if(hit&&im&&!im.src.endsWith(hit[1])){im.removeAttribute('srcset');im.removeAttribute('sizes');im.src=BASE+hit[1];im.classList.add('egc-mine')}if(hit&&th&&!th.style.backgroundImage.includes(hit[1]))th.style.setProperty('background-image','url('+BASE+hit[1]+')','important')}});
 }
