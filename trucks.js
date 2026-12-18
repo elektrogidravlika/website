@@ -10,6 +10,12 @@ const CSS = `
 #buy .m3d .pl .via circle{fill:#ECECE8;stroke:#3a3a38;stroke-opacity:.75;stroke-width:1.6}
 .eg-trk{position:absolute;left:0;top:0;transform-style:preserve-3d;pointer-events:none}
 .eg-trk i{position:absolute;display:block;opacity:var(--o,1)}
+.eg-lbls{position:absolute;inset:0;pointer-events:none}
+.eg-pr{position:absolute;left:0;top:0;width:0;height:0}
+.eg-lbl{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.eg-lbl span{position:absolute;left:0;bottom:0;white-space:nowrap;font-family:var(--bd);font-weight:500;color:#111;line-height:1;
+ text-shadow:0 0 2px #ECECE8,0 0 3px #ECECE8,1px 1px 0 #ECECE8,-1px -1px 0 #ECECE8,1px -1px 0 #ECECE8,-1px 1px 0 #ECECE8}
+.eg-lbl.k span{font-weight:600;color:#F3001B}
 .eg-trk .sh{background:rgba(0,0,0,.22);filter:blur(3px);border-radius:3px}`;
 
 export default function start(w) {
@@ -20,6 +26,22 @@ export default function start(w) {
   /* cities sit on the board, not floating above it (from this angle they looked off the map) */
   tp.style.setProperty('--z', '1px');
   const pn = w.querySelector('svg.pn'); if (pn) pn.style.display = 'none';
+  /* city names always face the viewer: a zero-size probe sits on the city point inside the 3D map,
+     and a flat label in a normal overlay follows the probe's projected screen position (so it can't
+     sink into the tilted board, and stays upright whatever the mouse tilt) */
+  const mp = w.parentNode, ov = document.createElement('div'); ov.className = 'eg-lbls'; mp.appendChild(ov);
+  const lbls = [...tp.querySelectorAll('text')].map(t => {
+    const an = t.getAttribute('text-anchor') || 'start', kyiv = t.classList.contains('kt');
+    const pr = document.createElement('i'); pr.className = 'eg-pr'; w.appendChild(pr);
+    const e = document.createElement('div'); e.className = 'eg-lbl' + (kyiv ? ' k' : '');
+    e.innerHTML = `<span style="transform:translate(${an === 'end' ? -100 : an === 'middle' ? -50 : 0}%,20%)">${t.textContent}</span>`;
+    ov.appendChild(e); t.style.display = 'none'; return { e, pr, x: +t.getAttribute('x'), y: +t.getAttribute('y'), fs: kyiv ? 24 : 22 }; });
+  let lk = '';
+  const placeLabels = force => { const rx = parseFloat(w.style.getPropertyValue('--rx')) || 50, rz = parseFloat(w.style.getPropertyValue('--rz')) || -9;
+    const key = rx.toFixed(2) + rz.toFixed(2) + w.clientWidth; if (!force && key === lk) return; lk = key; const g = geo(), m = mp.getBoundingClientRect();
+    lbls.forEach(l => l.pr.style.transform = `translate3d(${(g.ox + l.x * g.s).toFixed(1)}px,${(g.oy + l.y * g.s).toFixed(1)}px,0)`);
+    lbls.forEach(l => { const r = l.pr.getBoundingClientRect();
+      l.e.style.transform = `translate(${(r.left - m.left).toFixed(1)}px,${(r.top - m.top).toFixed(1)}px)`; l.e.style.fontSize = (l.fs * g.s * 0.95).toFixed(1) + 'px'; }); };
   if (!paths.length) return;
   /* roads, not flight arcs: a small tree. Cities are grouped by direction from Kyiv; each group shares
      a gently bending trunk that forks at a junction into smooth branches. Branches leave the junction
@@ -178,7 +200,7 @@ export default function start(w) {
     w.appendChild(el); live.push({ p, L, el, t0: t, dur: L / SPEED });
   }
   function step(dt) {
-    t += dt;
+    t += dt; placeLabels();
     if (t >= next) { spawn(); next = t + EVERY; }
     const g = geo(), k = Math.max(0.55, g.s) * 1.3;
     for (let i = live.length - 1; i >= 0; i--) {
@@ -194,6 +216,7 @@ export default function start(w) {
       if (v.o !== o) { v.el.style.setProperty('--o', o.toFixed(2)); v.o = o; }
     }
   }
+  placeLabels(true); addEventListener('resize', () => placeLabels(true));
   for (let i = 0; i < 40; i++) step(0.1);        /* the map is already busy when the section opens */
 
   let on = false, raf = 0, last = 0;
