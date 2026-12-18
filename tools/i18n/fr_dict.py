@@ -374,7 +374,7 @@ F = {
 'Mains charger': 'Chargeur secteur',
 'Car charger': 'Chargeur voiture',
 'Charging cable': 'Câble de charge',
-'Pouch: Cordura 1000D, MOLLE mount, cable pocket': 'Étui : Cordura 1000D, fixation MOLLE, poche pour le câble',
+'Pouch: Cordura 1000D, MOLLE mount': 'Étui : Cordura 1000D, fixation MOLLE',
 'Operating documentation': "Documentation d'exploitation",
 'Supplied in a cardboard box or a plastic transport case, depending on the configuration.': 'Livré dans une boîte en carton ou une mallette de transport en plastique, selon la configuration.',
 'TU U 27.9-30847608-007:2020': 'TU U 27.9-30847608-007:2020',
@@ -745,4 +745,5 @@ F = {
 FU = {
     'Затримки': 'Retards de',
     'доставки': 'livraison',
+    'робіт': 'de minage',  # as live since #43
 }

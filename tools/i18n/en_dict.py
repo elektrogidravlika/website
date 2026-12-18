@@ -394,7 +394,7 @@ D = {
 'Мережевий зарядний пристрій': 'Mains charger',
 'Автомобільний зарядний пристрій': 'Car charger',
 'Зарядний кабель': 'Charging cable',
-'Чохол: cordura 1000D, кріплення MOLLE, кишеня для кабелю': 'Pouch: Cordura 1000D, MOLLE mount, cable pocket',
+'Чохол: cordura 1000D, кріплення MOLLE': 'Pouch: Cordura 1000D, MOLLE mount',
 'Експлуатаційна документація': 'Operating documentation',
 'Постачається в картонній коробці або в пластиковій транспортувальній валізі, залежно від комплектації.': 'Supplied in a cardboard box or a plastic transport case, depending on the configuration.',
 'ТУ У 27.9-30847608-007:2020': 'TU U 27.9-30847608-007:2020',
