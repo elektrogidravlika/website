@@ -27,7 +27,7 @@ D = {
 'Машинка підривна ВИХОР і вимірювач опору СЕНСОР-2 у темній студії': 'VYKHOR blasting machine and SENSOR-2 resistance meter in a dark studio',
 'Сучасна техніка': 'Modern equipment',
 'для підривних': 'for blasting',
-'робіт.': 'operations.',
+'робіт': 'operations',
 'Машинки підривні, вимірювачі опору, детектори потенціалу та грозозахисні пристрої. Розробляємо й виробляємо в Україні з 2000 року.':
     'Blasting machines, resistance meters, potential detectors and surge/lightning protection devices. Designed and manufactured in Ukraine since 2000.',
 'Каталог приладів <span class="ar">→</span>': 'Product catalogue <span class="ar">→</span>',
