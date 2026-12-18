@@ -36,9 +36,6 @@ sh.innerHTML=`<style>
 *{box-sizing:border-box;margin:0}
 .c{position:relative;width:100%;max-width:520px;margin:0 auto;padding:40px 40px 36px;background:#fff;border:1px solid #fff;border-radius:28px;color:#0A0A0A;font-family:'Geologica',system-ui,sans-serif;overflow:hidden;
  background-image:radial-gradient(120% 80% at 100% 0%,rgba(243,0,27,.09),transparent 55%)}
-.x{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:50%;border:1px solid #CFCFC9;background:#ECECE8;color:#0A0A0A;cursor:pointer;display:grid;place-items:center;transition:.2s}
-.x:hover{background:#E0E0DB;border-color:#9E9E9A}
-.x svg{width:14px;height:14px}
 .tag{display:inline-flex;align-items:center;gap:9px;height:30px;padding:0 14px 0 12px;border-radius:99px;background:#ECECE8;border:1px solid #CFCFC9;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#5A5A57}
 .tag i{width:8px;height:8px;border-radius:50%;background:#F3001B;box-shadow:0 0 0 0 rgba(243,0,27,.6);animation:p 1.8s infinite}
 @keyframes p{70%{box-shadow:0 0 0 9px rgba(243,0,27,0)}100%{box-shadow:0 0 0 0 rgba(243,0,27,0)}}
@@ -51,11 +48,10 @@ p.th{margin-top:12px;color:#0A0A0A;font-weight:500}
 .b:hover{background:#C80016}
 .b span{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center}
 .b svg{width:16px;height:16px}
-@media(max-width:560px){.c{padding:32px 24px 28px;border-radius:24px}h2{font-size:52px}.x{right:12px;top:12px}}
+@media(max-width:560px){.c{padding:32px 24px 28px;border-radius:24px}h2{font-size:52px}}
 @media(prefers-reduced-motion:reduce){.tag i{animation:none}}
 </style>
 <div class="c" role="dialog" aria-label="${T.t1} ${T.t2}">
- <button class="x" aria-label="Закрити"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1 1l12 12M13 1 1 13"/></svg></button>
  <div class="tag"><i></i>${T.tag}</div>
  <h2>${T.t1}<b>${T.t2}</b></h2>
  <div class="hr"></div>
@@ -63,5 +59,5 @@ p.th{margin-top:12px;color:#0A0A0A;font-weight:500}
  <p class="th">${T.thanks}</p>
  <button class="b">${T.btn}<span><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 6.5 12 13 4.5"/></svg></span></button>
 </div>`;
-sh.querySelector('.x').onclick=close;sh.querySelector('.b').onclick=close;
+sh.querySelector('.b').onclick=close;
 })();
