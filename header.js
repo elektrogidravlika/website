@@ -10,10 +10,9 @@ const BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^/
 if(BASE&&!window.__egCart){const c=document.createElement('script');c.src=BASE+'cart.js';c.async=true;document.head.appendChild(c)}
 /* menu items are sections of the home page; while the new home lives on /new its address is window.EG_HOME (change in one place when it moves to /) */
 const HOME=window.EG_HOME||'/';
-/* language switch UA / EN (English site = Weblium language version under /en/; texts by i18n.js). Shown on /en/ pages,
-   and on Ukrainian pages once window.EG_EN_LIVE is set (or in test mode ?egtest) */
+/* language switch UA / EN (English site = Weblium language version under /en/; texts by i18n.js). Shown on every page */
 const EN=/^\/en(\/|$)/.test(location.pathname);
-const LNG=EN||window.EG_EN_LIVE||(()=>{try{return /[?&]egtest(?!=0)/.test(location.search)||!!localStorage.getItem('egtest')}catch(e){return false}})();
+const LNG=true; /* EN live since 2026-12-18: switch shown to everyone */
 const ALT=()=>{const p=location.pathname;return (EN?(p.replace(/^\/en/,'')||'/'):'/en'+(p==='/'?'/':p))+location.search+location.hash};
 const lngHtml=()=>LNG?`<div class="lng${(()=>{try{const t=+sessionStorage.getItem('eg-lng');sessionStorage.removeItem('eg-lng');return Date.now()-t<4000?' in':''}catch(e){return ''}})()}" data-on="${EN?1:0}"><i></i>${EN?`<a href="${ALT()}" hreflang="uk" lang="uk">UA</a><b>EN</b>`:`<b>UA</b><a href="${ALT()}" hreflang="en" lang="en">EN</a>`}</div>`:'';
 const NAV=[['Головна',HOME+'#hero'],['Каталог',HOME+'#line'],['Про нас',HOME+'#about'],['Доставка й гарантія',HOME+'#buy'],['Контакти',HOME+'#contact']];
