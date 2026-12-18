@@ -3,7 +3,11 @@
    after it builds the 3D map (.m3d). Pauses while the section is off screen or the tab is hidden. */
 const LOGO = new URL('logo-on-dark.png', import.meta.url).href;
 const CSS = `
-#buy .m3d .ar1{display:none}
+#buy .m3d .ar1,#buy .m3d .tp .ar0{display:none}
+#buy .m3d .pl .ar0{display:inline!important;stroke:#3a3a38;stroke-opacity:.55;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#buy .m3d .pl .deco path{fill:none;stroke:#3a3a38;stroke-opacity:.16;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#buy .m3d .pl .deco circle{fill:#ECECE8;stroke:#3a3a38;stroke-opacity:.22;stroke-width:1.1}
+#buy .m3d .pl .via circle{fill:#ECECE8;stroke:#3a3a38;stroke-opacity:.75;stroke-width:1.6}
 .eg-trk{position:absolute;left:0;top:0;transform-style:preserve-3d;pointer-events:none}
 .eg-trk i{position:absolute;display:block;opacity:var(--o,1)}
 .eg-trk .sh{background:rgba(0,0,0,.22);filter:blur(3px);border-radius:3px}`;
@@ -11,11 +15,118 @@ const CSS = `
 export default function start(w) {
   const root = w.getRootNode(), tp = w.querySelector('svg.tp');
   if (!tp) return;
-  const paths = [...tp.querySelectorAll('.ar0')];
+  const pl = w.querySelector('svg.pl') || tp;
+  const paths = [...pl.querySelectorAll('.ar0')];
+  /* cities sit on the board, not floating above it (from this angle they looked off the map) */
+  tp.style.setProperty('--z', '1px');
+  const pn = w.querySelector('svg.pn'); if (pn) pn.style.display = 'none';
   if (!paths.length) return;
+  /* roads, not flight arcs: a small tree. Cities are grouped by direction from Kyiv; each group shares
+     a gently bending trunk that forks at a junction into smooth branches. Branches leave the junction
+     along the trunk and fan out in angle order, so roads join but never cross. */
+  const K = { x: 465.6, y: 169.1 };
+  const cs = paths.map((p, i) => { const q = p.getPointAtLength(p.getTotalLength()), dx = q.x - K.x, dy = q.y - K.y;
+    return { p, i, x: q.x, y: q.y, a: Math.atan2(dy, dx), d: Math.hypot(dx, dy) }; }).sort((m, n) => m.a - n.a);
+  let gi = 0; const gaps = cs.map((c, j) => { const n = cs[(j + 1) % cs.length]; let g = n.a - c.a; if (g <= 0) g += 2 * Math.PI; return g; });
+  const start = (gaps.indexOf(Math.max(...gaps)) + 1) % cs.length;      /* begin after the widest empty sector */
+  const ord = cs.slice(start).concat(cs.slice(0, start)), groups = [[ord[0]]];
+  for (let j = 1; j < ord.length; j++) { const g = groups[groups.length - 1], c = ord[j];
+    let da = c.a - g[0].a; while (da < 0) da += 2 * Math.PI;
+    let step = c.a - g[g.length - 1].a; while (step < 0) step += 2 * Math.PI;
+    if (step > 0.5 || da > 1.0 || g.length >= 5) groups.push([c]); else g.push(c); }
+  /* PCB look: every trace runs at 0/45/90 degrees with rounded corners; each group shares a trunk that
+     forks at a via; a branch tries both bend orders and keeps the one that crosses nothing already laid */
+  const f1 = v => v.toFixed(1), R8 = Math.PI / 4;
+  const snap = a => Math.round(a / R8) * R8;
+  const oct = (A, B, diagFirst) => { const dx = B.x - A.x, dy = B.y - A.y, m = Math.min(Math.abs(dx), Math.abs(dy));
+    const D = { x: Math.sign(dx) * m, y: Math.sign(dy) * m }, S = { x: dx - D.x, y: dy - D.y };
+    const f = diagFirst ? D : S; const M = { x: A.x + f.x, y: A.y + f.y };
+    return Math.hypot(M.x - A.x, M.y - A.y) < 1 || Math.hypot(B.x - M.x, B.y - M.y) < 1 ? [A, B] : [A, M, B]; };
+  /* all ways to split one 0/45/90 route: straight part split around the diagonal, or the reverse */
+  const cands = (A, B) => { const dx = B.x - A.x, dy = B.y - A.y, m = Math.min(Math.abs(dx), Math.abs(dy));
+    const D = { x: Math.sign(dx) * m, y: Math.sign(dy) * m }, S = { x: dx - D.x, y: dy - D.y }, out = [];
+    for (const [P, Q] of [[S, D], [D, S]]) for (let t = 0; t <= 1.001; t += 0.125) {
+      const p1 = { x: A.x + P.x * t, y: A.y + P.y * t }, p2 = { x: p1.x + Q.x, y: p1.y + Q.y };
+      const pts = [A, p1, p2, B].filter((p, i, a) => !i || Math.hypot(p.x - a[i - 1].x, p.y - a[i - 1].y) > 0.5);
+      out.push(pts); }
+    return out; };
+  /* inside Ukraine, with a small margin, tested on the country outline itself */
+  const ua = pl.querySelector('.ua');
+  /* country mask rasterised once (1 px = 1 map unit): a lookup instead of thousands of hit tests */
+  let mask = null; try { const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 756; const cx = cv.getContext('2d');
+    cx.translate(20, 20); cx.fill(new Path2D(ua.getAttribute('d'))); mask = cx.getImageData(0, 0, 1080, 756).data; } catch (e) {}
+  const inUA = (x, y) => { if (!mask) return true; const ix = Math.round(x) + 20, iy = Math.round(y) + 20;
+    return ix >= 0 && iy >= 0 && ix < 1080 && iy < 756 && mask[(iy * 1080 + ix) * 4 + 3] > 127; };
+  const inside = (x, y, m) => inUA(x, y) && (!m || (inUA(x + m, y) && inUA(x - m, y) && inUA(x, y + m) && inUA(x, y - m)));
+  const outN = (pts, m) => { let n = 0; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.y - a.y);
+    for (let k = 1; k < L / 4; k++) { const u = k * 4 / L; if (!inside(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, m)) n++; } } return n; };
+  const segs = [], X = (p, q, r, t) => { const d = (q.x - p.x) * (t.y - r.y) - (q.y - p.y) * (t.x - r.x); if (Math.abs(d) < 1e-9) return false;
+    const u = ((r.x - p.x) * (t.y - r.y) - (r.y - p.y) * (t.x - r.x)) / d, v = ((r.x - p.x) * (q.y - p.y) - (r.y - p.y) * (q.x - p.x)) / d;
+    return u > 0.02 && u < 0.98 && v > 0.02 && v < 0.98; };
+  const hits = pts => { let n = 0; for (let i = 1; i < pts.length; i++) for (const s of segs) if (X(pts[i - 1], pts[i], s[0], s[1])) n++; return n; };
+  const near = (pts, skip) => { let n = 0; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.y - a.y);
+    for (let k = 0; k <= L / 4; k++) { if (i === 1 && k * 4 < skip) continue; const u = Math.min(1, k * 4 / L), p = { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u };
+      if (Math.hypot(p.x - pts[pts.length - 1].x, p.y - pts[pts.length - 1].y) < 8) continue;
+      for (const s of segs) { const vx = s[1].x - s[0].x, vy = s[1].y - s[0].y, L2 = vx * vx + vy * vy || 1, w = Math.max(0, Math.min(1, ((p.x - s[0].x) * vx + (p.y - s[0].y) * vy) / L2));
+        if (Math.hypot(p.x - s[0].x - w * vx, p.y - s[0].y - w * vy) < 11) { n++; break; } } } } return n; };
+  const lay = pts => { for (let i = 1; i < pts.length; i++) segs.push([pts[i - 1], pts[i]]); };
+  /* polyline -> path with rounded corners (radius 7) so trucks turn smoothly */
+  const draw = pts => { let d = `M${f1(pts[0].x)} ${f1(pts[0].y)}`;
+    for (let i = 1; i < pts.length - 1; i++) { const p = pts[i - 1], c = pts[i], n = pts[i + 1];
+      const l1 = Math.hypot(c.x - p.x, c.y - p.y), l2 = Math.hypot(n.x - c.x, n.y - c.y), r = Math.min(7, l1 / 2, l2 / 2);
+      d += `L${f1(c.x - (c.x - p.x) / l1 * r)} ${f1(c.y - (c.y - p.y) / l1 * r)}Q${f1(c.x)} ${f1(c.y)} ${f1(c.x + (n.x - c.x) / l2 * r)} ${f1(c.y + (n.y - c.y) / l2 * r)}`; }
+    const z = pts[pts.length - 1]; return d + `L${f1(z.x)} ${f1(z.y)}`; };
+  const vias = [];
+  groups.forEach(g => {
+    let sx = 0, sy = 0; g.forEach(c => { sx += Math.cos(c.a); sy += Math.sin(c.a); });
+    const ua = snap(Math.atan2(sy, sx)), dmin = Math.min(...g.map(c => c.d)), tl = g.length > 1 ? dmin * 0.45 : 0;
+    const J = { x: K.x + Math.cos(ua) * tl, y: K.y + Math.sin(ua) * tl }, trunk = tl ? [K, J] : [K];
+    if (tl) { lay(trunk); vias.push(J); }
+    g.forEach(c => { const C = { x: c.x, y: c.y };
+      let best = null, bs = 1e9;
+      for (const r of cands(J, C)) { const sc = outN(r, 5) * 1000 + hits(r) * 100 + near(r, 14) * 20 + r.length; if (sc < bs) { bs = sc; best = r; } }
+      lay(best);
+      const pts = tl ? [K].concat(best) : best;
+      c.p.setAttribute('d', draw(pts)); vias.push(C); });
+  });
+  /* vias: pads where traces fork and where they land in a city */
+  const NS = 'http://www.w3.org/2000/svg', vg = document.createElementNS(NS, 'g'); vg.setAttribute('class', 'via');
+  vg.innerHTML = vias.map(v => `<circle cx="${f1(v.x)}" cy="${f1(v.y)}" r="3.6"/>`).join('') + `<circle cx="${K.x}" cy="${K.y}" r="6"/>`;
+  pl.appendChild(vg);
+
+  /* faint decorative traces that fill the board evenly: grown from the real routes, 0/45/90 only,
+     inside the border, never touching other traces. Seeded random, so the pattern is the same every visit. */
+  let seed = 20261218; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const dseg = (p, a, b) => { const vx = b.x - a.x, vy = b.y - a.y, L2 = vx * vx + vy * vy || 1, u = Math.max(0, Math.min(1, ((p.x - a.x) * vx + (p.y - a.y) * vy) / L2));
+    return Math.hypot(p.x - a.x - u * vx, p.y - a.y - u * vy); };
+  const clear = (pts, skip) => { for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.y - a.y);
+      for (let k = 0; k <= L / 4; k++) { if (i === 1 && k * 4 < skip) continue; const u = Math.min(1, k * 4 / L), p = { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u };
+        if (!inside(p.x, p.y, 6)) return false; for (const s of segs) if (dseg(p, s[0], s[1]) < 13) return false; } }
+    return true; };
+  const seeds = []; segs.forEach(([a, b]) => { const L = Math.hypot(b.x - a.x, b.y - a.y); for (let k = 12; k < L - 12; k += 18) seeds.push({ x: a.x + (b.x - a.x) * k / L, y: a.y + (b.y - a.y) * k / L }); });
+  const deco = [], dvia = [];
+  for (let it = 0; it < 2600 && seeds.length; it++) {
+    const o = seeds[Math.floor(rnd() * seeds.length)], d1 = Math.floor(rnd() * 8) * R8, l1 = 16 + rnd() * 46;
+    const p1 = { x: o.x + Math.cos(d1) * l1, y: o.y + Math.sin(d1) * l1 }, pts = [o, p1];
+    if (rnd() < 0.65) { const d2 = d1 + (rnd() < 0.5 ? R8 : -R8), l2 = 12 + rnd() * 40; pts.push({ x: p1.x + Math.cos(d2) * l2, y: p1.y + Math.sin(d2) * l2 }); }
+    if (!clear(pts, 17)) continue;
+    lay(pts); deco.push(pts); dvia.push(pts[pts.length - 1]);
+    for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.y - a.y);
+      for (let k = 14; k < L; k += 16) seeds.push({ x: a.x + (b.x - a.x) * k / L, y: a.y + (b.y - a.y) * k / L }); }
+  }
+  /* islands: where growth could not reach (far south, Crimea), start short traces of their own */
+  for (let gy = 0; gy < 716; gy += 34) for (let gx = 0; gx < 1040; gx += 34) {
+    const o = { x: gx + (rnd() - 0.5) * 16, y: gy + (rnd() - 0.5) * 16 };
+    if (!inside(o.x, o.y, 8) || segs.some(s => dseg(o, s[0], s[1]) < 24)) continue;
+    for (let tr = 0; tr < 6; tr++) { const d1 = Math.floor(rnd() * 8) * R8, l1 = 16 + rnd() * 34, p1 = { x: o.x + Math.cos(d1) * l1, y: o.y + Math.sin(d1) * l1 }, pts = [o, p1];
+      if (rnd() < 0.6) { const d2 = d1 + (rnd() < 0.5 ? R8 : -R8), l2 = 10 + rnd() * 28; pts.push({ x: p1.x + Math.cos(d2) * l2, y: p1.y + Math.sin(d2) * l2 }); }
+      if (!clear(pts, 0)) continue; lay(pts); deco.push(pts); dvia.push(o, pts[pts.length - 1]); break; } }
+  const dg = document.createElementNS(NS, 'g'); dg.setAttribute('class', 'deco');
+  dg.innerHTML = `<path d="${deco.map(draw).join('')}"/>` + dvia.map(v => `<circle cx="${f1(v.x)}" cy="${f1(v.y)}" r="2.3"/>`).join('');
+  pl.insertBefore(dg, pl.querySelector('.ar0'));
   const st = document.createElement('style'); st.textContent = CSS; (root.head || root).appendChild(st);
 
-  const Z = 34;                                   /* height of the floating cities layer */
+  const Z = 0;                                    /* trucks drive on the map surface (cities too) */
   const SPEED = 70;                               /* map units per second */
   const EVERY = (navigator.hardwareConcurrency || 8) <= 4 ? 1.1 : 0.6;   /* seconds between departures */
   const MAX = 9;
@@ -36,7 +147,7 @@ export default function start(w) {
   function truck() {
     const e = document.createElement('div'); e.className = 'eg-trk';
     const W = 12, c0 = 3;                          /* width; body height above the road */
-    face(e, 42, 17, 'translate3d(1px,0,0)', '', '', 'sh');
+    face(e, 42, 17, 'translate3d(1px,0,0.4px)', '', '', 'sh');
     for (const x of [15, -9, -14.6]) for (const s of [1, -1]) wheel(e, x, s * (W / 2 - 0.5), 2.7);
     face(e, 36, W - 3, `translate3d(1px,0,${c0 - 0.4}px)`, '#050505');
     /* cargo box, logo on both sides */
