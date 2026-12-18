@@ -32,7 +32,7 @@ root.innerHTML=`<style>
 .h.solid{background:rgba(12,12,12,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .h.lt{color:#111;background:rgba(236,236,232,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .w{max-width:1400px;margin:0 auto;padding:0 var(--hp,40px);display:flex;align-items:center;gap:28px;height:76px;box-sizing:border-box}
-.logo{display:block;height:34px}.logo img{height:34px;width:auto;display:block}.lc{display:none!important}.h.lt .lc{display:block!important}.h.lt .ld{display:none!important}
+.logo{display:block;height:34px;position:relative}.logo img{transition:filter .5s}.logo canvas{position:absolute;left:-16px;top:-16px;width:calc(100% + 32px);height:calc(100% + 32px);pointer-events:none}.logo.zap img{filter:brightness(1.15) drop-shadow(0 0 6px rgba(243,0,27,.5));transition:filter .06s}.h.lt .logo.zap img{filter:none}.logo img{height:34px;width:auto;display:block}.lc{display:none!important}.h.lt .lc{display:block!important}.h.lt .ld{display:none!important}
 nav{display:flex;gap:26px;margin-left:auto}
 a{color:inherit;text-decoration:none}
 nav a{opacity:.72;transition:opacity .2s}nav a:hover,nav a[aria-current=true]{opacity:1}
@@ -74,6 +74,37 @@ nav a{opacity:.72;transition:opacity .2s}nav a:hover,nav a[aria-current=true]{op
 </div>
 <div class="ab" aria-hidden="true"><a class="r" href="tel:+380676100194" tabindex="-1">${svg('ph')}Подзвонити</a><a class="g" href="https://t.me/+380676100194" target="_blank" rel="noopener" tabindex="-1">${svg('tg')}Telegram</a></div>`;
 const h=root.getElementById('h'),bg=root.querySelector('.bg');
+/* logo hover: short electric discharge crawling around the logo (canvas, no deps). Mouse/pen + keyboard focus only; prefers-reduced-motion = a soft red glow, no arcs */
+(()=>{const lg=root.querySelector('.logo');if(!lg)return;
+ const rm=matchMedia('(prefers-reduced-motion: reduce)'),hv=matchMedia('(hover: hover)');
+ const cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');lg.appendChild(cv);const c=cv.getContext('2d');
+ const PAD=16,R=Math.random;let arcs=[],on=false,raf=0,t0=0,next=0,W=0,H=0,S=1;
+ function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=cv.offsetWidth;H=cv.offsetHeight;S=W?r.width/W*d:d;cv.width=Math.round(W*S);cv.height=Math.round(H*S)}
+ /* point on the logo outline (3 px outside it) by distance along the perimeter, with outward normal */
+ function at(t){const w=W-2*PAD+6,h=H-2*PAD+6,x0=PAD-3,y0=PAD-3,P=2*(w+h);t=((t%P)+P)%P;
+  if(t<w)return[x0+t,y0,0,-1];t-=w;if(t<h)return[x0+w,y0+t,1,0];t-=h;if(t<w)return[x0+w-t,y0+h,0,1];t-=w;return[x0,y0+h-t,-1,0]}
+ const per=()=>2*(W-2*PAD+6+H-2*PAD+6);
+ /* jagged path: points along the outline pushed out by a random walk, ends pinned to the outline */
+ function arc(big){const P=per(),len=(big?.18:.08)*P+R()*(big?.22:.12)*P,a=R()*P,n=Math.max(6,len/5|0),pts=[];let o=0;
+  for(let i=0;i<=n;i++){const e=i==0||i==n;o=e?0:Math.max(-2,Math.min(5,o+(R()-.45)*3.6));const[x,y,nx,ny]=at(a+len*i/n);pts.push([x+nx*o+(e?0:(R()-.5)*1.6),y+ny*o+(e?0:(R()-.5)*1.6)])}
+  const fk=[];if(R()<.35){const k=1+(R()*(n-2)|0),[x,y]=pts[k],[,,nx,ny]=at(a+len*k/n);let fx=x,fy=y;fk.push([x,y]);for(let j=0;j<2+R()*2;j++){fx+=nx*(1.5+R()*2)+(R()-.5)*3.5;fy+=ny*(1.5+R()*2)+(R()-.5)*3.5;fk.push([fx,fy])}}
+  return{pts,fk,life:big?150+R()*90:60+R()*90,b:performance.now(),w:big?1.25:.9}}
+ const line=p=>{c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()};
+ function draw(now){c.setTransform(S,0,0,S,0,0);c.clearRect(0,0,W,H);
+  const lt=!!h.classList.contains('lt')&&!h.classList.contains('open');c.globalCompositeOperation=lt?'source-over':'lighter';c.lineJoin=c.lineCap='round';
+  arcs=arcs.filter(z=>now-z.b<z.life);
+  for(const z of arcs){const k=1-(now-z.b)/z.life,f=k*(.55+.45*R());
+   c.shadowColor='rgba(243,0,27,'+(.9*f)+')';c.shadowBlur=lt?6:9;c.strokeStyle='rgba(243,0,27,'+(.45*f)+')';c.lineWidth=z.w*3.2;line(z.pts);z.fk.length&&line(z.fk);
+   c.shadowBlur=0;c.strokeStyle=lt?'rgba(200,0,22,'+f+')':'rgba(255,240,238,'+f+')';c.lineWidth=z.w;line(z.pts);if(z.fk.length){c.lineWidth=z.w*.7;line(z.fk)}}
+  if(on&&now>=next){const ig=now-t0<320;arcs.push(arc(ig||R()<.25));if(ig&&R()<.35)arcs.push(arc(false));
+   if(ig||R()<.3){lg.classList.add('zap');setTimeout(()=>lg.classList.remove('zap'),70)}
+   next=now+(ig?40+R()*50:180+R()*520)}
+  raf=on||arcs.length?requestAnimationFrame(draw):(c.clearRect(0,0,W,H),0)}
+ function start(){if(on)return;if(rm.matches){lg.classList.add('zap');return}on=true;size();t0=next=performance.now();if(!raf)raf=requestAnimationFrame(draw)}
+ function stop(){on=false;lg.classList.remove('zap')}
+ lg.addEventListener('pointerenter',e=>{if(e.pointerType!='touch'&&hv.matches)start()});lg.addEventListener('pointerleave',stop);
+ lg.addEventListener('focus',()=>{if(lg.matches(':focus-visible'))start()});lg.addEventListener('blur',stop);
+})();
 bg.addEventListener('click',()=>{const o=h.classList.toggle('open');bg.setAttribute('aria-expanded',o)});
 
 /* home block present -> transparent header over its screens; elsewhere solid + spacer */
