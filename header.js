@@ -10,12 +10,11 @@ const BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^/
 if(BASE&&!window.__egCart){const c=document.createElement('script');c.src=BASE+'cart.js';c.async=true;document.head.appendChild(c)}
 /* menu items are sections of the home page; while the new home lives on /new its address is window.EG_HOME (change in one place when it moves to /) */
 const HOME=window.EG_HOME||'/';
-/* language switch UA / EN (English site = Weblium language version under /en/; texts by i18n.js). Shown on /en/ pages,
-   and on Ukrainian pages once window.EG_EN_LIVE is set (or in test mode ?egtest) */
+/* language switch UA / EN (English site = Weblium language version under /en/; texts by i18n.js). Shown on every page */
 const EN=/^\/en(\/|$)/.test(location.pathname);
-const LNG=EN||window.EG_EN_LIVE||(()=>{try{return /[?&]egtest(?!=0)/.test(location.search)||!!localStorage.getItem('egtest')}catch(e){return false}})();
+const LNG=true; /* EN live since 2026-12-18: switch shown to everyone */
 const ALT=()=>{const p=location.pathname;return (EN?(p.replace(/^\/en/,'')||'/'):'/en'+(p==='/'?'/':p))+location.search+location.hash};
-const lngHtml=()=>LNG?`<div class="lng">${EN?`<a href="${ALT()}" hreflang="uk" lang="uk">UA</a><b>EN</b>`:`<b>UA</b><a href="${ALT()}" hreflang="en" lang="en">EN</a>`}</div>`:'';
+const lngHtml=()=>LNG?`<div class="lng${(()=>{try{const t=+sessionStorage.getItem('eg-lng');sessionStorage.removeItem('eg-lng');return Date.now()-t<4000?' in':''}catch(e){return ''}})()}" data-on="${EN?1:0}"><i></i>${EN?`<a href="${ALT()}" hreflang="uk" lang="uk">UA</a><b>EN</b>`:`<b>UA</b><a href="${ALT()}" hreflang="en" lang="en">EN</a>`}</div>`:'';
 const NAV=[['Головна',HOME+'#hero'],['Каталог',HOME+'#line'],['Про нас',HOME+'#about'],['Доставка й гарантія',HOME+'#buy'],['Контакти',HOME+'#contact']];
 const IC={
  tg:'<path d="M21.5 3.6 2.9 10.8c-1.3.5-1.2 1.3-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.6ZM9.4 14l9.1-5.8-7.2 6.9-.3 3.2L9.4 14Z"/>',
@@ -55,8 +54,18 @@ nav a{opacity:.72;transition:opacity .2s}nav a:hover,nav a[aria-current=true]{op
 .h.open .bg i{background:transparent}.h.open .bg i:before{transform:translateY(5px) rotate(45deg)}.h.open .bg i:after{transform:translateY(-5px) rotate(-45deg)}
 .mm{display:none}
 .lng{display:flex;align-items:center;gap:2px;margin-left:18px;font:500 12px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em}
-.lng b,.lng a{display:grid;place-items:center;min-width:34px;height:30px;border-radius:999px;color:inherit;text-decoration:none;font-weight:500}
-.lng b{border:1px solid currentColor}.lng a{opacity:.55;transition:opacity .2s}.lng a:hover{opacity:1}
+.lng{position:relative}
+.lng b,.lng a{position:relative;z-index:1;display:grid;place-items:center;width:34px;height:30px;border-radius:999px;color:inherit;text-decoration:none;font-weight:500;transition:opacity .3s}
+.lng a{opacity:.55}.lng a:hover{opacity:1}
+/* switch animation: the ring slides to the other language (and stretches a bit on the way), then the page changes; the new page slides it in from the old side */
+.lng i{position:absolute;left:0;top:0;width:34px;height:30px;border:1px solid currentColor;border-radius:999px;box-sizing:border-box;pointer-events:none;transform:translateX(calc(var(--p)*36px));transition:transform .38s cubic-bezier(.65,0,.25,1)}
+.lng[data-on="0"]{--p:0}.lng[data-on="1"]{--p:1}
+.lng.go i{animation:egLs .38s cubic-bezier(.65,0,.25,1)}
+@keyframes egLs{50%{width:52px;margin-left:calc((1 - var(--p))*-18px)}}
+.lng.go b{opacity:.55}.lng.go a{opacity:1}
+.lng.in i{animation:egLi .45s cubic-bezier(.65,0,.25,1) both}
+@keyframes egLi{from{transform:translateX(calc((1 - var(--p))*36px))}}
+@media(prefers-reduced-motion:reduce){.lng i{transition:none;animation:none!important}}
 @media(max-width:1000px){.lng{margin-left:auto}.lng+.tel{margin-left:10px}}
 .tel{display:none;margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid currentColor;place-items:center}
 @media(max-width:1000px){.tel{display:grid}.tel+.bg{margin-left:10px}}
@@ -89,6 +98,11 @@ nav a{opacity:.72;transition:opacity .2s}nav a:hover,nav a[aria-current=true]{op
 </div>
 <div class="ab" aria-hidden="true"><a class="r" href="tel:+380676100194" tabindex="-1">${svg('ph')}Подзвонити</a><a class="g" href="https://t.me/+380676100194" target="_blank" rel="noopener" tabindex="-1">${svg('tg')}Telegram</a></div>`;
 const h=root.getElementById('h'),bg=root.querySelector('.bg');
+/* UA/EN click: slide the ring first, then go */
+(()=>{const l=root.querySelector('.lng');if(!l)return;const a=l.querySelector('a');
+ a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();
+  l.dataset.on=l.dataset.on==='1'?'0':'1';l.classList.add('go');try{sessionStorage.setItem('eg-lng',Date.now())}catch(_){}
+  setTimeout(()=>{location.href=a.href},matchMedia('(prefers-reduced-motion: reduce)').matches?0:340)})})();
 /* logo hover: an electric discharge wave runs right to left across the logo (canvas, no deps), then repeats every ~3 s while hovered. Cold white/blue arcs (graphite on the light header). Mouse/pen + keyboard focus only; prefers-reduced-motion = a soft glow, no arcs */
 (()=>{const lg=root.querySelector('.logo');if(!lg)return;
  const rm=matchMedia('(prefers-reduced-motion: reduce)'),hv=matchMedia('(hover: hover)');
