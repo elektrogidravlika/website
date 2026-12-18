@@ -19,21 +19,34 @@ export default function start(w) {
   if (pn) pn.querySelectorAll('circle').forEach(c => { const kyiv = Math.abs(c.getAttribute('cx') - 465.6) < 1 && Math.abs(c.getAttribute('cy') - 169.1) < 1;
     c.setAttribute('r', kyiv ? 5 : 2.8); c.setAttribute('opacity', kyiv ? 1 : 0.6); if (kyiv) c.setAttribute('fill', '#F3001B'); });
   if (!paths.length) return;
-  /* roads, not flight arcs: mostly straight with a little of the old bend, plus smooth winding
-     (a few sines, fixed per route so they never change), zero at both ends */
-  paths.forEach((p, i) => {
-    const L = p.getTotalLength(), A = p.getPointAtLength(0), B = p.getPointAtLength(L);
-    const dx = B.x - A.x, dy = B.y - A.y, D = Math.hypot(dx, dy) || 1, nx = -dy / D, ny = dx / D;
-    const r = n => { const x = Math.sin((i + 1) * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
-    const amp = Math.min(22, D * 0.07), ph = [r(1), r(2), r(3)].map(v => v * 6.283), fr = [2 + Math.floor(r(4) * 2), 4 + Math.floor(r(5) * 3), 8 + Math.floor(r(6) * 4)];
-    const N = Math.max(24, Math.round(D / 6)); let d = '';
-    for (let j = 0; j <= N; j++) {
-      const u = j / N, q = p.getPointAtLength(u * L), bx = A.x + dx * u, by = A.y + dy * u;
-      const env = Math.sin(Math.PI * u), off = amp * env * (Math.sin(fr[0] * Math.PI * u + ph[0]) * 0.6 + Math.sin(fr[1] * Math.PI * u + ph[1]) * 0.3 + Math.sin(fr[2] * Math.PI * u + ph[2]) * 0.12);
-      const x = bx + (q.x - bx) * 0.35 + nx * off, y = by + (q.y - by) * 0.35 + ny * off;
-      d += (j ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
-    }
-    p.setAttribute('d', d);
+  /* roads, not flight arcs: a small tree. Cities are grouped by direction from Kyiv; each group shares
+     a gently bending trunk that forks at a junction into smooth branches. Branches leave the junction
+     along the trunk and fan out in angle order, so roads join but never cross. */
+  const K = { x: 465.6, y: 169.1 };
+  const cs = paths.map((p, i) => { const q = p.getPointAtLength(p.getTotalLength()), dx = q.x - K.x, dy = q.y - K.y;
+    return { p, i, x: q.x, y: q.y, a: Math.atan2(dy, dx), d: Math.hypot(dx, dy) }; }).sort((m, n) => m.a - n.a);
+  let gi = 0; const gaps = cs.map((c, j) => { const n = cs[(j + 1) % cs.length]; let g = n.a - c.a; if (g <= 0) g += 2 * Math.PI; return g; });
+  const start = (gaps.indexOf(Math.max(...gaps)) + 1) % cs.length;      /* begin after the widest empty sector */
+  const ord = cs.slice(start).concat(cs.slice(0, start)), groups = [[ord[0]]];
+  for (let j = 1; j < ord.length; j++) { const g = groups[groups.length - 1], c = ord[j];
+    let da = c.a - g[0].a; while (da < 0) da += 2 * Math.PI;
+    let step = c.a - g[g.length - 1].a; while (step < 0) step += 2 * Math.PI;
+    if (step > 0.5 || da > 1.0 || g.length >= 5) groups.push([c]); else g.push(c); }
+  const f1 = v => v.toFixed(1);
+  groups.forEach((g, gi) => {
+    let sx = 0, sy = 0; g.forEach(c => { sx += Math.cos(c.a); sy += Math.sin(c.a); });
+    const ux = sx / Math.hypot(sx, sy), uy = sy / Math.hypot(sx, sy), px = -uy, py = ux, sgn = gi % 2 ? 1 : -1;
+    const dmin = Math.min(...g.map(c => c.d)), tl = g.length > 1 ? dmin * 0.5 : 0;
+    const J = { x: K.x + ux * tl, y: K.y + uy * tl }, bend = tl * 0.12 * sgn;
+    const trunk = tl ? `C${f1(K.x + ux * tl * 0.35 + px * bend)} ${f1(K.y + uy * tl * 0.35 + py * bend)} ${f1(J.x - ux * tl * 0.35 + px * bend)} ${f1(J.y - uy * tl * 0.35 + py * bend)} ${f1(J.x)} ${f1(J.y)}` : '';
+    g.forEach(c => {
+      const bx = c.x - J.x, by = c.y - J.y, bl = Math.hypot(bx, by), vx = bx / bl, vy = by / bl;
+      /* leave the junction along the trunk, arrive with a slight S so the road looks driven, not drawn */
+      const s2 = (tl ? 0.06 : 0.1) * bl * -sgn, wx = -vy, wy = vx;
+      const q1x = J.x + (tl ? ux : vx) * bl * 0.38, q1y = J.y + (tl ? uy : vy) * bl * 0.38;
+      const q2x = c.x - vx * bl * 0.32 + wx * s2, q2y = c.y - vy * bl * 0.32 + wy * s2;
+      c.p.setAttribute('d', `M${f1(K.x)} ${f1(K.y)}${trunk}C${f1(q1x)} ${f1(q1y)} ${f1(q2x)} ${f1(q2y)} ${f1(c.x)} ${f1(c.y)}`);
+    });
   });
   const st = document.createElement('style'); st.textContent = CSS; (root.head || root).appendChild(st);
 
