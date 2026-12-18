@@ -1,6 +1,10 @@
 /* EG home page block for eg.ua. Built from prototype-v6 by build.py: edit the source, not this file. */
 (()=>{
 const host=document.getElementById('eg-home');if(!host||host.shadowRoot)return;
+/* /en/: load i18n.js first (English texts), then run this script again */
+if(/^\/en(\/|$)/.test(location.pathname)&&!window.EG_I18N){const me=document.currentScript&&document.currentScript.src;if(me){const b=me.replace(/[?#].*$/,'').replace(/[^/]*$/,'');
+ let s=document.querySelector('script[data-eg-i18n]');if(!s){s=document.createElement('script');s.src=b+'i18n.js';s.dataset.egI18n='1';document.head.appendChild(s)}
+ const go=()=>{const r=document.createElement('script');r.src=me;document.head.appendChild(r)};s.addEventListener('load',go);s.addEventListener('error',go);return}}
 const BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 if(!document.querySelector('link[data-eg-fonts]')){const l=document.createElement('link');l.rel='stylesheet';l.dataset.egFonts='1';
  l.href='https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600;800;900&family=Geologica:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap';document.head.appendChild(l)}
