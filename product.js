@@ -209,7 +209,7 @@ sec,section{display:block;position:relative}
 .steps p{grid-column:2;font-size:14.5px;color:var(--t2);max-height:0;overflow:hidden;opacity:0;transition:max-height .6s var(--ease),opacity .5s,margin .6s var(--ease)}
 .steps li.on h3{color:#fff}.steps li.on em{color:var(--r)}
 .steps li.on p{max-height:90px;opacity:1;margin-top:8px}
-.steps .bar{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--r)}
+.steps .bar{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--r)}
 .steps li.on .bar{animation:bar 3s linear forwards}
 .paused .steps li.on .bar{animation-play-state:paused}
 @keyframes bar{to{width:100%}}
@@ -692,9 +692,7 @@ function step(i){cur=i;lis.forEach((l,j)=>{l.classList.toggle('on',j==i);const b
  clearTimeout(timer);if(inView)timer=setTimeout(()=>step((cur+1)%S.length),STEP_MS)}
 lis.forEach((l,i)=>l.querySelector('button').addEventListener('click',()=>step(i)));
 const how=$('#how');
-if(how){const st=$('.steps');st.addEventListener('mouseenter',()=>{how.classList.add('paused');clearTimeout(timer)});
-st.addEventListener('mouseleave',()=>{how.classList.remove('paused');step(cur)});
-new IntersectionObserver(es=>{inView=es[0].isIntersecting;if(inView)step(cur<0?0:cur);else clearTimeout(timer)},{threshold:.35}).observe(how);}
+if(how){new IntersectionObserver(es=>{inView=es[0].isIntersecting;if(inView)step(cur<0?0:cur);else clearTimeout(timer)},{threshold:.35}).observe(how);}
 
 /* phones: «all specs» button */
 {const b=$('.more-sp');if(b)b.addEventListener('click',()=>{$('.tiles.lim').classList.remove('lim');b.remove()})}
