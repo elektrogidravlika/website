@@ -43,7 +43,7 @@ sh.innerHTML=`<style>
 .tag i{width:8px;height:8px;border-radius:50%;background:#F3001B;box-shadow:0 0 0 0 rgba(243,0,27,.6);animation:p 1.8s infinite}
 @keyframes p{70%{box-shadow:0 0 0 9px rgba(243,0,27,0)}100%{box-shadow:0 0 0 0 rgba(243,0,27,0)}}
 h2{margin-top:22px;font-family:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif;font-weight:900;text-transform:uppercase;font-size:64px;line-height:.92;letter-spacing:.005em}
-h2 b{display:block;color:#F3001B;font-weight:900}
+h2 b{display:block;color:#0A0A0A;font-weight:900}
 .hr{height:1px;background:#CFCFC9;margin:26px 0 22px}
 p{font-size:16px;line-height:1.6;font-weight:300;color:#5A5A57}
 p.th{margin-top:12px;color:#0A0A0A;font-weight:500}
