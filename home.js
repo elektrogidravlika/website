@@ -143,7 +143,7 @@ function syncTrk(){
  const m=$('#meter');m.style.width=(vis*100)+'%';m.style.transform=`translateX(${k*(1/vis-1)*100}%)`;
 }
 /* keep the track height constant across category filters (cards differ in height: no layout jump) */
-function lockTrk(){const cs=$$('#trk .card'),hid=cs.map(k=>k.hidden);trk.style.minHeight='0';cs.forEach(k=>k.hidden=false);const h=trk.getBoundingClientRect().height;cs.forEach((k,i)=>k.hidden=hid[i]);if(h>0)trk.style.minHeight=Math.ceil(h)+'px'}
+function lockTrk(){const cs=$$('#trk .card'),hid=cs.map(k=>k.hidden);trk.style.minHeight='0';cs.forEach(k=>k.hidden=false);const h=trk.getBoundingClientRect().height/(parseFloat(host.style.zoom)||1);cs.forEach((k,i)=>k.hidden=hid[i]);if(h>0)trk.style.minHeight=Math.ceil(h)+'px'}
 lockTrk();addEventListener('resize',lockTrk);addEventListener('load',lockTrk);setTimeout(lockTrk,1200);
 trk.addEventListener('scroll',syncTrk,{passive:true});
 $('#prev').onclick=()=>trkTo(trk.scrollLeft-stepW()*2);$('#next').onclick=()=>trkTo(trk.scrollLeft+stepW()*2);
@@ -206,7 +206,7 @@ function layout(){
  hh=flow?0:siteHeader();host.style.setProperty('--hh',hh/K+'px');host.style.setProperty('--vh',innerHeight/K+'px');
  base=host.getBoundingClientRect().top+scrollY;
  let y=base-hh;tops=secs.map(s=>{const t=y;y+=s.getBoundingClientRect().height;return t});
- paint();syncTrk();
+ paint();syncTrk();if(typeof lockTrk=='function')lockTrk();
 }
 const ease=t=>t<.5?8*t**4:1-((-2*t+2)**4)/2;
 function animTo(y,dur){
