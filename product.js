@@ -8,7 +8,7 @@ const SRC=(document.currentScript&&document.currentScript.src)||'';
 const BASE=SRC.replace(/[?#].*$/,'').replace(/[^/]*$/,'');
 const VER=(SRC.match(/[?&]v=([^&]+)/)||[])[1]||'';
 const q=VER?'?v='+VER:'';
-if(/^\/en(\/|$)/.test(location.pathname)&&!window.EG_I18N){const s=document.createElement('script');s.src=BASE+'i18n.js'+q;
+if(/^\/(en|fr)(\/|$)/.test(location.pathname)&&!window.EG_I18N){const s=document.createElement('script');s.src=BASE+(/^\/fr(\/|$)/.test(location.pathname)?'i18n-fr.js':'i18n.js')+q;
  s.onload=s.onerror=()=>{const r=document.createElement('script');r.src=SRC;document.head.appendChild(r)};document.head.appendChild(s);return}
 const urlSlug=(location.pathname.match(/\/shop\/([^/?#]+)\/?$/)||[])[1];
 let host=document.getElementById('eg-product');
@@ -23,7 +23,7 @@ if(!document.querySelector('link[data-eg-fonts]')){const l=document.createElemen
  l.href='https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600;800;900&family=Geologica:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap';document.head.appendChild(l)}
 if(!window.EG_FX){const s=document.createElement('script');s.src=BASE+'fx.js'+q;document.head.appendChild(s)}
 
-const nativeBtn=()=>[...document.querySelectorAll('a,button')].find(e=>!(host&&host.contains(e))&&/Додати\s+у\s+кошик|Add\s+to\s+cart/i.test(e.textContent||''));
+const nativeBtn=()=>[...document.querySelectorAll('a,button')].find(e=>!(host&&host.contains(e))&&/Додати\s+у\s+кошик|Add\s+to\s+cart|Ajouter\s+au\s+panier/i.test(e.textContent||''));
 function ld(){for(const s of document.querySelectorAll('script[type="application/ld+json"]')){try{const j=JSON.parse(s.textContent);const a=[].concat(j);for(const o of a)if(o['@type']=='Product')return o}catch(e){}}return null}
 
 (()=>{

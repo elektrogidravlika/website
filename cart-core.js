@@ -9,14 +9,14 @@ const BASE=(document.currentScript&&document.currentScript.src||'https://elektro
 /* our product shots instead of Weblium thumbnails (name -> file) */
 /* English site (/en/, Weblium language version): Weblium shows its cart in English (terms set in Weblium «Мультимовність»),
    product names are Latin (VYKHOR…); our own words come from i18n.js via EG_T */
-const EN=window.EG_LANG==='en';const TT=k=>EN&&window.EG_T?window.EG_T(k):k;
+const EN=window.EG_LANG==='en'||window.EG_LANG==='fr';const TT=k=>EN&&window.EG_T?window.EG_T(k):k;
 const PIMG=[[/ВИХОР[\s-]*MINI|ВИХОР[\s-]*МІНІ|VYKHOR[\s-]*MINI/i,'p-mini.webp',TT('Компактна машинка підривна')],[/ВИХОР|VYKHOR/i,'p-vykhor.webp',TT('Машинка підривна')],[/СЕНСОР[\s-]*2|SENSOR[\s-]*2/i,'p-s2.webp',TT('Вимірювач опору мережі')],[/СЕНСОР[\s-]*1М|SENSOR[\s-]*1M/i,'p-s1m.webp'],[/СЕНСОР[\s-]*1Д|SENSOR[\s-]*1D/i,'c-s1d.webp'],[/СЕНСОР[\s-]*1В|SENSOR[\s-]*1V/i,'p-s1v.webp',TT('Вимірювач напруги')],[/КРАТОС|KRATOS/i,'p-kratos.webp',TT('Грозозахисний пристрій')],[/ЦЕРБЕР|CERBERUS/i,'p-cerber.webp',TT('Комутуючий пристрій')],[/ПЕТД|PETD/i,'p-petd.webp',TT('Котушка')],[/КАЙРОС|KAIROS/i,'p-kairos.webp'],[/ВСМ|VSM/i,'p-vsm.webp']];
 let test=false;try{const m=location.search.match(/[?&]egtest(=0)?/);if(m)localStorage.setItem('egtest',m[1]?'':'1');test=!!localStorage.getItem('egtest')}catch(e){}
 const LIVE=window.EG_CART_LIVE!==false;
 if(!LIVE&&!test)return;
 window.EG_PIMG=PIMG;
 /* order confirmation page (/shop/order/<id>): our own screen */
-if(/^(\/en)?\/shop\/order\//.test(location.pathname)&&!window.__egOrder){const o=document.createElement('script');o.src=BASE+'order.js?v='+((document.currentScript&&document.currentScript.src.match(/v=(\w+)/)||[])[1]||Date.now());document.head.appendChild(o)}
+if(/^(\/(en|fr))?\/shop\/order\//.test(location.pathname)&&!window.__egOrder){const o=document.createElement('script');o.src=BASE+'order.js?v='+((document.currentScript&&document.currentScript.src.match(/v=(\w+)/)||[])[1]||Date.now());document.head.appendChild(o)}
 
 /* hide the empty embed block that loaded us (only if it holds nothing visible) */
 
@@ -33,7 +33,7 @@ html{scrollbar-gutter:stable!important}
 .egc hr{border-color:#262626!important}
 .egc .egc-t{font-family:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif!important;font-weight:800!important;font-size:46px!important;line-height:.95!important;text-transform:uppercase!important;letter-spacing:0!important;color:#fff!important}
 .egc .egc-l{font-family:'JetBrains Mono',monospace!important;font-weight:400!important;font-size:12px!important;text-transform:lowercase!important;letter-spacing:0!important;color:#9E9E9A!important}
-.egc .egc-sum,.egc .egc-sum *{font-family:'Geologica',system-ui,sans-serif!important;font-weight:500!important;font-size:22px!important;font-variant-numeric:tabular-nums;color:#fff!important}
+.egc .egc-sum,.egc .egc-sum *{white-space:nowrap!important;font-family:'Geologica',system-ui,sans-serif!important;font-weight:500!important;font-size:22px!important;font-variant-numeric:tabular-nums;color:#fff!important}
 .egc .egc-pr{font-weight:500!important;font-variant-numeric:tabular-nums;color:#fff!important}
 .egc .egc-nm{font-weight:500!important;font-size:16px!important;color:#fff!important}
 .egc label,.egc .egc-fl{color:#9E9E9A!important;font-size:14px!important;font-weight:400!important}
@@ -187,16 +187,16 @@ function skel2(){const ov=document.querySelector('.egc-ov')||(document.querySele
   const m=cs.backgroundColor.match(/[\d.]+/g)||[];const lum=m.length>=3?(+m[0]+ +m[1]+ +m[2])/3:0,al=m.length>3?+m[3]:1;
   if((al>.3&&lum>150)||/gradient/.test(cs.backgroundImage))e.classList.add('egc-sk')})}
 function tag(){
- const x=document.evaluate("//*[contains(normalize-space(text()),'Сума замовлення') or contains(normalize-space(text()),'Order total')]",document.body,null,9,null).singleNodeValue;
+ const x=document.evaluate("//*[contains(normalize-space(text()),'Сума замовлення') or contains(normalize-space(text()),'Order total') or contains(normalize-space(text()),'Total de la commande')]",document.body,null,9,null).singleNodeValue;
  if(!x)return;
  const f=findPanel(x);if(!f)return;
  const {ov,panel}=f;
  if(panel!==ov)T(ov,'egc-ov');T(panel,'egc');
  panel.querySelectorAll('*').forEach(e=>{
   const t=own(e);
-  if(t==='Кошик'||/^(shopping )?cart$/i.test(t))T(e,'egc-t');
-  else if(/^(Продукти|Залиште замовлення|Доставка|Оплата|Спосіб доставки|Спосіб оплати|Контактні дані|Products|Place your order|Delivery|Payment|Delivery method|Payment method|Contact details)$/i.test(t)&&!e.closest('.w-form__label')){T(e,'egc-l')}
-  else if(/Сума замовлення|Order total/i.test(t))T(e,'egc-sum');
+  if(t==='Кошик'||/^(shopping )?cart$|^(votre )?panier$/i.test(t))T(e,'egc-t');
+  else if(/^(Продукти|Залиште замовлення|Доставка|Оплата|Спосіб доставки|Спосіб оплати|Контактні дані|Products|Place your order|Delivery|Payment|Delivery method|Payment method|Contact details|Place an order|Produits|Passez votre commande|Passer la commande|Passer une commande|Passez une commande|Livraison|Paiement|Mode de livraison|Mode de paiement|Coordonnées)$/i.test(t)&&!e.closest('.w-form__label')){T(e,'egc-l')}
+  else if(/Сума замовлення|Order total|Total de la commande/i.test(t))T(e,'egc-sum');
   else if(/^\*$/.test(t))T(e,'egc-req');
   else if(/^[\d\s.,]+\s*(грн|₴|UAH)$/.test(t))T(e,'egc-pr');
  });
@@ -221,7 +221,7 @@ function tag(){
  panel.querySelectorAll('.egc-prow button,.egc-prow [role=button]').forEach(b=>{if(!b.classList.contains('egc-go')&&!b.closest('.egc-qty'))T(b,'egc-del')});
  if(!panel.__egIn){panel.__egIn=1;let d=0;const seen=new Set();
   panel.querySelectorAll('.egc-t,.egc-l,.egc-prow,.egc-sum,input:not([type=number]),textarea,.egc-go').forEach(e=>{let el=e.matches('input,textarea')?e.parentElement:e;if(seen.has(el))return;seen.add(el);el.style.setProperty('--d',d++);T(el,'egc-in')})}
- {const sm=panel.querySelector('.egc-sum');if(sm&&!panel.querySelector('.egc-trust')){const t=document.createElement('div');t.className='egc-trust';t.innerHTML=EN?'<span>36-month warranty</span><span>delivery within Ukraine, other countries on request</span><span>a manager will confirm your order</span>':'<span>гарантія 36 місяців</span><span>доставка по Україні</span><span>менеджер підтвердить замовлення</span>';const lb=[...panel.querySelectorAll('.egc-l')].find(e=>/залиш|оформ|контакт|contact|place your order/i.test(e.textContent));if(lb)lb.before(t);else{let a=sm;while(a.parentElement&&a.parentElement!==panel&&a.parentElement.children.length===1)a=a.parentElement;a.after(t)}}}
+ {const sm=panel.querySelector('.egc-sum');if(sm&&!panel.querySelector('.egc-trust')){const t=document.createElement('div');t.className='egc-trust';t.innerHTML=EN?TT('<span>гарантія 36 місяців</span><span>доставка по Україні</span><span>менеджер підтвердить замовлення</span>'):'<span>гарантія 36 місяців</span><span>доставка по Україні</span><span>менеджер підтвердить замовлення</span>';const lb=[...panel.querySelectorAll('.egc-l')].find(e=>/залиш|оформ|контакт|contact|place (an|your) order|coordonn|pass(er|ez) (la|votre|une) commande/i.test(e.textContent));if(lb)lb.before(t);else{let a=sm;while(a.parentElement&&a.parentElement!==panel&&a.parentElement.children.length===1)a=a.parentElement;a.after(t)}}}
  segs(panel);
  const sum=panel.querySelector('.egc-sum');if(sum){const v=sum.textContent;if(sum.__v&&sum.__v!==v){sum.classList.remove('egc-pulse');void sum.offsetWidth;sum.classList.add('egc-pulse')}sum.__v=v}
  panel.querySelectorAll('input[type=number]').forEach(i=>{let p=i.parentElement;
@@ -265,7 +265,7 @@ function segs(panel){
     let it=[...dd.children].find(x=>(x.textContent||'').trim()===v);if(!it){inp.click();await new Promise(r=>setTimeout(r,200));it=[...dd.children].find(x=>(x.textContent||'').trim()===v)}
     if(it)it.click();
     /* «Організація»: ЄДРПОУ goes into the comment (Daniel's choice), so say so in its placeholder */
-    {const ta=panel.querySelector('textarea');if(ta){if(ta.dataset.egPh==null)ta.dataset.egPh=ta.placeholder;ta.placeholder=/організац|organi[sz]ation|company/i.test(v)?TT('ЄДРПОУ і назва організації'):ta.dataset.egPh}}
+    {const ta=panel.querySelector('textarea');if(ta){if(ta.dataset.egPh==null)ta.dataset.egPh=ta.placeholder;ta.placeholder=/організац|organi[sz]ation|company|entreprise|société/i.test(v)?TT('ЄДРПОУ і назва організації'):ta.dataset.egPh}}
     setTimeout(()=>sg.querySelectorAll('.egc-sb').forEach(x=>x.setAttribute('aria-pressed',x.textContent===cur())),120)})}
   sg.querySelectorAll('.egc-sb').forEach(x=>{const on=String(x.textContent===cur());if(x.getAttribute('aria-pressed')!==on)x.setAttribute('aria-pressed',on)})})}
 let fab=null;
@@ -286,14 +286,14 @@ function chkFab(){
 /* Weblium shows English "Waiting" on the submit button while the order is sent */
 function ukr(){document.querySelectorAll('.egc').forEach(r=>{const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(/^\s*waiting\.{0,3}\s*$/i.test(n.data))n.data=TT('Зачекайте…');else if(EN&&/\d\s*грн/.test(n.data))n.data=n.data.replace(/грн/g,'UAH');else if(EN&&/[А-ЯІЇЄа-яіїє]/.test(n.data)&&n.parentElement&&n.parentElement.closest('.egc-go')){const t=TT(n.data.trim());if(t!==n.data.trim())n.data=t}}})}
 /* while the cart rows are still loading (no quantity input yet) keep everything under the «Продукти» label hidden: Weblium's grey skeleton never shows. Gives up after 4 s. */
-function hold(){document.querySelectorAll('.egc').forEach(panel=>{const t=[...panel.querySelectorAll('.egc-l')].find(e=>/^(Продукти|Products)$/i.test(own(e)));if(!t)return;
+function hold(){document.querySelectorAll('.egc').forEach(panel=>{const t=[...panel.querySelectorAll('.egc-l')].find(e=>/^(Продукти|Products|Produits)$/i.test(own(e)));if(!t)return;
  const has=!!panel.querySelector('input[type=number]');if(has)panel.__t0=0;else if(!panel.__t0){panel.__t0=Date.now();setTimeout(run,4100)}
  const h=!has&&Date.now()-panel.__t0<4000;panel.classList.toggle('egc-wait',h);{let cur=t,stop=false;for(let lv=0;lv<5&&cur&&cur!==panel&&!stop;lv++,cur=cur.parentElement){for(let x=cur.nextElementSibling;x;x=x.nextElementSibling){if(x.matches('.egc-trust,form')||x.querySelector('.egc-trust,form')){stop=true;break}x.classList.toggle('egc-hold',h)}}}})}
 /* cart form: keep what the customer typed while the cart is closed/reopened (and across pages in this tab); cleared on the order confirmation page */
 const FK='egcf';
 const fget=()=>{try{return JSON.parse(sessionStorage.getItem(FK)||'{}')}catch(e){return {}}};
 const fset=(k,v)=>{try{const o=fget();if(v)o[k]=v;else delete o[k];sessionStorage.setItem(FK,JSON.stringify(o))}catch(e){}};
-if(/^(\/en)?\/shop\/order\//.test(location.pathname))try{sessionStorage.removeItem(FK)}catch(e){}
+if(/^(\/(en|fr))?\/shop\/order\//.test(location.pathname))try{sessionStorage.removeItem(FK)}catch(e){}
 const fkey=el=>{const f=el.closest('.w-form__field');const l=f&&f.querySelector('.w-form__label');return l?(l.textContent||'').replace(/\*/g,'').replace(/\s+/g,' ').trim():''};
 document.addEventListener('input',e=>{const el=e.target;if(!el.matches||!el.matches('.egc form input,.egc form textarea')||el.matches('.js-product-option-input,[type=checkbox],[type=radio]'))return;const k=fkey(el);if(k)fset(k,el.value)},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.egc-sb');if(b&&e.isTrusted){const sg=b.closest('.egc-seg');fset('sel:'+(sg?fkey(sg):''),b.textContent)}},true);
@@ -302,7 +302,7 @@ function forms(){const sv=fget();if(!Object.keys(sv).length)return;
  document.querySelectorAll('.egc form input,.egc form textarea').forEach(el=>{if(el.__egr||el.matches('.js-product-option-input,[type=checkbox],[type=radio],[type=hidden]'))return;const k=fkey(el);if(!k)return;el.__egr=1;if(sv[k]&&!el.value&&document.activeElement!==el)setv(el,sv[k])});
  document.querySelectorAll('.egc .egc-seg').forEach(sg=>{if(sg.__egr)return;sg.__egr=1;const v=sv['sel:'+fkey(sg)];if(!v)return;const b=[...sg.querySelectorAll('.egc-sb')].find(x=>x.textContent===v);if(b&&b.getAttribute('aria-pressed')!=='true')b.click()})}
 /* phone: Ukrainian format, fixed «+38 0» start, shaped as +38 0XX XXX XX XX */
-const isPhone=el=>/^(телефон|phone)/i.test(fkey(el));
+const isPhone=el=>/^(телефон|phone|t[ée]l[ée]phone)/i.test(fkey(el));
 let phBusy=false;
 const phFmt=v=>{let d=String(v).replace(/\D/g,'');if(d.startsWith('380'))d=d;else if(d.startsWith('80'))d='3'+d;else if(d.startsWith('38'))d='380'+d.slice(2);else if(d.startsWith('0'))d='38'+d;else d='380'+d;d=d.slice(0,12);
  const r=d.slice(2);return '+38 '+r.slice(0,3)+(r.length>3?' '+r.slice(3,6):'')+(r.length>6?' '+r.slice(6,8):'')+(r.length>8?' '+r.slice(8,10):'')};
@@ -312,8 +312,8 @@ if(window.EG_PHONE_FMT)document.addEventListener('focusout',e=>{const el=e.targe
 if(window.EG_PHONE_FMT)document.addEventListener('input',e=>{const el=e.target;if(phBusy||!el.matches||!el.matches('.egc form input')||!isPhone(el))return;phSet(el,phFmt(el.value))},true);
 if(window.EG_PHONE_FMT)document.addEventListener('keydown',e=>{const el=e.target;if(el.matches&&el.matches('.egc form input')&&isPhone(el)&&(e.key==='Backspace'||e.key==='Delete')&&el.value.replace(/\D/g,'').length<=3)e.preventDefault()},true);
 /* pickup chosen in a delivery switch: the address field is not needed. Weblium still wants it filled, so we put «Самовивіз» in it and hide it. */
-function pickup(){document.querySelectorAll('.egc .egc-seg').forEach(sg=>{const on=sg.querySelector('.egc-sb[aria-pressed="true"]');const pick=!!on&&/самовивіз|pick-?up/i.test(on.textContent);
- const fld=[...document.querySelectorAll('.egc form .w-form__field')].find(f=>/адрес|address/i.test((f.querySelector('.w-form__label')||{}).textContent||''));if(!fld||!sg.querySelector('.egc-sb')||![...sg.querySelectorAll('.egc-sb')].some(b=>/самовивіз|pick-?up/i.test(b.textContent)))return;
+function pickup(){document.querySelectorAll('.egc .egc-seg').forEach(sg=>{const on=sg.querySelector('.egc-sb[aria-pressed="true"]');const pick=!!on&&/самовивіз|pick-?up|retrait/i.test(on.textContent);
+ const fld=[...document.querySelectorAll('.egc form .w-form__field')].find(f=>/адрес|address|adresse/i.test((f.querySelector('.w-form__label')||{}).textContent||''));if(!fld||!sg.querySelector('.egc-sb')||![...sg.querySelectorAll('.egc-sb')].some(b=>/самовивіз|pick-?up|retrait/i.test(b.textContent)))return;
  const inp=fld.querySelector('input,textarea');if(!inp)return;
  if(pick){if(inp.value!==TT('Самовивіз'))phSet2(inp,TT('Самовивіз'));fld.style.display='none';fld.__egPick=1}
  else if(fld.__egPick){fld.__egPick=0;fld.style.display='';if(inp.value===TT('Самовивіз'))phSet2(inp,'')}})}
@@ -321,7 +321,7 @@ const phSet2=(el,v)=>{const proto=el.tagName==='TEXTAREA'?HTMLTextAreaElement.pr
 /* debug: in the console type  copy(egDump())  with the cart open, then paste the result into the chat */
 window.egDump=(root)=>{const p=root||document.querySelector('.egc');if(!p)return 'no cart';const f=e=>{const t=[...e.childNodes].filter(n=>n.nodeType==3).map(n=>n.textContent.trim()).join(' ').slice(0,40);const c=typeof e.className=='string'?e.className:'';const d=[...e.attributes].filter(a=>/^data-eg|^href$|^style$/.test(a.name)).map(a=>' '+a.name+'="'+a.value.replace(/\n/g,'|').slice(0,80)+'"').join('');let bg='';if(!e.children.length&&!t){const cs=getComputedStyle(e);bg=' bg="'+cs.backgroundColor+' '+cs.backgroundImage.slice(0,40)+' anim='+cs.animationName+' '+Math.round(e.getBoundingClientRect().width)+'x'+Math.round(e.getBoundingClientRect().height)+'"'}return '<'+e.tagName.toLowerCase()+(c?' c="'+c+'"':'')+d+bg+'>'+t+[...e.children].filter(x=>!/^(SCRIPT|STYLE|TEMPLATE|PATH)$/i.test(x.tagName)).map(f).join('')+'</>'};return f(p)};
 /* the cart skeleton lasts a moment: keep a dump of it in window.__egSkel for debugging (copy(__egSkel)) */
-function skelSnap(){document.querySelectorAll('.egc').forEach(panel=>{if(panel.querySelector('input[type=number]')){window.__egSkelOn=0;return}if(![...panel.querySelectorAll('.egc-l')].some(e=>/^(Продукти|Products)$/i.test(own(e))))return;if(!window.__egSkelOn){window.__egSkelOn=1;const ovv=panel.closest('.egc-ov')||panel.parentElement;window.__egSkel=window.egDump(ovv);setTimeout(()=>{window.__egSkel2=window.egDump(ovv)},150)}})}
+function skelSnap(){document.querySelectorAll('.egc').forEach(panel=>{if(panel.querySelector('input[type=number]')){window.__egSkelOn=0;return}if(![...panel.querySelectorAll('.egc-l')].some(e=>/^(Продукти|Products|Produits)$/i.test(own(e))))return;if(!window.__egSkelOn){window.__egSkelOn=1;const ovv=panel.closest('.egc-ov')||panel.parentElement;window.__egSkel=window.egDump(ovv);setTimeout(()=>{window.__egSkel2=window.egDump(ovv)},150)}})}
 let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{tag()}catch(e){}try{tagFab()}catch(e){}try{ukr()}catch(e){}try{document.querySelectorAll('.egc').forEach(skel)}catch(e){}try{hold()}catch(e){}try{skel2()}catch(e){}try{forms()}catch(e){}try{skelSnap()}catch(e){}try{pickup()}catch(e){}})};
 /* Weblium re-renders rows and resets their class attribute (our tags vanish, name/photo look broken until something else changes): watch class changes too */
 new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-pressed']});
