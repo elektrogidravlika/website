@@ -284,7 +284,7 @@ function tagFab(){
 function chkFab(){
  const b=[...fab.querySelectorAll('*')].find(e=>/^\d+$/.test(own(e)));if(b){T(b,'egc-badge');const v=own(b);if(fab.__v&&fab.__v!==v){fab.classList.remove('egc-bump');void fab.offsetWidth;fab.classList.add('egc-bump')}fab.__v=v}}
 /* Weblium shows English "Waiting" on the submit button while the order is sent */
-function ukr(){document.querySelectorAll('.egc').forEach(r=>{const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/^\s*waiting\.{0,3}\s*$/i.test(n.data))n.data=TT('Зачекайте…')})}
+function ukr(){document.querySelectorAll('.egc').forEach(r=>{const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(/^\s*waiting\.{0,3}\s*$/i.test(n.data))n.data=TT('Зачекайте…');else if(EN&&/\d\s*грн/.test(n.data))n.data=n.data.replace(/грн/g,'UAH')}})}
 /* while the cart rows are still loading (no quantity input yet) keep everything under the «Продукти» label hidden: Weblium's grey skeleton never shows. Gives up after 4 s. */
 function hold(){document.querySelectorAll('.egc').forEach(panel=>{const t=[...panel.querySelectorAll('.egc-l')].find(e=>/^(Продукти|Products)$/i.test(own(e)));if(!t)return;
  const has=!!panel.querySelector('input[type=number]');if(has)panel.__t0=0;else if(!panel.__t0){panel.__t0=Date.now();setTimeout(run,4100)}

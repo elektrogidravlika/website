@@ -4,6 +4,8 @@
 home=p==='',
 prod=!!m&&'|vykhor|vihor-mini|sensor-2|sensor-1m|sensor-1d|kratos|kotushka-petd-200-120-m|kotushka-petd200|vsm-0152|cerberus|kairos|sensor-1v|'.indexOf('|'+m[1]+'|')>=0;
 if(!home&&!prod)return;
+/* hreflang: Ukrainian and English versions of the home page and product pages point at each other */
+if(!document.querySelector('link[rel=alternate][hreflang=en]')){var o=location.origin,q=p||'/';[['uk',o+q],['en',o+'/en'+(p||'/')],['x-default',o+q]].forEach(function(a){var l=document.createElement('link');l.rel='alternate';l.hreflang=a[0];l.href=a[1];document.head.appendChild(l)})}
 var B='https://elektrogidravlika.github.io/website/',h=document.head;
 function L(a){var l=document.createElement('link');for(var k in a)l.setAttribute(k,a[k]);h.appendChild(l)}
 L({rel:'preconnect',href:'https://fonts.googleapis.com'});
