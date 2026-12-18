@@ -209,8 +209,8 @@ sec,section{display:block;position:relative}
 .steps p{grid-column:2;font-size:14.5px;color:var(--t2);max-height:0;overflow:hidden;opacity:0;transition:max-height .6s var(--ease),opacity .5s,margin .6s var(--ease)}
 .steps li.on h3{color:#fff}.steps li.on em{color:var(--r)}
 .steps li.on p{max-height:90px;opacity:1;margin-top:8px}
-.steps .bar{position:absolute;left:0;bottom:-1px;height:1px;width:0;background:var(--r)}
-.steps li.on .bar{animation:bar 4.2s linear forwards}
+.steps .bar{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--r)}
+.steps li.on .bar{animation:bar 3s linear forwards}
 .paused .steps li.on .bar{animation-play-state:paused}
 @keyframes bar{to{width:100%}}
 .cancel{margin-top:22px;font-size:14px;color:var(--t2);display:flex;gap:12px;align-items:flex-start;max-width:56ch}
@@ -667,7 +667,7 @@ const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)retur
 $$('[data-count]').forEach(b=>cio.observe(b));
 
 /* how-it-works steps: auto cycle, LEDs follow the step */
-const lis=$$('.steps li'),viz=$('.viz'),tag=$('.ptag');let cur=-1,timer=0,inView=false;
+const lis=$$('.steps li'),viz=$('.viz'),tag=$('.ptag');let cur=-1,timer=0,inView=false;const STEP_MS=3000;
 const WV={spike:'M0 100H150L162 8L176 100H400',damp:'M0 100H120C150 100 160 78 200 78S270 100 400 100',long:'M0 100H50L56 38H344L350 100H400',flat:'M0 100H400'};
 function step(i){cur=i;lis.forEach((l,j)=>{l.classList.toggle('on',j==i);const b=l.querySelector('.bar');b.style.animation='none';b.offsetWidth;b.style.animation=''});
  const s=S[i],led=s.led||{};
@@ -678,22 +678,22 @@ function step(i){cur=i;lis.forEach((l,j)=>{l.classList.toggle('on',j==i);const b
   const g1=$('.gw .g1');if(g1){g1.setAttribute('d',WV[s.wave]||WV.flat);g1.classList.toggle('ok',s.vc=='g');g1.classList.remove('dr');void g1.getBoundingClientRect();g1.classList.add('dr')}
   tag.textContent=s.tag||'';tag.classList.toggle('r',!!s.red);
   viz.classList.remove('vib','boom');void viz.offsetWidth;if(s.vib)viz.classList.add('vib');if(s.boom)viz.classList.add('boom');
-  clearTimeout(timer);if(inView&&!matchMedia('(max-width:900px)').matches)timer=setTimeout(()=>step((cur+1)%S.length),4200);return}
+  clearTimeout(timer);if(inView)timer=setTimeout(()=>step((cur+1)%S.length),STEP_MS);return}
  $$('.lp').forEach(l=>{const k=l.dataset.led,b=/^b\d$/.test(k)?+k[1]<=(led.bat||0):!!led[k];l.classList.toggle('on',b)});
  if(H.rings){const rg=s.ring||{};$$('.lit').forEach(r=>{const k=r.dataset.lit,v=/^b\d$/.test(k)?+k[1]<=(led.bat||0):rg[k];r.classList.toggle('on',!!v);r.classList.toggle('blink',v=='b')});
   const pr=s.press||[];$$('.cap2').forEach(c=>{const on=pr.includes(c.dataset.cap2);c.classList.toggle('dn',on);c.previousElementSibling.classList.toggle('on',on)});$$('.lit').forEach(l=>{const c=$$('.cap2').find(c=>c.dataset.cap2==l.dataset.lit);l.classList.toggle('dn',pr.includes(l.dataset.lit));if(c)l.style.transformOrigin=c.style.transformOrigin});
   viz.classList.remove('vib','boom');void viz.offsetWidth;if(s.vib)viz.classList.add('vib');if(s.boom)viz.classList.add('boom');
   tag.textContent=s.tag||'';tag.classList.toggle('r',!!s.red);
-  clearTimeout(timer);if(inView&&!matchMedia('(max-width:900px)').matches)timer=setTimeout(()=>step((cur+1)%S.length),4200);return}
+  clearTimeout(timer);if(inView)timer=setTimeout(()=>step((cur+1)%S.length),STEP_MS);return}
  $$('.pb').forEach(p=>p.classList.toggle('on',p.dataset.pb==s.btn||(s.btn=='fire'&&p.dataset.pb=='chg')));
  $$('.cap').forEach(p=>{const on=p.dataset.cap==s.btn||(s.btn=='fire'&&p.dataset.cap=='chg');p.classList.toggle('on',on);const h=p.previousElementSibling;h.classList.toggle('on',on);h.classList.toggle('fire',p.dataset.cap=='fire')});
  viz.classList.remove('vib','boom');void viz.offsetWidth;if(s.vib)viz.classList.add('vib');if(s.boom)viz.classList.add('boom');
  tag.textContent=s.btn=='fire'?'«ПІДРИВ»':s.btn=='chg'?'«ЗАРЯД ТРИМАТИ»':'«АКБ/МЕРЕЖА»';tag.classList.toggle('r',s.btn=='fire');
- clearTimeout(timer);if(inView&&!matchMedia('(max-width:900px)').matches)timer=setTimeout(()=>step((cur+1)%S.length),4200)}
+ clearTimeout(timer);if(inView)timer=setTimeout(()=>step((cur+1)%S.length),STEP_MS)}
 lis.forEach((l,i)=>l.querySelector('button').addEventListener('click',()=>step(i)));
 const how=$('#how');
-if(how){how.addEventListener('mouseenter',()=>{how.classList.add('paused');clearTimeout(timer)});
-how.addEventListener('mouseleave',()=>{how.classList.remove('paused');step(cur)});
+if(how){const st=$('.steps');st.addEventListener('mouseenter',()=>{how.classList.add('paused');clearTimeout(timer)});
+st.addEventListener('mouseleave',()=>{how.classList.remove('paused');step(cur)});
 new IntersectionObserver(es=>{inView=es[0].isIntersecting;if(inView)step(cur<0?0:cur);else clearTimeout(timer)},{threshold:.35}).observe(how);}
 
 /* phones: «all specs» button */
