@@ -1,6 +1,10 @@
 /* EG site header for eg.ua (replaces the Weblium header block). Source: eg-site/weblium/header.js */
 (()=>{
 if(window.EG_HDR)return;
+/* /en/: load i18n.js first (English texts), then run this script again */
+if(/^\/en(\/|$)/.test(location.pathname)&&!window.EG_I18N){const me=document.currentScript&&document.currentScript.src;if(me){const b=me.replace(/[?#].*$/,'').replace(/[^/]*$/,'');
+ let s=document.querySelector('script[data-eg-i18n]');if(!s){s=document.createElement('script');s.src=b+'i18n.js';s.dataset.egI18n='1';document.head.appendChild(s)}
+ const go=()=>{const r=document.createElement('script');r.src=me;document.head.appendChild(r)};s.addEventListener('load',go);s.addEventListener('error',go);return}}
 const BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 /* restyle of the Weblium cart popup (test mode inside cart.js) */
 if(BASE&&!window.__egCart){const c=document.createElement('script');c.src=BASE+'cart.js';c.async=true;document.head.appendChild(c)}
