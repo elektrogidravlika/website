@@ -779,16 +779,17 @@ root.addEventListener('click',async e=>{const b=e.target.closest('[data-buy]');i
 :host #hero .bdgs{margin-top:14px}
 :host #hero .buy{margin-top:16px}
 :host #hero .chw{margin-top:12px}
-:host #specs,:host #kit,:host #rel,:host #cta{min-height:100svh;box-sizing:border-box;padding-top:64px;padding-bottom:var(--bb2);display:flex;flex-direction:column;justify-content:center}
+:host #specs,:host #kit,:host #rel,:host #cta{min-height:0;box-sizing:border-box;padding-top:56px;padding-bottom:36px;display:flex;flex-direction:column;justify-content:flex-start}
+:host #cta{padding-bottom:var(--bb2)}
 :host #specs>.wrap,:host #kit>.wrap,:host #rel>.wrap,:host #cta>.wrap{width:100%;box-sizing:border-box}
-:host #specs .top{margin-bottom:14px}
+:host #specs{padding-top:44px;padding-bottom:22px}
+:host #specs .top{margin-bottom:12px}
+:host #specs .acc{margin-top:-4px}
 :host #specs .top .lead{margin-top:8px;font-size:13.5px;line-height:1.45}
 :host #specs .view.tiles{gap:8px}
 :host #specs .tiles[class*=" g"] .tl.ic.sm{grid-column:span 1!important}
-:host #specs .tiles .tl{min-height:0;height:auto;padding-top:12px;padding-bottom:12px}
 :host #specs .tiles .tl.im{min-height:96px}
 :host #specs .acc{margin-top:0;font-size:12px;line-height:1.45}
-:host #specs .tiles[class*=" g"]{grid-auto-rows:100px}
 :host #specs .more-sp{height:46px;margin-top:6px}
 :host #kit .wrap{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 var(--pad);margin:0;scroll-padding:0 var(--pad)}
 :host #kit .wrap::-webkit-scrollbar{display:none}
@@ -798,15 +799,28 @@ root.addEventListener('click',async e=>{const b=e.target.closest('[data-buy]');i
 :host .kdots{display:flex;justify-content:center;gap:6px;margin-top:14px}
 :host .kdots i{width:6px;height:6px;border-radius:3px;background:#3A3A3A;transition:width .3s,background .3s}
 :host .kdots i.on{width:18px;background:var(--r,#F3001B)}
-:host #cta{justify-content:space-between}
+:host #kit .box.w .wr p{font-size:13px;line-height:1.45}
+:host #build{min-height:0;box-sizing:border-box;padding-top:56px;padding-bottom:36px}
+:host #build .top{margin-bottom:14px}
+:host #build .top .lead{margin-top:8px;font-size:13.5px;line-height:1.45}
+:host #build .bw{gap:12px}
+:host #build .bs h4{margin-bottom:8px}
+:host #build .bs .o{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 calc(-1*var(--pad));padding:2px var(--pad) 4px;scroll-padding:0 var(--pad)}
+:host #build .bs .o::-webkit-scrollbar{display:none}
+:host #build .bs button{flex:0 0 92px;scroll-snap-align:start;padding:6px 6px 9px;border-radius:14px}
+:host #build .bs button svg{height:40px}
+:host #build .bv{min-height:0;height:150px}
+:host #build .bsum{margin-top:12px}
+
 }
 @media(max-width:900px) and (max-height:780px){
 :host #hero .shot{min-height:170px}
 :host #hero .lead{font-size:13px;-webkit-line-clamp:4;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
 :host #specs .top .lead{display:none}
-:host #specs .tiles .tl{padding-top:9px;padding-bottom:9px}
 :host #specs .acc{display:none}
-:host #specs,:host #kit,:host #rel,:host #cta{padding-top:58px}
+:host #specs,:host #kit,:host #rel,:host #cta,:host #build{padding-top:58px}
+:host #build .top .lead{display:none}
+:host #build .bv{height:120px}
 :host #kit .box{padding:20px}
 :host #kit .box h2{font-size:34px}
 :host #kit .box ol li{padding-top:6px;padding-bottom:6px;font-size:14px}
