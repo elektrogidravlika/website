@@ -766,5 +766,71 @@ root.addEventListener('click',async e=>{const b=e.target.closest('[data-buy]');i
  if(n){n.click();$$('[data-buy]').forEach(x=>{x.classList.add('ok');x.firstChild.textContent='У кошику ✓ '});toast(P.name+(B?' ('+bsel.join(' / ')+')':'')+(P.opt?' ('+vlab(vk)+')':'')+' — додано в кошик');setTimeout(()=>$$('[data-buy]').forEach(x=>{x.classList.remove('ok');x.firstChild.textContent='Купити '}),2200)}
  else location.href=SHOP+(P.slug||id);
 });
+/*FIT{*/
+/* phones (<=900px): each section fits one screen: shorter photo so price + «Купити» are on the first screen, compact specs, kit and warranty as a swipe pair (2026-12-19) */
+{const st=document.createElement('style');st.textContent=`@media(max-width:900px){
+:host{--bb2:calc(84px + env(safe-area-inset-bottom,0px))}
+:host #hero{min-height:100svh;box-sizing:border-box}
+:host #hero .shot{aspect-ratio:auto;height:auto;flex:1 1 0;min-height:clamp(190px,30svh,300px);max-height:52svh}
+:host #hero .wrap{flex:none}
+:host #hero .wrap{margin-top:-48px;padding-bottom:24px;justify-content:flex-start}
+:host #hero .crumb{display:none}
+:host #hero h1{font-size:min(calc(min(620px,calc(92*var(--uw)))*2.05/var(--n)),76px)}
+:host #hero .lead{margin-top:12px;font-size:14px;line-height:1.5}
+:host #hero .bdgs{margin-top:14px}
+:host #hero .buy{margin-top:16px}
+:host #hero .chw{margin-top:12px}
+:host #specs,:host #kit,:host #rel,:host #cta{min-height:0;box-sizing:border-box;padding-top:56px;padding-bottom:36px;display:flex;flex-direction:column;justify-content:flex-start}
+:host #cta{padding-bottom:var(--bb2)}
+:host #specs>.wrap,:host #kit>.wrap,:host #rel>.wrap,:host #cta>.wrap{width:100%;box-sizing:border-box}
+:host #specs{padding-top:44px;padding-bottom:22px}
+:host #specs .top{margin-bottom:12px}
+:host #specs .acc{margin-top:-4px}
+:host #specs .top .lead{margin-top:8px;font-size:13.5px;line-height:1.45}
+:host #specs .view.tiles{gap:8px}
+:host #specs .tiles[class*=" g"] .tl.ic.sm{grid-column:span 1!important}
+:host #specs .tiles .tl.im{min-height:96px}
+:host #specs .acc{margin-top:0;font-size:12px;line-height:1.45}
+:host #specs .more-sp{height:46px;margin-top:6px}
+:host #kit .wrap{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 var(--pad);margin:0;scroll-padding:0 var(--pad)}
+:host #kit .wrap::-webkit-scrollbar{display:none}
+:host #kit .wrap>.box{flex:0 0 86%;scroll-snap-align:start;box-sizing:border-box;margin:0}
+:host #kit .wrap.solo>.box{flex-basis:100%}
+:host #kit .box ol li{padding-top:10px;padding-bottom:10px}
+:host .kdots{display:flex;justify-content:center;gap:6px;margin-top:14px}
+:host .kdots i{width:6px;height:6px;border-radius:3px;background:#3A3A3A;transition:width .3s,background .3s}
+:host .kdots i.on{width:18px;background:var(--r,#F3001B)}
+:host #kit .box.w .wr p{font-size:13px;line-height:1.45}
+:host #build{min-height:0;box-sizing:border-box;padding-top:56px;padding-bottom:36px}
+:host #build .top{margin-bottom:14px}
+:host #build .top .lead{margin-top:8px;font-size:13.5px;line-height:1.45}
+:host #build .bw{gap:12px}
+:host #build .bs h4{margin-bottom:8px}
+:host #build .bs .o{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 calc(-1*var(--pad));padding:2px var(--pad) 4px;scroll-padding:0 var(--pad)}
+:host #build .bs .o::-webkit-scrollbar{display:none}
+:host #build .bs button{flex:0 0 92px;scroll-snap-align:start;padding:6px 6px 9px;border-radius:14px}
+:host #build .bs button svg{height:40px}
+:host #build .bv{min-height:0;height:150px}
+:host #build .bsum{margin-top:12px}
+
+}
+@media(max-width:900px) and (max-height:780px){
+:host #hero .shot{min-height:170px}
+:host #hero .lead{font-size:13px;-webkit-line-clamp:4;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+:host #specs .top .lead{display:none}
+:host #specs .acc{display:none}
+:host #specs,:host #kit,:host #rel,:host #cta,:host #build{padding-top:58px}
+:host #build .top .lead{display:none}
+:host #build .bv{height:120px}
+:host #kit .box{padding:20px}
+:host #kit .box h2{font-size:34px}
+:host #kit .box ol li{padding-top:6px;padding-bottom:6px;font-size:14px}
+:host #kit .box .note{font-size:12.5px}
+}`;root.appendChild(st);
+ const kw=$('#kit .wrap'),bx=kw?[...kw.children].filter(e=>e.classList.contains('box')):[];
+ if(kw&&bx.length>1){const d=document.createElement('div');d.className='kdots';d.innerHTML=bx.map((_,i)=>'<i'+(i?'':' class="on"')+'></i>').join('');kw.after(d);
+  kw.addEventListener('scroll',()=>{const k=Math.round(kw.scrollLeft/Math.max(1,kw.scrollWidth-kw.clientWidth)*(bx.length-1));[...d.children].forEach((x,i)=>x.classList.toggle('on',i==k))},{passive:true});
+  const mq=matchMedia('(max-width:900px)'),sh=()=>{d.style.display=mq.matches?'':'none'};sh();mq.addEventListener('change',sh)}}
+/*}FIT*/
 }
 })();
