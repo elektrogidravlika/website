@@ -347,6 +347,8 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
 :host #scheme.f5 .fpv p{display:block;flex:0 0 100%;margin:0 0 6px;font-size:14.5px;line-height:1.5;color:#BDBDB7}
 :host #scheme.f5 .fpv .ft{order:-1}
 :host #scheme .fpv .fico{display:none}
+:host #scheme.sw #sr .ss.cur,:host #scheme.sw #sr .ss.cur+.ssd,:host #scheme.sw.f5 .fpv{animation:egSw .38s cubic-bezier(.2,.7,.2,1)}
+@keyframes egSw{from{opacity:0;transform:translateX(var(--sd,24px))}}
 :host #about .yb .yrl{margin:0}
 :host #about .yr{font-size:40cqw}
 :host #about .yb .yrw{margin:0 0 14px 2px;font-size:clamp(30px,calc(8*var(--uw,1vw)),44px)}
@@ -382,10 +384,19 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
  const sc=$('#scheme'),srs=$('#sr .srs'),fpv=$('#scheme .fpv'),mq=matchMedia('(max-width:900px)');let tabs=null;
  const pick=k=>{const ss=$$('#sr .ss');ss.forEach((s,i)=>s.classList.toggle('cur',i==k));sc.classList.toggle('f5',k==ss.length);cur=k;if(tabs)[...tabs.children].forEach((b,i)=>b.classList.toggle('on',i==k))};
  let cur=0;const eq=()=>{if(!tabs)return;const sr=$('#sr'),n=$$('#sr .ss').length,k=cur;sr.style.minHeight='';if(fpv)fpv.style.minHeight='';let mx=0;for(let i=0;i<=n;i++){pick(i);mx=Math.max(mx,i<n?sr.offsetHeight:fpv?fpv.offsetHeight:0)}if(mx){sr.style.minHeight=mx+'px';if(fpv)fpv.style.minHeight=mx+'px'}pick(k)};
+ const go=k=>{if(k===cur)return;const d=k>cur?1:-1;pick(k);sc.style.setProperty('--sd',d*32+'px');sc.classList.toggle('sw',false);void sc.offsetWidth;sc.classList.add('sw')};
+ /* swipe left/right over the stage = next/previous tab; a card row that can still scroll that way scrolls first */
+ {const zone=sc&&sc.querySelector('.wrap');let x0=0,y0=0,x1=0,y1=0,row=null,sl=0,on=false;
+  if(zone){zone.addEventListener('touchstart',e=>{if(!tabs)return;const t=e.touches[0];x0=x1=t.clientX;y0=y1=t.clientY;row=e.target.closest?e.target.closest('.ssd'):null;sl=row?row.scrollLeft:0;on=true},{passive:true});
+   zone.addEventListener('touchmove',e=>{const t=e.touches[0];x1=t.clientX;y1=t.clientY},{passive:true});
+   const end=e=>{if(!on||!tabs)return;on=false;const t=e.changedTouches&&e.changedTouches[0];if(t&&e.type=='touchend'){x1=t.clientX;y1=t.clientY}const dx=x1-x0,dy=y1-y0;if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.4)return;
+    if(row){const mx=row.scrollWidth-row.clientWidth;if(Math.abs(row.scrollLeft-sl)>4)return;if(dx<0&&sl<mx-4)return;if(dx>0&&sl>4)return}
+    const n=$$('#sr .ss').length+(fpv?1:0),k=cur+(dx<0?1:-1);if(k>=0&&k<n)go(k)};
+   zone.addEventListener('touchend',end,{passive:true});zone.addEventListener('touchcancel',end,{passive:true})}}
  const mk=()=>{if(!sc||!srs)return;
   if(mq.matches&&!tabs){tabs=document.createElement('div');tabs.className='stabs';
-   $$('#sr .ss').forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<i>0'+(i+1)+'</i><span></span>';b.lastChild.textContent=s.querySelector('b').textContent;b.onclick=()=>pick(i);tabs.appendChild(b)});
-   if(fpv){const b=document.createElement('button');b.type='button';b.innerHTML='<i>+</i><span>FPV</span>';b.onclick=()=>pick($$('#sr .ss').length);tabs.appendChild(b)}
+   $$('#sr .ss').forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<i>0'+(i+1)+'</i><span></span>';b.lastChild.textContent=s.querySelector('b').textContent;b.onclick=()=>go(i);tabs.appendChild(b)});
+   if(fpv){const b=document.createElement('button');b.type='button';b.innerHTML='<i>+</i><span>FPV</span>';b.onclick=()=>go($$('#sr .ss').length);tabs.appendChild(b)}
    $('#sr').before(tabs);pick(0);eq()}
   else if(!mq.matches&&tabs){tabs.parentNode.removeChild(tabs);tabs=null;sc.classList.remove('f5');$('#sr').style.minHeight='';if(fpv)fpv.style.minHeight=''}};
  mk();mq.addEventListener('change',mk);addEventListener('load',eq);document.fonts&&document.fonts.ready.then(eq);let rt,lw=innerWidth;addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;clearTimeout(rt);rt=setTimeout(eq,200)})}
