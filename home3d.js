@@ -17,7 +17,7 @@ const coilPath = sp + `C${f(spEnd[0] - 10)} ${f(Y + 80)} ${f(cx + 40)} ${Y + 84}
 let ticks = '';
 for (let x = 220; x <= 380; x += 20) ticks += `<line class="tk" x1="${x}" y1="${Y + 8}" x2="${x}" y2="${Y + (x % 80 === 60 ? 18 : 13)}"/>`;
 const z1 = `<path class="b" d="${coilPath}"/><path class="hot p1" pathLength="100" d="${coilPath}"/>${ticks}
-<text class="mn" x="220" y="${Y + 36}">0</text><text class="mn" x="380" y="${Y + 36}" text-anchor="end">120 м</text>`;
+<text class="mn" x="220" y="${Y + 36}">0</text><text class="mn" x="380" y="${Y + 36}" text-anchor="end">120 м</text>`;
 
 /* 2 — gauge over the wire, needle settles, readout */
 let arc = '', gt = '';
