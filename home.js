@@ -314,6 +314,7 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
 :host main>section>.sc{box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start}
 :host main>section:not(#hero)>.sc{min-height:0}
 :host main>section>.sc>.wrap{width:100%}
+:host #line .trk,:host #line .cats,:host .cnd,:host #sr .ssd{overflow-y:hidden!important;overscroll-behavior-x:contain}
 :host #line>.sc,:host #build>.sc,:host #scheme>.sc,:host #about>.sc,:host #buy>.sc,:host #contact>.sc{padding-top:52px;padding-bottom:20px}
 
 :host #line .top,:host #build .top,:host #scheme .top,:host #about .top{row-gap:0}
@@ -350,9 +351,11 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
 :host #scheme .fpv .fico{display:none}
 :host #scheme.sw #sr .ss.cur,:host #scheme.sw #sr .ss.cur+.ssd,:host #scheme.sw.f5 .fpv{animation:egSw .38s cubic-bezier(.2,.7,.2,1)}
 @keyframes egSw{from{opacity:0;transform:translateX(var(--sd,24px))}}
-:host #about .yb .yrl{margin:0}
-:host #about .yr{font-size:40cqw}
-:host #about .yb .yrw{margin:0 0 14px 2px;font-size:clamp(30px,calc(8*var(--uw,1vw)),44px)}
+:host main>#hero{order:0}:host main>#about{order:1}:host main>#line{order:2}:host main>#scheme{order:3}:host main>#build{order:4}:host main>#buy{order:5}:host main>#contact{order:6}
+:host #about .yb{grid-template-columns:auto 1fr;align-items:end;column-gap:12px;margin-bottom:26px}
+:host #about .yb .yrl{margin:0 0 4px 2px}
+:host #about .yr{font-size:34cqw}
+:host #about .yb .yrw{margin:0 0 .16em;font-size:clamp(26px,calc(7.4*var(--uw,1vw)),36px)}
 :host #about .abt h2{font-size:clamp(30px,calc(9*var(--uw,1vw)),40px)}
 :host #about .tiles{margin-top:14px}
 :host #about .tiles>div{padding-top:10px!important;padding-bottom:10px!important;gap:3px}
@@ -371,8 +374,8 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
 :host main>section h2{font-size:clamp(28px,calc(8.4*var(--uw,1vw)),36px)!important}
 :host main>section .lead{font-size:13.5px;line-height:1.45}
 :host #line>.sc,:host #build>.sc,:host #scheme>.sc,:host #about>.sc,:host #buy>.sc,:host #contact>.sc{padding-top:48px}
-:host #about .yr{font-size:32cqw}
-:host #about .yb .yrw{margin-bottom:8px}
+:host #about .yr{font-size:30cqw}
+
 :host #about .tiles b{font-size:22px}
 :host #about .tiles p{font-size:12px}
 :host #buy .rows>div{padding-top:9px;padding-bottom:9px}

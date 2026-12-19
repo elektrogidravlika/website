@@ -797,6 +797,12 @@ root.addEventListener('click',async e=>{const b=e.target.closest('[data-buy]');i
 :host #kit .wrap>.box{flex:0 0 86%;scroll-snap-align:start;box-sizing:border-box;margin:0}
 :host #kit .wrap.solo>.box{flex-basis:100%}
 :host #kit .box ol li{padding-top:10px;padding-bottom:10px}
+:host #specs .lr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:16px;align-items:baseline;margin:0;padding:12px 0;border-radius:0}
+:host #specs .lr:hover{background:none}
+:host #specs .lr span{max-width:none;font-size:14px}
+:host #specs .lr b{white-space:normal;text-align:right;font-size:14px;overflow-wrap:anywhere}
+:host #rel .rl,:host #kit .wrap,:host #build .bs .o,:host .rl{overflow-y:hidden!important;overscroll-behavior-x:contain}
+:host .card:hover{transform:none;box-shadow:none}:host .card:hover .ph img{transform:none}
 :host .kdots{display:flex;justify-content:center;gap:6px;margin-top:14px}
 :host .kdots i{width:6px;height:6px;border-radius:3px;background:#3A3A3A;transition:width .3s,background .3s}
 :host .kdots i.on{width:18px;background:var(--r,#F3001B)}

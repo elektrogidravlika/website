@@ -43,6 +43,7 @@ root.innerHTML=`<style>
 .h{position:fixed;inset:0 0 auto;z-index:2147483000;color:#fff;font:400 14px/1.4 Geologica,system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:color .5s,background .4s,backdrop-filter .4s;}
 .h.solid{background:rgba(12,12,12,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .h.lt{color:#111;background:rgba(236,236,232,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+@media(max-width:1000px){.h.lt{background:rgba(236,236,232,.96)}.h.solid{background:rgba(12,12,12,.96)}}
 .w{max-width:1400px;margin:0 auto;padding:0 var(--hp,40px);display:flex;align-items:center;gap:28px;height:76px;box-sizing:border-box}
 .logo{display:block;height:34px;position:relative}.logo img{transition:filter .5s}.logo canvas{position:absolute;left:-16px;top:-16px;width:calc(100% + 32px);height:calc(100% + 32px);pointer-events:none}.logo.zap img{filter:brightness(1.12) drop-shadow(0 0 6px rgba(150,190,255,.4));transition:filter .15s}.h.lt .logo.zap img{filter:none}.logo img{height:34px;width:auto;display:block}.lc{display:none!important}.h.lt .lc{display:block!important}.h.lt .ld{display:none!important}
 nav{display:flex;gap:26px;margin-left:auto}
