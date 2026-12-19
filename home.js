@@ -313,7 +313,7 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
 :host main>section>.sc{box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start}
 :host main>section:not(#hero)>.sc{min-height:0}
 :host main>section>.sc>.wrap{width:100%}
-:host #line>.sc,:host #build>.sc,:host #scheme>.sc,:host #about>.sc,:host #buy>.sc,:host #contact>.sc{padding-top:64px;padding-bottom:36px}
+:host #line>.sc,:host #build>.sc,:host #scheme>.sc,:host #about>.sc,:host #buy>.sc,:host #contact>.sc{padding-top:52px;padding-bottom:20px}
 
 :host #line .top,:host #build .top,:host #scheme .top,:host #about .top{row-gap:0}
 :host #hero>.sc{padding-bottom:40px;justify-content:flex-end}
@@ -321,13 +321,7 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
 :host #sr .ssd .sd{align-self:flex-start}
 :host main>section .top{margin-bottom:0;row-gap:0}
 :host main>section .lead{margin-top:10px;font-size:14.5px;line-height:1.5}
-:host #line>.sc{height:max(calc(100svh - var(--bb) + 36px),560px);min-height:0}
-:host #line .wrap{flex:1;min-height:0;display:flex;flex-direction:column}
 :host #line .cats{margin-top:14px}
-:host #line .trk{flex:1 1 0;min-height:0!important;margin-top:14px;align-items:stretch}
-:host #line .card{height:auto;display:flex;flex-direction:column}
-:host #line .card .ph{flex:1 1 0;min-height:96px;height:auto}
-:host #line .card .bd{flex:none;padding-top:12px;padding-bottom:12px}
 :host #line .card .bd ul{margin-top:8px}
 :host #line .card .ft{margin-top:6px}
 :host #build>.sc{height:max(calc(100svh - var(--bb) + 36px),560px);min-height:0}
@@ -339,7 +333,7 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
 :host .stabs button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:5px;padding:9px 0 2px;border-top:3px solid #CFCFC9;font:500 11px/1.15 Geologica,system-ui,sans-serif;color:#6B6B66;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
 :host .stabs button i{font:900 22px/1 var(--hd);font-style:normal;color:#A9A9A3}
 :host .stabs button.on{border-color:var(--r);color:var(--k)}:host .stabs button.on i{color:var(--r)}
-:host #sr .srs{padding-left:0}:host #sr .srs::before{display:none}
+:host #sr{margin:0}:host #sr .srs{padding-left:0}:host #sr .srs::before{display:none}
 :host #sr .ss,:host #sr .ssd{display:none}
 :host #sr .ss.cur{display:block;margin:0 0 14px;min-height:4.5em}:host #sr .ss.cur+.ssd{display:flex}
 :host #sr .ss::before,:host #sr .ss b{display:none}
@@ -360,7 +354,7 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
 :host #about .tiles{margin-top:14px}
 :host #about .tiles>div{padding-top:10px!important;padding-bottom:10px!important;gap:3px}
 :host #about .tiles p{font-size:12.5px;line-height:1.35}
-:host #about .tlb{margin-top:10px;padding:12px 0;font-size:22px}
+:host #about .grid{row-gap:0}:host #about .tlb{margin-top:16px;padding:12px 0;font-size:22px}
 :host #buy .rows{margin-top:12px}
 :host #buy .rows>div{padding-top:12px;padding-bottom:12px}
 :host #buy .rows p{font-size:14px;line-height:1.45}
@@ -373,7 +367,7 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
 @media(max-width:900px) and (max-height:780px){
 :host main>section h2{font-size:clamp(28px,calc(8.4*var(--uw,1vw)),36px)!important}
 :host main>section .lead{font-size:13.5px;line-height:1.45}
-:host #line>.sc,:host #build>.sc,:host #scheme>.sc,:host #about>.sc,:host #buy>.sc,:host #contact>.sc{padding-top:58px}
+:host #line>.sc,:host #build>.sc,:host #scheme>.sc,:host #about>.sc,:host #buy>.sc,:host #contact>.sc{padding-top:48px}
 :host #about .yr{font-size:32cqw}
 :host #about .yb .yrw{margin-bottom:8px}
 :host #about .tiles b{font-size:22px}
@@ -386,14 +380,15 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
 :host #contact .cts span,:host #contact .cts a{font-size:13.5px}
 }`;root.appendChild(st);
  const sc=$('#scheme'),srs=$('#sr .srs'),fpv=$('#scheme .fpv'),mq=matchMedia('(max-width:900px)');let tabs=null;
- const pick=k=>{const ss=$$('#sr .ss'),sr=$('#sr');if(fpv&&sr&&sr.offsetHeight)fpv.style.minHeight=Math.max(sr.offsetHeight,+(fpv.dataset.h||0))+'px',fpv.dataset.h=sr.offsetHeight;ss.forEach((s,i)=>s.classList.toggle('cur',i==k));sc.classList.toggle('f5',k==ss.length);if(tabs)[...tabs.children].forEach((b,i)=>b.classList.toggle('on',i==k))};
+ const pick=k=>{const ss=$$('#sr .ss');ss.forEach((s,i)=>s.classList.toggle('cur',i==k));sc.classList.toggle('f5',k==ss.length);cur=k;if(tabs)[...tabs.children].forEach((b,i)=>b.classList.toggle('on',i==k))};
+ let cur=0;const eq=()=>{if(!tabs)return;const sr=$('#sr'),n=$$('#sr .ss').length,k=cur;sr.style.minHeight='';if(fpv)fpv.style.minHeight='';let mx=0;for(let i=0;i<=n;i++){pick(i);mx=Math.max(mx,i<n?sr.offsetHeight:fpv?fpv.offsetHeight:0)}if(mx){sr.style.minHeight=mx+'px';if(fpv)fpv.style.minHeight=mx+'px'}pick(k)};
  const mk=()=>{if(!sc||!srs)return;
   if(mq.matches&&!tabs){tabs=document.createElement('div');tabs.className='stabs';
    $$('#sr .ss').forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<i>0'+(i+1)+'</i><span></span>';b.lastChild.textContent=s.querySelector('b').textContent;b.onclick=()=>pick(i);tabs.appendChild(b)});
    if(fpv){const b=document.createElement('button');b.type='button';b.innerHTML='<i>+</i><span>FPV</span>';b.onclick=()=>pick($$('#sr .ss').length);tabs.appendChild(b)}
-   $('#sr').before(tabs);pick(0)}
-  else if(!mq.matches&&tabs){tabs.parentNode.removeChild(tabs);tabs=null;sc.classList.remove('f5')}};
- mk();mq.addEventListener('change',mk)}
+   $('#sr').before(tabs);pick(0);eq()}
+  else if(!mq.matches&&tabs){tabs.parentNode.removeChild(tabs);tabs=null;sc.classList.remove('f5');$('#sr').style.minHeight='';if(fpv)fpv.style.minHeight=''}};
+ mk();mq.addEventListener('change',mk);addEventListener('load',eq);document.fonts&&document.fonts.ready.then(eq);let rt,lw=innerWidth;addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;clearTimeout(rt);rt=setTimeout(eq,200)})}
 /*}FIT*/
 import(BASE+'home3d.js?v=73b62b64').catch(e=>console.warn('EG 3D',e));
 })();
