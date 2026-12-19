@@ -313,6 +313,7 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
 :host main>section>.sc{box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start}
 :host main>section:not(#hero)>.sc{min-height:0}
 :host main>section>.sc>.wrap{width:100%}
+:host #line .trk,:host #line .cats,:host .cnd,:host #sr .ssd{overflow-y:hidden!important;overscroll-behavior-x:contain}
 :host #line>.sc,:host #build>.sc,:host #scheme>.sc,:host #about>.sc,:host #buy>.sc,:host #contact>.sc{padding-top:52px;padding-bottom:20px}
 
 :host #line .top,:host #build .top,:host #scheme .top,:host #about .top{row-gap:0}
