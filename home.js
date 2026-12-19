@@ -309,16 +309,19 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
 /* phones (<=900px): every section fits one screen; the scheme is 5 tabs (4 stages + FPV) instead of a long stepper (2026-12-19) */
 {const st=document.createElement('style');st.textContent=`@media(max-width:900px){
 :host{--bb:calc(84px + env(safe-area-inset-bottom,0px))}
-:host main>section{min-height:100svh}
-:host main>section>.sc{min-height:100svh;box-sizing:border-box;padding-top:64px;padding-bottom:var(--bb);display:flex;flex-direction:column;justify-content:center}
+:host main>section:not(#hero){min-height:0}
+:host main>section>.sc{box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start}
+:host main>section:not(#hero)>.sc{min-height:0}
 :host main>section>.sc>.wrap{width:100%}
-:host #line>.sc,:host #build>.sc,:host #scheme>.sc,:host #about>.sc,:host #buy>.sc,:host #contact>.sc{padding-top:64px;padding-bottom:var(--bb)}
+:host #line>.sc,:host #build>.sc,:host #scheme>.sc,:host #about>.sc,:host #buy>.sc,:host #contact>.sc{padding-top:64px;padding-bottom:36px}
+
 :host #line .top,:host #build .top,:host #scheme .top,:host #about .top{row-gap:0}
 :host #hero>.sc{padding-bottom:40px;justify-content:flex-end}
 :host #contact>.sc{padding-bottom:var(--bb)}
+:host #sr .ssd .sd{align-self:flex-start}
 :host main>section .top{margin-bottom:0;row-gap:0}
 :host main>section .lead{margin-top:10px;font-size:14.5px;line-height:1.5}
-:host #line>.sc{height:max(100svh,600px)}
+:host #line>.sc{height:max(calc(100svh - var(--bb) + 36px),560px);min-height:0}
 :host #line .wrap{flex:1;min-height:0;display:flex;flex-direction:column}
 :host #line .cats{margin-top:14px}
 :host #line .trk{flex:1 1 0;min-height:0!important;margin-top:14px;align-items:stretch}
@@ -327,7 +330,7 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
 :host #line .card .bd{flex:none;padding-top:12px;padding-bottom:12px}
 :host #line .card .bd ul{margin-top:8px}
 :host #line .card .ft{margin-top:6px}
-:host #build>.sc{height:max(100svh,600px)}
+:host #build>.sc{height:max(calc(100svh - var(--bb) + 36px),560px);min-height:0}
 :host #build .wrap{flex:1;min-height:0;display:flex;flex-direction:column}
 :host #build .cnd{flex:1 1 0;min-height:0;margin-top:16px;align-items:stretch}
 :host #build .cc,:host #build .cc.on{min-height:0;height:auto}
@@ -345,7 +348,10 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
 :host #sr .ssd .sd{flex:0 0 min(58%,250px)}
 :host #sr .sd b{font-size:22px}:host #sr .sd small{font-size:13px}
 :host #scheme .fpv{display:none;margin-top:0}
-:host #scheme.f5 #sr{display:none}:host #scheme.f5 .fpv{display:flex}
+:host #scheme.f5 #sr{display:none}:host #scheme.f5 .fpv{display:flex;flex-direction:row;flex-wrap:wrap;align-content:flex-start;align-items:flex-start;gap:10px;padding:22px 20px}
+:host #scheme.f5 .fpv a{margin:0}:host #scheme.f5 .fpv .ft{flex:0 0 100%}
+:host #scheme.f5 .fpv p{display:block;flex:0 0 100%;margin:0 0 6px;font-size:14.5px;line-height:1.5;color:#BDBDB7}
+:host #scheme.f5 .fpv .ft{order:-1}
 :host #scheme .fpv .fico{display:none}
 :host #about .yb .yrl{margin:0}
 :host #about .yr{font-size:40cqw}
@@ -380,7 +386,7 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
 :host #contact .cts span,:host #contact .cts a{font-size:13.5px}
 }`;root.appendChild(st);
  const sc=$('#scheme'),srs=$('#sr .srs'),fpv=$('#scheme .fpv'),mq=matchMedia('(max-width:900px)');let tabs=null;
- const pick=k=>{const ss=$$('#sr .ss');ss.forEach((s,i)=>s.classList.toggle('cur',i==k));sc.classList.toggle('f5',k==ss.length);if(tabs)[...tabs.children].forEach((b,i)=>b.classList.toggle('on',i==k))};
+ const pick=k=>{const ss=$$('#sr .ss'),sr=$('#sr');if(fpv&&sr&&sr.offsetHeight)fpv.style.minHeight=Math.max(sr.offsetHeight,+(fpv.dataset.h||0))+'px',fpv.dataset.h=sr.offsetHeight;ss.forEach((s,i)=>s.classList.toggle('cur',i==k));sc.classList.toggle('f5',k==ss.length);if(tabs)[...tabs.children].forEach((b,i)=>b.classList.toggle('on',i==k))};
  const mk=()=>{if(!sc||!srs)return;
   if(mq.matches&&!tabs){tabs=document.createElement('div');tabs.className='stabs';
    $$('#sr .ss').forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<i>0'+(i+1)+'</i><span></span>';b.lastChild.textContent=s.querySelector('b').textContent;b.onclick=()=>pick(i);tabs.appendChild(b)});
