@@ -21,6 +21,7 @@ if(/^(\/(en|fr))?\/shop\/order\//.test(location.pathname)&&!window.__egOrder){co
 /* hide the empty embed block that loaded us (only if it holds nothing visible) */
 
 
+if(!document.querySelector('style[data-eg-nb]')){const n=document.createElement('style');n.dataset.egNb='1';n.textContent="@font-face{font-family:'EG NB';src:local('Arial'),local('Roboto'),local('Helvetica Neue'),local('Segoe UI'),local('DejaVu Sans');unicode-range:U+202F}";document.head.appendChild(n)}
 if(!document.querySelector('link[data-eg-fonts]')){const l=document.createElement('link');l.rel='stylesheet';l.dataset.egFonts=1;
  l.href='https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600;800;900&family=Geologica:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap';document.head.appendChild(l)}
 
@@ -32,7 +33,7 @@ html{scrollbar-gutter:stable!important}
 .egc *{font-family:'Geologica',system-ui,sans-serif!important;color:inherit;border-color:#262626!important;background-color:transparent!important;box-shadow:none!important}
 .egc hr{border-color:#262626!important}
 .egc .egc-t{font-family:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif!important;font-weight:800!important;font-size:46px!important;line-height:.95!important;text-transform:uppercase!important;letter-spacing:0!important;color:#fff!important}
-.egc .egc-l{font-family:'JetBrains Mono',monospace!important;font-weight:400!important;font-size:12px!important;text-transform:lowercase!important;letter-spacing:0!important;color:#9E9E9A!important}
+.egc .egc-l{font-family:'EG NB','JetBrains Mono',monospace!important;font-weight:400!important;font-size:12px!important;text-transform:lowercase!important;letter-spacing:0!important;color:#9E9E9A!important}
 .egc .egc-sum,.egc .egc-sum *{white-space:nowrap!important;font-family:'Geologica',system-ui,sans-serif!important;font-weight:500!important;font-size:22px!important;font-variant-numeric:tabular-nums;color:#fff!important}
 .egc .egc-pr{font-weight:500!important;font-variant-numeric:tabular-nums;color:#fff!important}
 .egc .egc-nm{font-weight:500!important;font-size:16px!important;color:#fff!important}
@@ -122,16 +123,16 @@ html{scrollbar-gutter:stable!important}
 .egc .egc-pimg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:50% 51%!important;border-radius:0!important;border:0!important;transform:none;transition:transform .5s cubic-bezier(.16,1,.3,1)!important}
 .egc .egc-pv:hover .egc-pimg,.egc .egc-pv:has(+ .egc-prow:hover) .egc-pimg{transform:scale(1.06)}
 @media(max-width:600px){.egc .egc-pv{width:88px!important;height:88px!important;min-width:88px!important;margin-right:14px!important}.egc .egc-nm::before{font-size:30px!important}}
-.egc .egc-pr[data-egu]:not([data-egu=""])::after{content:attr(data-egu);display:block;margin-top:4px;font:400 11px/1.2 'JetBrains Mono',monospace!important;color:#7A7A76;text-align:right;white-space:nowrap}
+.egc .egc-pr[data-egu]:not([data-egu=""])::after{content:attr(data-egu);display:block;margin-top:4px;font:400 11px/1.2 'EG NB','JetBrains Mono',monospace!important;color:#7A7A76;text-align:right;white-space:nowrap}
 .egc .egc-trust{display:flex!important;flex-wrap:wrap;justify-content:flex-end;align-items:center!important;height:auto!important;gap:8px;width:100%!important;flex:0 0 100%!important;box-sizing:border-box;margin:14px 0 22px!important}
-.egc .egc-trust span{display:inline-flex;height:auto!important;flex:none!important;align-items:center;gap:7px;padding:7px 12px;border:1px solid #2A2A2A!important;border-radius:999px;font:400 11px/1 'JetBrains Mono',monospace!important;color:#B4B4B0!important;background:rgba(255,255,255,.02)!important}
+.egc .egc-trust span{display:inline-flex;height:auto!important;flex:none!important;align-items:center;gap:7px;padding:7px 12px;border:1px solid #2A2A2A!important;border-radius:999px;font:400 11px/1 'EG NB','JetBrains Mono',monospace!important;color:#B4B4B0!important;background:rgba(255,255,255,.02)!important}
 .egc .egc-trust span::before{content:"";width:6px;height:6px;border-radius:50%;background:#F3001B;box-shadow:0 0 8px rgba(243,0,27,.7)}
 .egc .egc-prow img{width:76px!important;height:76px!important;min-width:76px;object-fit:cover!important;border-radius:16px!important;background:#1C1C1C!important;border:1px solid #2A2A2A!important;box-sizing:border-box}
 .egc .egc-nm{font-size:0!important;line-height:0!important;color:transparent!important}
 .egc .egc-nm[data-egl]::before{font-size:28px!important;line-height:1!important}
 .egc .egc-nm::before{white-space:normal!important;overflow-wrap:anywhere;content:attr(data-egn);display:block;font:800 40px/0.95 'Sofia Sans Extra Condensed','Arial Narrow',sans-serif!important;text-transform:uppercase;color:#fff}
 .egc .egc-opt{display:none!important}
-.egc .egc-nm::after{content:attr(data-egk) attr(data-ego) attr(data-egc);white-space:pre-wrap!important;white-space:pre;display:block;margin-top:10px;font:400 12px/1.6 'JetBrains Mono',monospace!important;color:#7A7A76}
+.egc .egc-nm::after{content:attr(data-egk) attr(data-ego) attr(data-egc);white-space:pre-wrap!important;white-space:pre;display:block;margin-top:10px;font:400 12px/1.6 'EG NB','JetBrains Mono',monospace!important;color:#7A7A76}
 /* quantity: − 1 + pill, native arrows hidden (still used under the hood) */
 .egc .egc-qty{height:44px!important;width:auto!important;min-width:0!important;max-width:none!important;padding:0!important;gap:0!important;cursor:default;user-select:none}
 .egc .egc-qty *:not(input):not(:has(input)){display:none!important}

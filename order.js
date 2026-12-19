@@ -41,7 +41,7 @@ function draw(d){
  const cust=d.cust.map(([n,v])=>`<div class="r"><span>${esc(lab(n))}</span><b>${esc(v)}</b></div>`).join('');
  root.innerHTML=`<style>
 :host{display:block;contain:inline-size;width:100%;--k:#0A0A0A;--ln:#262626;--t2:#9E9E9A;--t3:#62625E;--r:#F3001B;
---hd:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif;--bd:'Geologica',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--pad:clamp(18px,4vw,64px)}
+--hd:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif;--bd:'Geologica',system-ui,sans-serif;--mono:'EG NB','JetBrains Mono',ui-monospace,monospace;--pad:clamp(18px,4vw,64px)}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
 .eg{background:var(--k);color:#fff;font:16px/1.55 var(--bd);-webkit-font-smoothing:antialiased;overflow:clip;text-align:left}
 .wrap{max-width:1360px;margin:0 auto;padding:0 var(--pad)}
