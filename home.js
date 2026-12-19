@@ -206,10 +206,10 @@ function siteHeader(){ /* height of a fixed/sticky site header covering the top 
   while(el&&el!==document.body&&el!==document.documentElement&&el!==host){const cs=getComputedStyle(el);if(cs.position=='fixed'||cs.position=='sticky'){h=Math.max(h,el.getBoundingClientRect().bottom);break}el=el.parentElement}}
  return Math.min(h,160)}
 function stickyBroken(){let el=host.parentElement;while(el&&el!==document.body&&el!==document.documentElement){const cs=getComputedStyle(el);if(/(hidden|auto|scroll)/.test(cs.overflowY+cs.overflowX))return true;el=el.parentElement}return false}
-function layout(){
+/* phones: the address bar hiding/showing changes innerHeight on scroll; freeze --uh/--vh until the width changes, or photos rescale (jump) */let vhW=-1,vhH=0;function layout(){
  flow=reduce||mqFlow.matches||stickyBroken();host.classList.toggle('flow',flow);
- const K=flow?1:egK();host.style.zoom=K===1?'':K;host.style.setProperty('--uw',innerWidth/K/100+'px');host.style.setProperty('--uh',innerHeight/K/100+'px');
- hh=flow?0:siteHeader();host.style.setProperty('--hh',hh/K+'px');host.style.setProperty('--vh',innerHeight/K+'px');
+ const K=flow?1:egK();host.style.zoom=K===1?'':K;host.style.setProperty('--uw',innerWidth/K/100+'px');if(!flow||innerWidth!==vhW){vhW=innerWidth;vhH=innerHeight}host.style.setProperty('--uh',vhH/K/100+'px');
+ hh=flow?0:siteHeader();host.style.setProperty('--hh',hh/K+'px');host.style.setProperty('--vh',vhH/K+'px');
  base=host.getBoundingClientRect().top+scrollY;
  let y=base-hh;tops=secs.map(s=>{const t=y;y+=s.getBoundingClientRect().height;return t});
  paint();syncTrk();if(typeof lockTrk=='function')lockTrk();
@@ -319,7 +319,7 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
 
 :host #line .top,:host #build .top,:host #scheme .top,:host #about .top{row-gap:0}
 :host #hero>.sc{padding-bottom:40px;justify-content:flex-end}
-:host #contact>.sc{padding-bottom:var(--bb)}
+:host #contact>.sc{padding-bottom:24px}
 :host #sr .ssd .sd{align-self:flex-start}
 :host main>section .top{margin-bottom:0;row-gap:0}
 :host main>section .lead{margin-top:10px;font-size:14.5px;line-height:1.5}
