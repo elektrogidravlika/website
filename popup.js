@@ -15,6 +15,7 @@ const T={
 const host=document.getElementById('eg-popup')||(()=>{const d=document.createElement('div');d.id='eg-popup';(document.currentScript&&document.currentScript.parentNode||document.body).appendChild(d);return d})();
 if(host.dataset.egDone)return;host.dataset.egDone='1';
 
+if(!document.querySelector('style[data-eg-nb]')){const n=document.createElement('style');n.dataset.egNb='1';n.textContent="@font-face{font-family:'EG NB';src:local('Arial'),local('Roboto'),local('Helvetica Neue'),local('Segoe UI'),local('DejaVu Sans');unicode-range:U+202F}";document.head.appendChild(n)}
 if(!document.querySelector('link[data-eg-fonts]')){const l=document.createElement('link');l.rel='stylesheet';l.dataset.egFonts='1';
  l.href='https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600;800;900&family=Geologica:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap';document.head.appendChild(l)}
 

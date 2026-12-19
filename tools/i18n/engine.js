@@ -20,7 +20,7 @@ const U=L.units;
 const unitRe=new RegExp('^([≤<>±⌀ \\d.,×–\\-%]*\\d[\\d.,×–\\-% ]*)\\s*('+Object.keys(U).sort((a,b)=>b.length-a.length).join('|')+')?(\\s*±\\s*[\\d.,]+\\s*('+Object.keys(U).join('|')+')?%?)?$');
 const num=L.dot?s=>s.replace(/(\d),(\d)/g,'$1.$2'):s=>s;
 function units(k){const m=k.match(unitRe);if(!m)return null;
- return num(m[1]).trimEnd()+(m[2]?' '+U[m[2]]:'')+(m[3]?num(m[3]).replace(/\s*([А-Яа-яІіЇї]+)\s*$/,(x,u)=>' '+(U[u]||u)):'')}
+ return num(m[1]).trimEnd()+(m[2]?'\u202f'+U[m[2]]:'')+(m[3]?num(m[3]).replace(/\s*([А-Яа-яІіЇї]+)\s*$/,(x,u)=>'\u202f'+(U[u]||u)):'')}
 function pattern(k){let m;
  if(m=k.match(/^(\d+) позиці[яї]$/))return m[1]+(m[1]==='1'?L.item1:L.items);
  if(m=k.match(/^(\d+) позицій$/))return m[1]+L.items;
