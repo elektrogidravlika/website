@@ -341,7 +341,7 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
 :host #sr .ss::before,:host #sr .ss b{display:none}
 :host #sr .ss p{font-size:14.5px;line-height:1.5;margin:0}
 :host #sr .ssd{margin:0 calc(-1*var(--pad)) 0 0;padding:2px var(--pad) 8px 0}
-:host #sr .ssd .sd{flex:0 0 min(58%,250px)}
+:host #sr .ssd .sd{flex:0 0 min(58%,250px)}
 :host #sr .sd b{font-size:22px}:host #sr .sd small{font-size:13px}
 :host #scheme .fpv{display:none;margin-top:0}
 :host #scheme.f5 #sr{display:none}:host #scheme.f5 .fpv{display:flex;flex-direction:row;flex-wrap:wrap;align-content:flex-start;align-items:flex-start;gap:10px;padding:22px 20px}

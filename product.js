@@ -306,7 +306,7 @@ sec,section{display:block;position:relative}
 .view{display:none}.view.on{display:block;animation:vin .6s var(--out)}.tiles.view.on{display:grid}
 @keyframes vin{from{opacity:0;transform:translateY(14px)}}
 .tiles{gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:180px;grid-auto-flow:dense}
-.tiles.gE{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));grid-template-areas:"ed ip ohm ohm usb hr" "t t par v400 kg kl" "b200 dim dim ts ts adc";grid-auto-rows:auto;height:max(480px,calc(100vh - 300px))}
+.tiles.gE{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));grid-template-areas:"ed ip ohm ohm usb hr" "t t par v400 kg kl" "b200 dim dim ts ts adc";grid-auto-rows:auto;height:max(480px,calc(100vh - 300px))}
 #specs .tiles.uni .tl b{font-size:var(--fs)}
 .tiles.uni{--fs:min(56px,3.65vw)}
 .tl{position:relative;border-radius:22px;overflow:hidden;background:#0b0b0b;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;container-type:size;min-width:0;min-height:0}
@@ -316,7 +316,7 @@ sec,section{display:block;position:relative}
 .tl:hover img{transform:scale(1.04)}
 .tl.im::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.3) 50%,rgba(0,0,0,0) 72%)}
 .tl .tx{padding:18px 20px 20px}
-.tl b{display:block;font:900 min(24cqh,22cqw)/.86 var(--hd);text-transform:uppercase;white-space:nowrap}
+.tl b{display:block;font:900 min(24cqh,22cqw)/.86 var(--hd);text-transform:uppercase;white-space:nowrap}
 .tl.sm b{font-size:min(24cqh,15cqw)}
 .tl b small{font-size:.42em;margin-left:5px;color:rgba(255,255,255,.7)}
 .tl h3{font:600 14px/1.3 var(--bd);text-transform:none;margin-top:10px}
@@ -545,7 +545,7 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
  .more-sp{grid-column:1/-1!important;grid-row:auto!important;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:52px;margin-top:12px;border-radius:999px;border:1px solid #BDBDB7;background:#fff;color:var(--k);font:500 15px var(--bd)}
  .rl{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 calc(-1*var(--pad));padding:4px var(--pad) 10px;scroll-padding:0 var(--pad);scrollbar-width:none}
  .rl::-webkit-scrollbar{display:none}
- .rl .card{flex:0 0 min(76%,320px);scroll-snap-align:start}
+ .rl .card{flex:0 0 min(76%,320px);scroll-snap-align:start}
  .cmt{font-size:14px}.cmt th,.cmt td{padding:11px 6px}.cmt td{white-space:normal}
 }
 /* phones: compact spec tiles */
