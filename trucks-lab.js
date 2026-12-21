@@ -244,7 +244,8 @@ export default function start(w) {
       const o = Math.min(1, f * 2.5);
       if (v.b) { const r = v.pr.getBoundingClientRect(), m = mp.getBoundingClientRect(), Kz = parseFloat(root.host && root.host.style.zoom) || 1;
         v.b.style.transform = `translate(${((r.left - m.left) / Kz).toFixed(1)}px,${((r.top - m.top) / Kz - 4).toFixed(1)}px)`;
-        v.b.firstChild.style.transform = 'translate(-50%,-14px) rotate(-45deg)' + ` scale(${(0.3 + 0.7 * e).toFixed(2)})`; v.b.style.opacity = o.toFixed(2); }
+        v.b.firstChild.style.transform = 'translate(-50%,-14px) rotate(-45deg)' + ` scale(${(0.3 + 0.7 * e).toFixed(2)})`; v.b.style.opacity = o.toFixed(2);
+        v.b.style.zIndex = Math.max(1, Math.round(r.top - m.top)); }   /* lower on screen = closer to the viewer = in front */
       if (v.o !== o) { v.el.style.setProperty('--o', o.toFixed(2)); v.o = o; }
     }
   }
