@@ -1,7 +1,6 @@
 /* EG home, «Як ми працюємо»: small black 3D trucks with the EG logo drive from Kyiv along the delivery routes.
    Pure CSS 3D (div faces inside the map's preserve-3d layer), no libraries. Desktop only: home.js loads it
    after it builds the 3D map (.m3d). Pauses while the section is off screen or the tab is hidden. */
-const LOGO = new URL('logo-on-dark.png', import.meta.url).href;
 const CSS = `
 #buy .m3d .ar1,#buy .m3d .tp .ar0{display:none}
 #buy .m3d .pl .ar0{display:inline!important;stroke:#3a3a38;stroke-opacity:.55;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -18,6 +17,12 @@ const CSS = `
 .eg-lbl.k span{font-weight:600;color:#F3001B}
 .eg-trk .sh{background:rgba(0,0,0,.22);filter:blur(3px);border-radius:3px}`;
 
+const PH = ['p-vykhor','p-kratos','p-mini','p-s1d','p-s1m','p-s2','p-cerber','p-kairos','p-s1v'];
+const BCSS = `
+.eg-bub{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.eg-bub>div{position:absolute;left:0;bottom:0;width:70px;height:70px;display:flex;align-items:center;justify-content:center;
+ background:#0A0A0A;border-radius:50% 50% 50% 0;box-shadow:0 0 0 2px #F3001B;transform-origin:50% 50%}
+.eg-bub img{display:block;width:60px;height:60px;border-radius:50%;object-fit:cover;transform:rotate(45deg)}`;
 export default function start(w) {
   const root = w.getRootNode(), tp = w.querySelector('svg.tp');
   if (!tp) return;
@@ -95,7 +100,7 @@ export default function start(w) {
   /* polyline -> path with rounded corners (radius 7) so trucks turn smoothly */
   const draw = pts => { let d = `M${f1(pts[0].x)} ${f1(pts[0].y)}`;
     for (let i = 1; i < pts.length - 1; i++) { const p = pts[i - 1], c = pts[i], n = pts[i + 1];
-      const l1 = Math.hypot(c.x - p.x, c.y - p.y), l2 = Math.hypot(n.x - c.x, n.y - c.y), r = Math.min(7, l1 / 2, l2 / 2);
+      const l1 = Math.hypot(c.x - p.x, c.y - p.y), l2 = Math.hypot(n.x - c.x, n.y - c.y), r = Math.min(11, l1 / 2, l2 / 2);
       d += `L${f1(c.x - (c.x - p.x) / l1 * r)} ${f1(c.y - (c.y - p.y) / l1 * r)}Q${f1(c.x)} ${f1(c.y)} ${f1(c.x + (n.x - c.x) / l2 * r)} ${f1(c.y + (n.y - c.y) / l2 * r)}`; }
     const z = pts[pts.length - 1]; return d + `L${f1(z.x)} ${f1(z.y)}`; };
   const vias = [];
@@ -146,7 +151,7 @@ export default function start(w) {
   const dg = document.createElementNS(NS, 'g'); dg.setAttribute('class', 'deco');
   dg.innerHTML = `<path d="${deco.map(draw).join('')}"/>` + dvia.map(v => `<circle cx="${f1(v.x)}" cy="${f1(v.y)}" r="2.3"/>`).join('');
   pl.insertBefore(dg, pl.querySelector('.ar0'));
-  const st = document.createElement('style'); st.textContent = CSS; (root.head || root).appendChild(st);
+  const st = document.createElement('style'); st.textContent = CSS + BCSS; (root.head || root).appendChild(st);
 
   const Z = 0;                                    /* trucks drive on the map surface (cities too) */
   const SPEED = 35;                               /* map units per second */
@@ -174,12 +179,12 @@ export default function start(w) {
     face(e, 36, W - 3, `translate3d(1px,0,${c0 - 0.4}px)`, '#050505');
     /* cargo box, logo on both sides */
     const cl = 26, ch = 13, cx = -5;
-    face(e, cl, W, `translate3d(${cx}px,0,${c0 + ch}px)`, 'linear-gradient(#2b2b2b,#202020)', '2.2px');
+    face(e, cl, W, `translate3d(${cx}px,0,${c0 + ch}px)`, 'linear-gradient(#ff2a40,#e0001a)', '2.2px');
     for (const s of [1, -1]) face(e, cl, ch, `translate3d(${cx}px,${s * W / 2}px,${c0 + ch / 2}px) ${side(s)}`,
-      `url(${LOGO}) center 50%/13px 3.95px no-repeat,linear-gradient(180deg,#1b1b1b,#0b0b0b)`, '2px 2px 1px 1px');
-    face(e, ch, W, `translate3d(${cx + cl / 2}px,0,${c0 + ch / 2}px) rotateY(90deg)`, '#141414', '2px 1px 1px 2px');
-    face(e, ch, W, `translate3d(${cx - cl / 2}px,0,${c0 + ch / 2}px) rotateY(90deg)`, 'linear-gradient(90deg,#1a1a1a,#121212)', '2px 1px 1px 2px');
-    face(e, ch - 2, 0.5, `translate3d(${cx - cl / 2 - 0.1}px,0,${c0 + ch / 2}px) rotateY(90deg)`, '#2e2e2e');
+      'linear-gradient(180deg,#f3001b,#c80016)', '2px 2px 1px 1px');
+    face(e, ch, W, `translate3d(${cx + cl / 2}px,0,${c0 + ch / 2}px) rotateY(90deg)`, '#b80014', '2px 1px 1px 2px');
+    face(e, ch, W, `translate3d(${cx - cl / 2}px,0,${c0 + ch / 2}px) rotateY(90deg)`, 'linear-gradient(90deg,#d8001a,#b80014)', '2px 1px 1px 2px');
+    face(e, ch - 2, 0.5, `translate3d(${cx - cl / 2 - 0.1}px,0,${c0 + ch / 2}px) rotateY(90deg)`, '#9a000f');
     /* cab: rounded nose, windscreen, side windows, bumper, headlights */
     const kl = 9, kh = 10, kx = 13.6;
     face(e, kl, W, `translate3d(${kx}px,0,${c0 + kh}px)`, '#252525', '1px 3.5px 3.5px 1px');
@@ -200,12 +205,18 @@ export default function start(w) {
     if (live.some(v => v.s < gap)) return false;
     if (!order.length) order = paths.map((_, i) => i).sort(() => Math.random() - 0.5);
     const p = paths[order.pop()], L = p.getTotalLength(), el = truck();
-    w.appendChild(el); live.push({ p, L, el, s: 0 }); return true;
+    w.appendChild(el); const v = { p, L, el, s: 0 };
+    /* pin bubble with a random device above the truck: a probe on the truck gives its screen position */
+    const pr = document.createElement('i'); pr.className = 'eg-pr'; pr.style.transform = 'translate3d(0,0,26px)'; el.appendChild(pr);
+    const b = document.createElement('div'); b.className = 'eg-bub';
+    b.innerHTML = `<div><img src="${new URL(PH[Math.floor(Math.random() * PH.length)] + '.webp', import.meta.url).href}" alt=""></div>`;
+    ov.appendChild(b); v.b = b; v.pr = pr;
+    live.push(v); return true;
   }
   function step(dt) {
     t += dt; placeLabels();
-    const g = geo(), k = Math.max(0.55, g.s) * 1.3;
-    gap = 42 * k / g.s + 12;                       /* truck length on the map + a little air */
+    const g = geo(), k = Math.max(0.55, g.s) * 1.3 * 0.7;
+    gap = 42 * k / g.s + 12 + 14;                       /* truck length on the map + a little air */
     if (t >= next && spawn()) next = t + EVERY;
     for (let i = 0; i < live.length; i++) {
       const v = live[i];
@@ -219,15 +230,22 @@ export default function start(w) {
     }
     for (let i = live.length - 1; i >= 0; i--) {
       const v = live[i], u = v.s / v.L;
-      if (u >= 1) { v.el.remove(); live.splice(i, 1); continue; }
+      if (u >= 1) { v.el.remove(); if (v.b) v.b.remove(); live.splice(i, 1); continue; }
       const d = v.s, a = v.p.getPointAtLength(d), b = v.p.getPointAtLength(Math.min(v.L, d + 2)), a0 = v.p.getPointAtLength(Math.max(0, d - 2));
       v.pos = a;
-      const ang = Math.atan2(b.y - a0.y, b.x - a0.x) * 180 / Math.PI;
+      /* heading eases toward the road direction (about 0.3 s lag) instead of snapping at corners */
+      const tgt = Math.atan2(b.y - a0.y, b.x - a0.x) * 180 / Math.PI;
+      if (v.ang === undefined) v.ang = tgt; else { const dd = ((tgt - v.ang + 540) % 360) - 180; v.ang += dd * (1 - Math.exp(-dt / 0.3)); }
+      const ang = v.ang;
       /* arrive/leave: grow out of the city point and shrink into it. Opacity goes on the faces (--o),
          never on the truck itself: opacity on a preserve-3d group flattens it into a flat card. */
       const f = Math.min(1, u / 0.1, (1 - u) / 0.1), e = 1 - Math.pow(1 - f, 3), kk = k * (0.15 + 0.85 * e);
       v.el.style.transform = `translate3d(${(g.ox + a.x * g.s).toFixed(1)}px,${(g.oy + a.y * g.s).toFixed(1)}px,${Z}px) rotateZ(${ang.toFixed(1)}deg) scale3d(${kk.toFixed(3)},${kk.toFixed(3)},${kk.toFixed(3)})`;
       const o = Math.min(1, f * 2.5);
+      if (v.b) { const r = v.pr.getBoundingClientRect(), m = mp.getBoundingClientRect(), Kz = parseFloat(root.host && root.host.style.zoom) || 1;
+        v.b.style.transform = `translate(${((r.left - m.left) / Kz).toFixed(1)}px,${((r.top - m.top) / Kz - 4).toFixed(1)}px)`;
+        v.b.firstChild.style.transform = 'translate(-50%,-14px) rotate(-45deg)' + ` scale(${(0.3 + 0.7 * e).toFixed(2)})`; v.b.style.opacity = o.toFixed(2);
+        v.b.style.zIndex = Math.max(1, Math.round(r.top - m.top)); }   /* lower on screen = closer to the viewer = in front */
       if (v.o !== o) { v.el.style.setProperty('--o', o.toFixed(2)); v.o = o; }
     }
   }
