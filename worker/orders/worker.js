@@ -18,6 +18,13 @@ export function format(o) {
 
 export default {
   async fetch(req, env, ctx) {
+    // ТИМЧАСОВО (прибрати після налаштування): GET /ids показує id груп і тем, які бачив бот. Токен не віддає.
+    if (req.method === 'GET' && new URL(req.url).pathname === '/ids' && env.TG_BOT_TOKEN) {
+      const u = await (await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/getUpdates`)).json();
+      const seen = {};
+      for (const x of u.result || []) { const m = x.message || x.channel_post; if (m) seen[m.chat.id + ':' + (m.message_thread_id || 0)] = { chat_id: m.chat.id, chat: m.chat.title, thread_id: m.message_thread_id || null, text: String(m.text || '').slice(0, 30) }; }
+      return new Response(JSON.stringify({ ok: u.ok, error: u.description, found: Object.values(seen) }, null, 1), { headers: { 'Content-Type': 'application/json' } });
+    }
     const origin = req.headers.get('Origin') || '';
     const h = cors(origin, env);
     if (req.method === 'OPTIONS') return new Response(null, { status: h ? 204 : 403, headers: h || {} });
