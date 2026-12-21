@@ -17,7 +17,14 @@ const CSS = `
 .eg-lbl.k span{font-weight:600;color:#F3001B}
 .eg-trk .sh{background:rgba(0,0,0,.22);filter:blur(3px);border-radius:3px}`;
 
-const PH = ['p-vykhor','p-kratos','p-mini','p-s1d','p-s1m','p-s2','p-cerber','p-kairos','p-s1v'];
+/* photos on the pins: 70% «Топ продажів» devices (the ones badged so in products.json), 30% the rest.
+   Drawn from a shuffled deck of 10 (7 top + 3 other), so the share holds over any short run, not only on average. */
+const TOP = ['p-vykhor','p-mini','p-s2','p-s1m'], REST = ['p-kratos','p-s1d','p-cerber','p-kairos','p-s1v','p-petd'];
+const shuf = a => a.map(x => [Math.random(), x]).sort((m, n) => m[0] - n[0]).map(m => m[1]);
+let deck = [];
+const pick = () => { if (!deck.length) { const t = shuf(TOP), r = shuf(REST);
+    deck = shuf([0, 1, 2, 3, 4, 5, 6].map(i => t[i % t.length]).concat(r.slice(0, 3))); }
+  return deck.pop(); };
 const BCSS = `
 .eg-bub{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
 .eg-bub>div{position:absolute;left:0;bottom:0;width:70px;height:70px;display:flex;align-items:center;justify-content:center;
@@ -209,7 +216,7 @@ export default function start(w) {
     /* pin bubble with a random device above the truck: a probe on the truck gives its screen position */
     const pr = document.createElement('i'); pr.className = 'eg-pr'; pr.style.transform = 'translate3d(0,0,26px)'; el.appendChild(pr);
     const b = document.createElement('div'); b.className = 'eg-bub';
-    b.innerHTML = `<div><img src="${new URL(PH[Math.floor(Math.random() * PH.length)] + '.webp', import.meta.url).href}" alt=""></div>`;
+    b.innerHTML = `<div><img src="${new URL(pick() + '.webp', import.meta.url).href}" alt=""></div>`;
     ov.appendChild(b); v.b = b; v.pr = pr;
     live.push(v); return true;
   }
