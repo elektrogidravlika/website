@@ -1,0 +1,8 @@
+{
+  // Cloudflare Worker: приймає замовлення з eg.ua і шле в Telegram.
+  // TG_BOT_TOKEN (секрет) і TG_CHAT_ID / TG_THREAD_ID (змінні) задаються в Cloudflare: Settings -> Variables and Secrets.
+  "name": "eg-orders",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "keep_vars": true
+}
