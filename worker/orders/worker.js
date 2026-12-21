@@ -1,19 +1,41 @@
-/* eg-orders: приймає замовлення з order.js (сторінка підтвердження eg.ua) і шле їх у Telegram-тему.
-   Секрети (лише в Cloudflare): TG_BOT_TOKEN. Змінні: TG_CHAT_ID, TG_THREAD_ID (необов'язково), ALLOWED_ORIGINS. */
+/* eg-orders: приймає замовлення з order.js (сторінка підтвердження eg.ua), шле їх у Telegram-тему
+   і зберігає в базу офісного застосунку (розділ «Замовлення», D1 eg-office).
+   Секрети (лише в Cloudflare): TG_BOT_TOKEN. Змінні: TG_CHAT_ID, TG_THREAD_ID (необов'язково), ALLOWED_ORIGINS, OFFICE_URL (необов'язково).
+   Прив'язка D1 (Settings -> Bindings -> D1 database): ім'я DB, база eg-office. Без неї замовлення йдуть лише в Telegram. */
 const ORIGINS = ['https://eg.ua', 'https://www.eg.ua'];
 const esc = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const cut = (s, n) => String(s == null ? '' : s).slice(0, n);
+const OFFICE = 'https://eg-office.elektrogidravlika.workers.dev';
+
+// Таблиця та сама, що в office-app (src/orders.js). Створюється сама, якщо її ще нема.
+const DDL = `CREATE TABLE IF NOT EXISTS orders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, no TEXT NOT NULL UNIQUE, source TEXT NOT NULL DEFAULT 'eg.ua',
+  items TEXT NOT NULL DEFAULT '[]', total TEXT NOT NULL DEFAULT '', customer TEXT NOT NULL DEFAULT '[]',
+  status TEXT NOT NULL DEFAULT 'new', ttn TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')), updated_by TEXT)`;
+
+// Зберігає замовлення в базу. Повертає id рядка (новий або вже наявний) або null.
+export async function saveOrder(db, o, source) {
+  if (!db) return null;
+  await db.prepare(DDL).run();
+  const items = (o.items || []).slice(0, 30).map(i => ({ name: cut(i.name, 120), opt: cut(i.opt, 80), qty: Number(i.qty) || 1, sum: cut(i.sum, 30) }));
+  const cust = (o.cust || []).slice(0, 12).map(([n, v]) => [cut(n, 40), cut(v, 300)]);
+  await db.prepare('INSERT OR IGNORE INTO orders (no, source, items, total, customer) VALUES (?1, ?2, ?3, ?4, ?5)')
+    .bind(cut(o.no, 60), source, JSON.stringify(items), cut(o.total, 40), JSON.stringify(cust)).run();
+  const row = await db.prepare('SELECT id FROM orders WHERE no = ?1').bind(cut(o.no, 60)).first();
+  return row ? row.id : null;
+}
 
 function cors(origin, env) {
   const ok = ORIGINS.concat((env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean));
   return ok.includes(origin) ? { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' } : null;
 }
 
-export function format(o) {
+export function format(o, link) {
   const items = (o.items || []).slice(0, 30).map(i =>
     `• ${esc(cut(i.name, 120))}${i.opt ? ' (' + esc(cut(i.opt, 80)) + ')' : ''} × ${Number(i.qty) || 1}${i.sum ? ' — ' + esc(cut(i.sum, 30)) : ''}`).join('\n');
   const cust = (o.cust || []).slice(0, 12).map(([n, v]) => `${esc(cut(n, 40))}: <b>${esc(cut(v, 300))}</b>`).join('\n');
-  return `🛒 <b>Нове замовлення ${esc(cut(o.no, 60))}</b>\n\n${items}\n\n<b>Разом: ${esc(cut(o.total, 40))}</b>\n\n${cust}\n\n<i>eg.ua</i>`;
+  return `🛒 <b>Нове замовлення ${esc(cut(o.no, 60))}</b>\n\n${items}\n\n<b>Разом: ${esc(cut(o.total, 40))}</b>\n\n${cust}\n\n<i>eg.ua</i>${link ? ` · <a href="${esc(link)}">відкрити в EG Офіс</a>` : ''}`;
 }
 
 export default {
@@ -34,7 +56,12 @@ export default {
     const key = new Request('https://eg-orders.invalid/' + encodeURIComponent(cut(o.no, 60)));
     if (await cache.match(key)) return reply(200, { ok: true, dup: true });
 
-    const body = { chat_id: env.TG_CHAT_ID, text: format(o), parse_mode: 'HTML', disable_web_page_preview: true };
+    // спершу в базу офісу (якщо прив'язана); помилка бази не заважає Telegram
+    let id = null;
+    try { id = await saveOrder(env.DB, o, origin.replace(/^https?:\/\//, '')); } catch (e) { console.error('db', e); }
+    const link = id ? `${env.OFFICE_URL || OFFICE}/#/orders/${id}` : '';
+
+    const body = { chat_id: env.TG_CHAT_ID, text: format(o, link), parse_mode: 'HTML', disable_web_page_preview: true };
     if (env.TG_THREAD_ID) body.message_thread_id = Number(env.TG_THREAD_ID);
     const r = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (!r.ok) return reply(502, { ok: false });

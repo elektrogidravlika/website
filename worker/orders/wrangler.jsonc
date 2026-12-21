@@ -4,5 +4,9 @@
   "name": "eg-orders",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
+  // Та сама база, що в офісного застосунку: замовлення одразу видно в розділі «Замовлення».
+  "d1_databases": [
+    { "binding": "DB", "database_name": "eg-office", "database_id": "c805c55b-fa96-4bfd-a5be-8a2de60ba653" }
+  ],
   "keep_vars": true
 }
