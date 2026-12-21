@@ -111,8 +111,14 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
  </div>
 </div>`;
 }
+/* send the order to the work chat (Cloudflare Worker eg-orders -> Telegram). Once per order number per browser; the Worker dedupes too. */
+const NOTIFY=window.EG_ORDERS_URL||'https://eg-orders.elektrogidravlika.workers.dev/';
+function notify(d){try{const k='egOrdSent:'+d.no;if(localStorage.getItem(k))return;
+ const o={no:d.no,total:d.total,cust:d.cust,items:d.items.map(i=>({name:i.name,opt:i.opt,qty:i.qty,sum:i.sum}))};
+ fetch(NOTIFY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),keepalive:true})
+  .then(r=>{if(r.ok)localStorage.setItem(k,'1')}).catch(()=>{})}catch(e){}}
 let done=false;
-const tryIt=()=>{if(done)return;const d=read();if(!d||!d.block)return;done=true;mo.disconnect();draw(d);requestAnimationFrame(()=>requestAnimationFrame(()=>window.egOrdUncover&&window.egOrdUncover()))};
+const tryIt=()=>{if(done)return;const d=read();if(!d||!d.block)return;done=true;mo.disconnect();notify(d);draw(d);requestAnimationFrame(()=>requestAnimationFrame(()=>window.egOrdUncover&&window.egOrdUncover()))};
 const mo=new MutationObserver(tryIt);mo.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 tryIt();
 })();
