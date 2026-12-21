@@ -22,7 +22,7 @@ const BCSS = `
 .eg-bub{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
 .eg-bub>div{position:absolute;left:0;bottom:0;width:70px;height:70px;display:flex;align-items:center;justify-content:center;
  background:#0A0A0A;border-radius:50% 50% 50% 0;box-shadow:0 0 0 2px #F3001B;transform-origin:50% 50%}
-.eg-bub img{display:block;width:46px;height:46px;border-radius:50%;object-fit:cover;transform:rotate(45deg)}`;
+.eg-bub img{display:block;width:60px;height:60px;border-radius:50%;object-fit:cover;transform:rotate(45deg)}`;
 export default function start(w) {
   const root = w.getRootNode(), tp = w.querySelector('svg.tp');
   if (!tp) return;
@@ -100,7 +100,7 @@ export default function start(w) {
   /* polyline -> path with rounded corners (radius 7) so trucks turn smoothly */
   const draw = pts => { let d = `M${f1(pts[0].x)} ${f1(pts[0].y)}`;
     for (let i = 1; i < pts.length - 1; i++) { const p = pts[i - 1], c = pts[i], n = pts[i + 1];
-      const l1 = Math.hypot(c.x - p.x, c.y - p.y), l2 = Math.hypot(n.x - c.x, n.y - c.y), r = Math.min(7, l1 / 2, l2 / 2);
+      const l1 = Math.hypot(c.x - p.x, c.y - p.y), l2 = Math.hypot(n.x - c.x, n.y - c.y), r = Math.min(11, l1 / 2, l2 / 2);
       d += `L${f1(c.x - (c.x - p.x) / l1 * r)} ${f1(c.y - (c.y - p.y) / l1 * r)}Q${f1(c.x)} ${f1(c.y)} ${f1(c.x + (n.x - c.x) / l2 * r)} ${f1(c.y + (n.y - c.y) / l2 * r)}`; }
     const z = pts[pts.length - 1]; return d + `L${f1(z.x)} ${f1(z.y)}`; };
   const vias = [];
@@ -233,7 +233,10 @@ export default function start(w) {
       if (u >= 1) { v.el.remove(); if (v.b) v.b.remove(); live.splice(i, 1); continue; }
       const d = v.s, a = v.p.getPointAtLength(d), b = v.p.getPointAtLength(Math.min(v.L, d + 2)), a0 = v.p.getPointAtLength(Math.max(0, d - 2));
       v.pos = a;
-      const ang = Math.atan2(b.y - a0.y, b.x - a0.x) * 180 / Math.PI;
+      /* heading eases toward the road direction (about 0.3 s lag) instead of snapping at corners */
+      const tgt = Math.atan2(b.y - a0.y, b.x - a0.x) * 180 / Math.PI;
+      if (v.ang === undefined) v.ang = tgt; else { const dd = ((tgt - v.ang + 540) % 360) - 180; v.ang += dd * (1 - Math.exp(-dt / 0.3)); }
+      const ang = v.ang;
       /* arrive/leave: grow out of the city point and shrink into it. Opacity goes on the faces (--o),
          never on the truck itself: opacity on a preserve-3d group flattens it into a flat card. */
       const f = Math.min(1, u / 0.1, (1 - u) / 0.1), e = 1 - Math.pow(1 - f, 3), kk = k * (0.15 + 0.85 * e);
