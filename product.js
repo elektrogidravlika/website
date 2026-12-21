@@ -203,7 +203,7 @@ sec,section{display:block;position:relative}
  #how .cancel{margin-top:16px;font-size:13px}
  #how .viz{top:calc(var(--hh) + 16px);width:min(100%,calc((100vh - var(--hh) - 76px)*1186/1379))}}
 .steps{list-style:none;margin:38px 0 0;padding:0;border-top:1px solid var(--ln)}
-.steps li{border-bottom:1px solid var(--ln)}
+.steps li{position:relative;border-bottom:1px solid var(--ln)}
 .steps button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:44px 1fr;gap:0 16px;width:100%;padding:18px 0;cursor:pointer;position:relative}
 .steps em{font:500 13px/26px var(--mono);font-style:normal;color:var(--t3);transition:color .3s}
 .steps h3{font-size:clamp(28px,2.4vw,36px);color:#5A5A57;transition:color .3s}
