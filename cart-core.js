@@ -39,11 +39,11 @@ html{scrollbar-gutter:stable!important}
 .egc .egc-nm{font-weight:500!important;font-size:16px!important;color:#fff!important}
 .egc label,.egc .egc-fl{color:#9E9E9A!important;font-size:14px!important;font-weight:400!important}
 .egc label *{color:inherit}
-.egc .egc-call{display:flex!important;align-items:center;gap:12px;width:100%;margin:4px 0 14px;padding:6px 0;border:0!important;cursor:pointer;text-align:left;font-size:14px;line-height:1.35;color:#fff!important}
-.egc .egc-call i{flex:none;width:24px;height:24px;border-radius:7px;border:1px solid #444!important;display:flex;align-items:center;justify-content:center;transition:background-color .2s,border-color .2s}
-.egc .egc-call[aria-checked="true"] i{background-color:#F3001B!important;border-color:#F3001B!important}
-.egc .egc-call[aria-checked="true"] i::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
-.egc .egc-call:focus-visible i{outline:2px solid #F3001B;outline-offset:2px}
+.egc .egc-call button.egc-sb{display:flex;align-items:center;gap:10px;text-align:left;line-height:1.25;padding:8px 14px}
+@media(max-width:600px){.egc .egc-call .egc-seg{flex-direction:column}.egc .egc-call button.egc-sb{flex:none!important}}
+.egc .egc-call button.egc-sb i{flex:none;width:20px;height:20px;border-radius:6px;border:1px solid #4A4A4A!important;display:flex;align-items:center;justify-content:center;transition:background-color .2s,border-color .2s}
+.egc .egc-call button.egc-sb[aria-pressed=true] i{background-color:#F3001B!important;border-color:#F3001B!important}
+.egc .egc-call button.egc-sb[aria-pressed=true] i::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 .egc .egc-req{color:#F3001B!important}
 .egc img{border-radius:12px!important;background:#1C1C1C!important}
 .egc input,.egc textarea,.egc select{background:#1A1A1A!important;color:#fff!important;border:1px solid #2A2A2A!important;border-radius:14px!important;min-height:52px;padding-left:16px!important;font-size:15px!important;outline:none!important;transition:border-color .2s}
@@ -256,20 +256,25 @@ function tag(){
    {const pr=r.querySelector('.egc-pr'),qi=r.querySelector('input[type=number]');if(pr&&qi){const n=parseInt(qi.value)||1,tot=parseInt(own(pr).replace(/\D/g,''))||0;const u=n>1&&tot?Math.round(tot/n).toLocaleString('uk-UA').replace(/\u00a0/g,' ')+(EN?' UAH × ':' грн × ')+n:'';if(pr.dataset.egu!==u)pr.dataset.egu=u}}
    const hit=PIMG.find(x=>x[0].test(best.dataset.egn||''));const im=r.querySelector('img')||r.__img,th=r.querySelector('.egc-th');if(hit&&im&&!im.src.endsWith(hit[1])){im.removeAttribute('srcset');im.removeAttribute('sizes');im.src=BASE+hit[1];im.classList.add('egc-mine')}if(hit&&th&&!th.style.backgroundImage.includes(hit[1]))th.style.setProperty('background-image','url('+BASE+hit[1]+')','important')}});
 }
-/* «Зв'яжіться зі мною»: Weblium does not send our own fields, so the choice is kept in localStorage (egCall) and order.js
-   adds it to the Telegram message from the confirmation page. A button, not an input: Weblium's form stays untouched. */
+/* «Відправлення»: ship right away or contact me first. Weblium does not send our own fields, so the choice is kept in
+   localStorage (egCall) and order.js adds it to the Telegram message from the confirmation page. Same look as the other
+   switches: a field at the end of the form with two buttons with a visible tick box each (no inputs, Weblium's data stays untouched). */
 const callSave=on=>{try{localStorage.setItem('egCall',JSON.stringify({v:on?1:0,t:Date.now()}))}catch(e){}};
 function callBox(panel){
- /* Weblium's order button is a link in the section footer, outside the <form>: do not look for it inside one */
- const go=panel.querySelector('.egc-go');if(!go||panel.querySelector('.egc-call')||!panel.querySelector('form input:not([type=number])'))return;
- let at=go;while(at.parentElement!==panel&&at.parentElement.classList.contains('egc-gw'))at=at.parentElement;
- const b=document.createElement('button');b.type='button';b.className='egc-call';b.setAttribute('role','checkbox');
- const on=fget().call==='1';b.setAttribute('aria-checked',on);b.innerHTML='<i></i><span></span>';b.lastChild.textContent=TT("Зв'яжіться зі мною перед відправленням");
- at.before(b);callSave(on);
- b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const v=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',v);fset('call',v?'1':'');callSave(v)});
+ if(panel.querySelector('.egc-call'))return;
+ const inp=panel.querySelector('form input:not([type=number])');if(!inp)return;
+ const last=[...inp.closest('form').querySelectorAll('.w-form__field')].pop();if(!last)return;
+ const lab=last.querySelector('.w-form__label');
+ const f=document.createElement('div');f.className=last.className+' egc-call';
+ f.innerHTML='<div></div><div class="egc-seg" role="group"><button type="button" class="egc-sb" data-call=""></button><button type="button" class="egc-sb" data-call="1"></button></div>';
+ f.firstChild.className=lab?lab.className:'';f.firstChild.textContent=TT('Відправлення');
+ const bs=f.querySelectorAll('button');[TT('Можна відправляти одразу'),TT("Зв'яжіться зі мною")].forEach((t,i)=>{bs[i].innerHTML='<i></i><span></span>';bs[i].lastChild.textContent=t});
+ const set=v=>{bs.forEach(b=>b.setAttribute('aria-pressed',(b.dataset.call==='1')===v));callSave(v)};
+ set(fget().call==='1');last.after(f);
+ f.addEventListener('click',e=>{const b=e.target.closest('.egc-sb');if(!b)return;e.preventDefault();e.stopPropagation();const v=b.dataset.call==='1';fset('call',v?'1':'');set(v)});
 }
 /* refresh right before sending */
-document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.egc-go'))return;const b=document.querySelector('.egc .egc-call');if(b)callSave(b.getAttribute('aria-checked')==='true')},true);
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.egc-go'))return;const b=document.querySelector('.egc .egc-call [data-call="1"]');if(b)callSave(b.getAttribute('aria-pressed')==='true')},true);
 function segs(panel){
  panel.querySelectorAll('[data-element="select"]').forEach(f=>{
   const inp=f.querySelector('.js-product-option-input'),dd=f.querySelector('.js-product-option-dropdown'),box=f.querySelector('[data-sub-item="input-field"]');
