@@ -39,6 +39,11 @@ html{scrollbar-gutter:stable!important}
 .egc .egc-nm{font-weight:500!important;font-size:16px!important;color:#fff!important}
 .egc label,.egc .egc-fl{color:#9E9E9A!important;font-size:14px!important;font-weight:400!important}
 .egc label *{color:inherit}
+.egc .egc-call{display:flex!important;align-items:center;gap:12px;width:100%;margin:4px 0 14px;padding:6px 0;border:0!important;cursor:pointer;text-align:left;font-size:14px;line-height:1.35;color:#fff!important}
+.egc .egc-call i{flex:none;width:24px;height:24px;border-radius:7px;border:1px solid #444!important;display:flex;align-items:center;justify-content:center;transition:background-color .2s,border-color .2s}
+.egc .egc-call[aria-checked="true"] i{background-color:#F3001B!important;border-color:#F3001B!important}
+.egc .egc-call[aria-checked="true"] i::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.egc .egc-call:focus-visible i{outline:2px solid #F3001B;outline-offset:2px}
 .egc .egc-req{color:#F3001B!important}
 .egc img{border-radius:12px!important;background:#1C1C1C!important}
 .egc input,.egc textarea,.egc select{background:#1A1A1A!important;color:#fff!important;border:1px solid #2A2A2A!important;border-radius:14px!important;min-height:52px;padding-left:16px!important;font-size:15px!important;outline:none!important;transition:border-color .2s}
@@ -204,8 +209,9 @@ function tag(){
  });
  panel.querySelectorAll('button,[role=button],input[type=submit],a').forEach(b=>{
   const t=(b.textContent||b.value||'').trim();
-  if(/оформ|замов|підтверд|відправ|надіслати|купити|order|checkout|confirm|send|submit|buy/i.test(t)&&!b.parentElement.closest('.egc-go')){T(b,'egc-go');let w=b.parentElement;for(let i=0;i<2&&w&&w!==panel;i++,w=w.parentElement)T(w,'egc-gw')}
+  if(!b.closest('.egc-call')&&/оформ|замов|підтверд|відправ|надіслати|купити|order|checkout|confirm|send|submit|buy/i.test(t)&&!b.parentElement.closest('.egc-go')){T(b,'egc-go');let w=b.parentElement;for(let i=0;i<2&&w&&w!==panel;i++,w=w.parentElement)T(w,'egc-gw')}
  });
+ callBox(panel);
  if(getComputedStyle(panel).position==='static')panel.style.position='relative';
  if(!ov.querySelector('.egc-x')){const pr=panel.getBoundingClientRect();let best=null,bd=1e9;
   ov.querySelectorAll('button,[role=button],a,div,span,i,svg').forEach(e=>{if(e.closest('.egc-go,.egc-prow,form'))return;const r=e.getBoundingClientRect();if(!r.width||r.width>70||r.height>70)return;
@@ -250,6 +256,19 @@ function tag(){
    {const pr=r.querySelector('.egc-pr'),qi=r.querySelector('input[type=number]');if(pr&&qi){const n=parseInt(qi.value)||1,tot=parseInt(own(pr).replace(/\D/g,''))||0;const u=n>1&&tot?Math.round(tot/n).toLocaleString('uk-UA').replace(/\u00a0/g,' ')+(EN?' UAH × ':' грн × ')+n:'';if(pr.dataset.egu!==u)pr.dataset.egu=u}}
    const hit=PIMG.find(x=>x[0].test(best.dataset.egn||''));const im=r.querySelector('img')||r.__img,th=r.querySelector('.egc-th');if(hit&&im&&!im.src.endsWith(hit[1])){im.removeAttribute('srcset');im.removeAttribute('sizes');im.src=BASE+hit[1];im.classList.add('egc-mine')}if(hit&&th&&!th.style.backgroundImage.includes(hit[1]))th.style.setProperty('background-image','url('+BASE+hit[1]+')','important')}});
 }
+/* «Зв'яжіться зі мною»: Weblium does not send our own fields, so the choice is kept in localStorage (egCall) and order.js
+   adds it to the Telegram message from the confirmation page. A button, not an input: Weblium's form stays untouched. */
+const callSave=on=>{try{localStorage.setItem('egCall',JSON.stringify({v:on?1:0,t:Date.now()}))}catch(e){}};
+function callBox(panel){
+ const go=panel.querySelector('form .egc-go');if(!go)return;const fm=go.closest('form');if(fm.querySelector('.egc-call'))return;
+ let at=go;while(at.parentElement!==fm&&at.parentElement.classList.contains('egc-gw'))at=at.parentElement;
+ const b=document.createElement('button');b.type='button';b.className='egc-call';b.setAttribute('role','checkbox');
+ const on=fget().call==='1';b.setAttribute('aria-checked',on);b.innerHTML='<i></i><span></span>';b.lastChild.textContent=TT("Зв'яжіться зі мною перед відправленням");
+ at.before(b);callSave(on);
+ b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const v=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',v);fset('call',v?'1':'');callSave(v)});
+}
+/* refresh right before sending */
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.egc-go'))return;const b=document.querySelector('.egc .egc-call');if(b)callSave(b.getAttribute('aria-checked')==='true')},true);
 function segs(panel){
  panel.querySelectorAll('[data-element="select"]').forEach(f=>{
   const inp=f.querySelector('.js-product-option-input'),dd=f.querySelector('.js-product-option-dropdown'),box=f.querySelector('[data-sub-item="input-field"]');

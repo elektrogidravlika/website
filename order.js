@@ -115,8 +115,10 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
 const NOTIFY=window.EG_ORDERS_URL||'https://eg-orders.elektrogidravlika.workers.dev/';
 function notify(d){try{const k='egOrdSent:'+d.no;if(localStorage.getItem(k))return;
  const o={no:d.no,total:d.total,cust:d.cust,items:d.items.map(i=>({name:i.name,opt:i.opt,qty:i.qty,sum:i.sum}))};
+ /* «Зв'яжіться зі мною» from the cart form; no field at all if the form had no checkbox (old cached page, another device) */
+ try{const c=JSON.parse(localStorage.getItem('egCall'));if(c&&Date.now()-c.t<36e5)o.call=!!c.v}catch(e){}
  fetch(NOTIFY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),keepalive:true})
-  .then(r=>{if(r.ok)localStorage.setItem(k,'1')}).catch(()=>{})}catch(e){}}
+  .then(r=>{if(r.ok){localStorage.setItem(k,'1');localStorage.removeItem('egCall')}}).catch(()=>{})}catch(e){}}
 let done=false;
 const tryIt=()=>{if(done)return;const d=read();if(!d||!d.block)return;done=true;mo.disconnect();notify(d);draw(d);requestAnimationFrame(()=>requestAnimationFrame(()=>window.egOrdUncover&&window.egOrdUncover()))};
 const mo=new MutationObserver(tryIt);mo.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
