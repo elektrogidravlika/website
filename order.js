@@ -32,7 +32,13 @@ function read(){
 const ours=it=>{const nm=(it.name||'').replace(/[«»"]/g,'').trim();const h=PIMG.find(x=>x[0].test(nm));return {nm,img:h?BASE+h[1]:it.img,type:h&&h[2]||''}};
 const lab=n=>/^ім'?я/i.test(n)?"Ім'я":/^телефон/i.test(n)?'Телефон':/^комент|^коммент/i.test(n)?'Коментар':n;
 
+/* what the customer picked in the cart: true = contact me first, false = ship right away, undefined = unknown (keep the
+   old texts). Kept per order number, so a reload of this page shows the same after egCall is cleared. */
+function callOf(no){try{const k='egOrdCall:'+no,s=localStorage.getItem(k);if(s)return s==='1';
+ const c=JSON.parse(localStorage.getItem('egCall'));if(c&&Date.now()-c.t<36e5){localStorage.setItem(k,c.v?'1':'0');return !!c.v}}catch(e){}}
+
 function draw(d){
+ const now=d.call===false;
  const host=document.createElement('div');host.id='eg-order';d.block.before(host);
  d.block.classList.add('eg-ord-hide');
  document.querySelectorAll('[data-block-name$="-footer"],[data-block-content-type="footer"]').forEach(f=>{const w=f.closest('.w-block-wrapper')||f;w.classList.add('eg-ord-hide')});
@@ -95,14 +101,14 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
   <section class="top">
    <div class="ok rv"><i></i>замовлення прийнято</div>
    <h1 class="rv" style="--d:1">Дякуємо<br>за замовлення</h1>
-   <div class="no rv" style="--d:2"><b>№ ${esc(d.no.replace(/^#/,''))}</b><span>Менеджер зв'яжеться з вами, щоб підтвердити замовлення.</span></div>
+   <div class="no rv" style="--d:2"><b>№ ${esc(d.no.replace(/^#/,''))}</b>${now?'':"<span>Менеджер зв'яжеться з вами, щоб підтвердити замовлення.</span>"}</div>
   </section>
   <div class="grid">
    <div class="card rv" style="--d:3"><div class="lbl">ваше замовлення</div><ul>${items}</ul><div class="tot"><span>Сума замовлення</span><b>${esc(d.total)}</b></div></div>
    <div class="card rv" style="--d:4"><div class="lbl">ваші дані</div>${cust}</div>
   </div>
   <div class="next">
-   <div class="st rv" style="--d:5"><em>01</em><h3>Підтвердження</h3><p>Менеджер зв'яжеться з вами в робочі дні з 10:00 до 17:00.</p></div>
+   <div class="st rv" style="--d:5"><em>01</em>${now?'<h3>Підготовка</h3><p>Замовлення прийнято. Готуємо його до відправлення.</p>':"<h3>Підтвердження</h3><p>Менеджер зв'яжеться з вами в робочі дні з 10:00 до 17:00.</p>"}</div>
    <div class="st rv" style="--d:6"><em>02</em><h3>Оплата</h3><p>Для організацій виставимо рахунок.</p></div>
    <div class="st rv" style="--d:7"><em>03</em><h3>Доставка</h3><p>Новою Поштою або самовивіз з офісу. Від 1000 грн доставка безкоштовна.</p></div>
   </div>
@@ -116,11 +122,11 @@ const NOTIFY=window.EG_ORDERS_URL||'https://eg-orders.elektrogidravlika.workers.
 function notify(d){try{const k='egOrdSent:'+d.no;if(localStorage.getItem(k))return;
  const o={no:d.no,total:d.total,cust:d.cust,items:d.items.map(i=>({name:i.name,opt:i.opt,qty:i.qty,sum:i.sum}))};
  /* «Зв'яжіться зі мною» from the cart form; no field at all if the form had no checkbox (old cached page, another device) */
- try{const c=JSON.parse(localStorage.getItem('egCall'));if(c&&Date.now()-c.t<36e5)o.call=!!c.v}catch(e){}
+ if(typeof d.call==='boolean')o.call=d.call;
  fetch(NOTIFY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),keepalive:true})
   .then(r=>{if(r.ok){localStorage.setItem(k,'1');localStorage.removeItem('egCall')}}).catch(()=>{})}catch(e){}}
 let done=false;
-const tryIt=()=>{if(done)return;const d=read();if(!d||!d.block)return;done=true;mo.disconnect();notify(d);draw(d);requestAnimationFrame(()=>requestAnimationFrame(()=>window.egOrdUncover&&window.egOrdUncover()))};
+const tryIt=()=>{if(done)return;const d=read();if(!d||!d.block)return;done=true;mo.disconnect();d.call=callOf(d.no);notify(d);draw(d);requestAnimationFrame(()=>requestAnimationFrame(()=>window.egOrdUncover&&window.egOrdUncover()))};
 const mo=new MutationObserver(tryIt);mo.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 tryIt();
 })();

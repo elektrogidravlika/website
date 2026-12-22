@@ -724,6 +724,8 @@ F = {
 'Thank you': 'Merci',
 'for your order': 'pour votre commande',
 'A manager will contact you to confirm the order.': 'Un responsable vous contactera pour confirmer la commande.',
+'Preparation': 'Préparation',
+'Your order is in. We are preparing it for shipping.': 'Votre commande est enregistrée. Nous la préparons pour l’expédition.',
 'your order': 'votre commande',
 'Order total': 'Total de la commande',
 'your details': 'vos coordonnées',

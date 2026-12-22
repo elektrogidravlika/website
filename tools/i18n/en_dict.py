@@ -749,6 +749,8 @@ D = {
 'Дякуємо': 'Thank you',
 'за замовлення': 'for your order',
 "Менеджер зв'яжеться з вами, щоб підтвердити замовлення.": 'A manager will contact you to confirm the order.',
+'Підготовка': 'Preparation',
+'Замовлення прийнято. Готуємо його до відправлення.': 'Your order is in. We are preparing it for shipping.',
 'ваше замовлення': 'your order',
 'Сума замовлення': 'Order total',
 'ваші дані': 'your details',
