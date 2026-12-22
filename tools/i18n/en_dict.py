@@ -739,6 +739,7 @@ D = {
 'Відправлення': 'Shipping',
 'Можна відправляти одразу': 'Ship right away',
 "Зв'яжіться зі мною": 'Contact me first',
+'Оберіть один із варіантів, щоб оформити замовлення': 'Choose one option to place your order',
 'Зачекайте…': 'Please wait…',
 'Самовивіз': 'Pickup',
 'Підтвердити замовлення': 'Confirm order',

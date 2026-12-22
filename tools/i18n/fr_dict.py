@@ -6,6 +6,7 @@ F = {
 'Shipping': 'Expédition',
 'Ship right away': 'Expédier sans attendre',
 'Contact me first': 'Contactez-moi d’abord',
+'Choose one option to place your order': 'Choisissez une option pour passer la commande',
 # ---------- header / navigation ----------
 'Elektrogidravlika, home': 'Elektrogidravlika, accueil',
 'EG Elektrogidravlika': 'EG Elektrogidravlika',

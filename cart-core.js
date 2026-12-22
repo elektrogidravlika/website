@@ -40,6 +40,11 @@ html{scrollbar-gutter:stable!important}
 .egc label,.egc .egc-fl{color:#9E9E9A!important;font-size:14px!important;font-weight:400!important}
 .egc label *{color:inherit}
 .egc .egc-call button.egc-sb{display:flex;align-items:center;gap:10px;text-align:left;line-height:1.25;padding:8px 14px}
+/* [hidden] must win over .egc * rules */
+.egc .egc-call .egc-need[hidden]{display:none!important}
+.egc .egc-call .egc-need{color:#FF4D5E!important}
+.egc .egc-call.egc-miss button.egc-sb{border-color:#F3001B!important}
+.egc .egc-call.egc-miss button.egc-sb i{border-color:#F3001B!important}
 @media(max-width:600px){.egc .egc-call .egc-seg{flex-direction:column}.egc .egc-call button.egc-sb{flex:none!important}}
 .egc .egc-call button.egc-sb i{flex:none;width:20px;height:20px;border-radius:6px;border:1px solid #4A4A4A!important;display:flex;align-items:center;justify-content:center;transition:background-color .2s,border-color .2s}
 .egc .egc-call button.egc-sb[aria-pressed=true] i{background-color:#F3001B!important;border-color:#F3001B!important}
@@ -259,22 +264,28 @@ function tag(){
 /* «Відправлення»: ship right away or contact me first. Weblium does not send our own fields, so the choice is kept in
    localStorage (egCall) and order.js adds it to the Telegram message from the confirmation page. Same look as the other
    switches: a field at the end of the form with two buttons with a visible tick box each (no inputs, Weblium's data stays untouched). */
-const callSave=on=>{try{localStorage.setItem('egCall',JSON.stringify({v:on?1:0,t:Date.now()}))}catch(e){}};
+const callSave=on=>{try{if(on===null)localStorage.removeItem('egCall');else localStorage.setItem('egCall',JSON.stringify({v:on?1:0,t:Date.now()}))}catch(e){}};
 function callBox(panel){
  if(panel.querySelector('.egc-call'))return;
  const inp=panel.querySelector('form input:not([type=number])');if(!inp)return;
  const last=[...inp.closest('form').querySelectorAll('.w-form__field')].pop();if(!last)return;
  const lab=last.querySelector('.w-form__label');
  const f=document.createElement('div');f.className=last.className+' egc-call';
- f.innerHTML='<div></div><div class="egc-seg" role="group"><button type="button" class="egc-sb" data-call=""></button><button type="button" class="egc-sb" data-call="1"></button></div>';
+ f.innerHTML='<div></div><div class="egc-seg" role="group"><button type="button" class="egc-sb" data-call="0"></button><button type="button" class="egc-sb" data-call="1"></button></div><div class="egc-hint egc-need" role="alert" hidden></div>';
  f.firstChild.className=lab?lab.className:'';f.firstChild.textContent=TT('Відправлення');
+ {const st=document.createElement('span');st.className='egc-req';st.textContent=' *';f.firstChild.appendChild(st)}
+ f.lastChild.textContent=TT('Оберіть один із варіантів, щоб оформити замовлення');
  const bs=f.querySelectorAll('button');[TT('Можна відправляти одразу'),TT("Зв'яжіться зі мною")].forEach((t,i)=>{bs[i].innerHTML='<i></i><span></span>';bs[i].lastChild.textContent=t});
- const set=v=>{bs.forEach(b=>b.setAttribute('aria-pressed',(b.dataset.call==='1')===v));callSave(v)};
- set(fget().call==='1');last.after(f);
- f.addEventListener('click',e=>{const b=e.target.closest('.egc-sb');if(!b)return;e.preventDefault();e.stopPropagation();const v=b.dataset.call==='1';fset('call',v?'1':'');set(v)});
+ const set=v=>{bs.forEach(b=>b.setAttribute('aria-pressed',v!==null&&(b.dataset.call==='1')===v));if(v!==null){f.classList.remove('egc-miss');f.lastChild.hidden=true}callSave(v)};
+ {const c=fget().call;set(c==='1'?true:c==='0'?false:null)}last.after(f);
+ f.addEventListener('click',e=>{const b=e.target.closest('.egc-sb');if(!b)return;e.preventDefault();e.stopPropagation();const v=b.dataset.call==='1';fset('call',v?'1':'0');set(v)});
 }
-/* refresh right before sending */
-document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.egc-go'))return;const b=document.querySelector('.egc .egc-call [data-call="1"]');if(b)callSave(b.getAttribute('aria-pressed')==='true')},true);
+/* one of the two must be picked before ordering. Capture on window runs before Weblium's own handlers.
+   Fail open: if our field is not there or not visible, the order goes through as usual. */
+const callGate=e=>{const go=e.target&&e.target.closest&&e.target.closest('.egc-go');if(!go)return;const pn=go.closest('.egc');const f=pn&&pn.querySelector('.egc-call');if(!f||!f.getClientRects().length)return;
+ const on=f.querySelector('[aria-pressed="true"]');if(on){callSave(on.dataset.call==='1');return}
+ e.preventDefault();e.stopImmediatePropagation();f.classList.add('egc-miss');f.querySelector('.egc-need').hidden=false;f.scrollIntoView({block:'center',behavior:'smooth'})};
+addEventListener('click',callGate,true);
 function segs(panel){
  panel.querySelectorAll('[data-element="select"]').forEach(f=>{
   const inp=f.querySelector('.js-product-option-input'),dd=f.querySelector('.js-product-option-dropdown'),box=f.querySelector('[data-sub-item="input-field"]');
