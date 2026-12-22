@@ -265,6 +265,9 @@ function tag(){
    localStorage (egCall) and order.js adds it to the Telegram message from the confirmation page. Same look as the other
    switches: a field at the end of the form with two buttons with a visible tick box each (no inputs, Weblium's data stays untouched). */
 const callSave=on=>{try{if(on===null)localStorage.removeItem('egCall');else localStorage.setItem('egCall',JSON.stringify({v:on?1:0,t:Date.now()}))}catch(e){}};
+/* Daniel: every new page starts with nothing ticked. The customer's own click is kept in memory only (never in
+   sessionStorage like the other fields), so it just survives Weblium redrawing the form. */
+let callPick=null;
 function callBox(panel){
  if(panel.querySelector('.egc-call'))return;
  const inp=panel.querySelector('form input:not([type=number])');if(!inp)return;
@@ -277,8 +280,8 @@ function callBox(panel){
  f.lastChild.textContent=TT('Оберіть один із варіантів, щоб оформити замовлення');
  const bs=f.querySelectorAll('button');[TT('Можна відправляти одразу'),TT("Зв'яжіться зі мною")].forEach((t,i)=>{bs[i].innerHTML='<i></i><span></span>';bs[i].lastChild.textContent=t});
  const set=v=>{bs.forEach(b=>b.setAttribute('aria-pressed',v!==null&&(b.dataset.call==='1')===v));if(v!==null){f.classList.remove('egc-miss');f.lastChild.hidden=true}callSave(v)};
- {const c=fget().call;set(c==='1'?true:c==='0'?false:null)}last.after(f);
- f.addEventListener('click',e=>{const b=e.target.closest('.egc-sb');if(!b)return;e.preventDefault();e.stopPropagation();const v=b.dataset.call==='1';fset('call',v?'1':'0');set(v)});
+ set(callPick);last.after(f);
+ f.addEventListener('click',e=>{const b=e.target.closest('.egc-sb');if(!b)return;e.preventDefault();e.stopPropagation();callPick=b.dataset.call==='1';set(callPick)});
 }
 /* one of the two must be picked before ordering. Capture on window runs before Weblium's own handlers.
    Fail open: if our field is not there or not visible, the order goes through as usual. */
@@ -334,11 +337,11 @@ const fset=(k,v)=>{try{const o=fget();if(v)o[k]=v;else delete o[k];sessionStorag
 if(/^(\/(en|fr))?\/shop\/order\//.test(location.pathname))try{sessionStorage.removeItem(FK)}catch(e){}
 const fkey=el=>{const f=el.closest('.w-form__field');const l=f&&f.querySelector('.w-form__label');return l?(l.textContent||'').replace(/\*/g,'').replace(/\s+/g,' ').trim():''};
 document.addEventListener('input',e=>{const el=e.target;if(!el.matches||!el.matches('.egc form input,.egc form textarea')||el.matches('.js-product-option-input,[type=checkbox],[type=radio]'))return;const k=fkey(el);if(k)fset(k,el.value)},true);
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.egc-sb');if(b&&e.isTrusted){const sg=b.closest('.egc-seg');fset('sel:'+(sg?fkey(sg):''),b.textContent)}},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.egc-sb');if(b&&e.isTrusted&&!b.closest('.egc-call')){const sg=b.closest('.egc-seg');fset('sel:'+(sg?fkey(sg):''),b.textContent)}},true);
 function forms(){const sv=fget();if(!Object.keys(sv).length)return;
  const setv=(el,v)=>{const proto=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};
  document.querySelectorAll('.egc form input,.egc form textarea').forEach(el=>{if(el.__egr||el.matches('.js-product-option-input,[type=checkbox],[type=radio],[type=hidden]'))return;const k=fkey(el);if(!k)return;el.__egr=1;if(sv[k]&&!el.value&&document.activeElement!==el)setv(el,sv[k])});
- document.querySelectorAll('.egc .egc-seg').forEach(sg=>{if(sg.__egr)return;sg.__egr=1;const v=sv['sel:'+fkey(sg)];if(!v)return;const b=[...sg.querySelectorAll('.egc-sb')].find(x=>x.textContent===v);if(b&&b.getAttribute('aria-pressed')!=='true')b.click()})}
+ document.querySelectorAll('.egc .egc-seg').forEach(sg=>{if(sg.__egr||sg.closest('.egc-call'))return;sg.__egr=1;const v=sv['sel:'+fkey(sg)];if(!v)return;const b=[...sg.querySelectorAll('.egc-sb')].find(x=>x.textContent===v);if(b&&b.getAttribute('aria-pressed')!=='true')b.click()})}
 /* phone: Ukrainian format, fixed «+38 0» start, shaped as +38 0XX XXX XX XX */
 const isPhone=el=>/^(телефон|phone|t[ée]l[ée]phone)/i.test(fkey(el));
 let phBusy=false;
