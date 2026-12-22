@@ -1,6 +1,6 @@
 /* eg-orders: приймає замовлення з order.js (сторінка підтвердження eg.ua), шле їх у Telegram-тему
    і зберігає в базу офісного застосунку (розділ «Замовлення», D1 eg-office).
-   Секрети (лише в Cloudflare): TG_BOT_TOKEN. Змінні: TG_CHAT_ID, TG_THREAD_ID (необов'язково), ALLOWED_ORIGINS, OFFICE_URL (необов'язково).
+   Секрети (лише в Cloudflare): TG_BOT_TOKEN. Змінні: TG_CHAT_ID, TG_THREAD_ID (необов'язково), TG_SHIP_THREAD_ID (необов'язково: тема відправки), ALLOWED_ORIGINS, OFFICE_URL (необов'язково).
    Прив'язка D1 (Settings -> Bindings -> D1 database): ім'я DB, база eg-office. Без неї замовлення йдуть лише в Telegram. */
 const ORIGINS = ['https://eg.ua', 'https://www.eg.ua'];
 const esc = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -67,6 +67,21 @@ export function format(o, link) {
   ].filter(Boolean).join('\n\n');
 }
 
+// «Можна відправляти одразу» (call === false) йде в тему відправки. Усе інше, а також якщо тему не задано або
+// Telegram туди не прийняв, — у тему замовлень, щоб заявка не загубилась.
+export async function send(env, o, text) {
+  const post = thread => {
+    const body = { chat_id: env.TG_CHAT_ID, text, parse_mode: 'HTML', disable_web_page_preview: true };
+    if (thread) body.message_thread_id = Number(thread);
+    return fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  };
+  if (o.call === false && env.TG_SHIP_THREAD_ID) {
+    try { const r = await post(env.TG_SHIP_THREAD_ID); if (r.ok) return r; console.error('ship topic', r.status, await r.text()); }
+    catch (e) { console.error('ship topic', e); }
+  }
+  return post(env.TG_THREAD_ID);
+}
+
 export default {
   async fetch(req, env, ctx) {
     const origin = req.headers.get('Origin') || '';
@@ -90,9 +105,7 @@ export default {
     try { id = await saveOrder(env.DB, o, origin.replace(/^https?:\/\//, '')); } catch (e) { console.error('db', e); }
     const link = id ? `${env.OFFICE_URL || OFFICE}/#/orders/${id}` : '';
 
-    const body = { chat_id: env.TG_CHAT_ID, text: format(o, link), parse_mode: 'HTML', disable_web_page_preview: true };
-    if (env.TG_THREAD_ID) body.message_thread_id = Number(env.TG_THREAD_ID);
-    const r = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const r = await send(env, o, format(o, link));
     if (!r.ok) return reply(502, { ok: false });
     ctx.waitUntil(cache.put(key, new Response('1', { headers: { 'Cache-Control': 'max-age=2592000' } })));
     return reply(200, { ok: true });
