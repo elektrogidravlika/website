@@ -119,7 +119,11 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
 }
 /* send the order to the work chat (Cloudflare Worker eg-orders -> Telegram). Once per order number per browser; the Worker dedupes too. */
 const NOTIFY=window.EG_ORDERS_URL||'https://eg-orders.elektrogidravlika.workers.dev/';
-function notify(d){try{const k='egOrdSent:'+d.no;if(localStorage.getItem(k))return;
+/* Orders up to 000946 already existed on 2026-12-22 (numbers only grow), so opening their page again must not send
+   them as new. A number we cannot read is sent: an extra message is better than a lost order. */
+const OLD_MAX=946;
+const isOld=no=>{const m=String(no).match(/(\d+)\s*$/);return !!m&&+m[1]>0&&+m[1]<=OLD_MAX};
+function notify(d){try{const k='egOrdSent:'+d.no;if(isOld(d.no)||localStorage.getItem(k))return;
  const o={no:d.no,total:d.total,cust:d.cust,items:d.items.map(i=>({name:i.name,opt:i.opt,qty:i.qty,sum:i.sum}))};
  /* «Зв'яжіться зі мною» from the cart form; no field at all if the form had no checkbox (old cached page, another device) */
  if(typeof d.call==='boolean')o.call=d.call;
