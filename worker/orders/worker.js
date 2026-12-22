@@ -20,6 +20,7 @@ export async function saveOrder(db, o, source) {
   await db.prepare(DDL).run();
   const items = (o.items || []).slice(0, 30).map(i => ({ name: cut(i.name, 120), opt: cut(i.opt, 80), qty: Number(i.qty) || 1, sum: cut(i.sum, 30) }));
   const cust = (o.cust || []).slice(0, 12).map(([n, v]) => [cut(n, 40), cut(v, 300)]);
+  if (typeof o.call === 'boolean') cust.push(['Перед відправленням', o.call ? "Потрібно зв'язатися" : 'Можна відправляти']);
   await db.prepare('INSERT OR IGNORE INTO orders (no, source, items, total, customer) VALUES (?1, ?2, ?3, ?4, ?5)')
     .bind(cut(o.no, 60), source, JSON.stringify(items), cut(o.total, 40), JSON.stringify(cust)).run();
   const row = await db.prepare('SELECT id FROM orders WHERE no = ?1').bind(cut(o.no, 60)).first();
@@ -52,8 +53,12 @@ export function format(o, link) {
   }
   const block = lines => lines.length ? `<blockquote>${lines.join('\n')}</blockquote>` : '';
 
+  // true/false з галочки на сайті; якщо поля нема, рядок не пишемо
+  const call = o.call === true ? "❗️ <b>ПОТРІБНО ЗВ'ЯЗАТИСЯ</b>" : o.call === false ? '✅ <b>Можна відправляти</b>' : '';
+
   return [
     `🛒 <b>Замовлення № ${esc(cut(o.no, 60).replace(/^#\s*/, ''))}</b>\n💰 <b>${esc(cut(o.total, 40))}</b>`,
+    call,
     block(items ? [items] : []),
     block(who),
     block(rest),

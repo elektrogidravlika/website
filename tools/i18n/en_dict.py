@@ -736,6 +736,7 @@ D = {
 'менеджер підтвердить замовлення': 'a manager will confirm your order',
 'арт.': 'SKU',
 'ЄДРПОУ і назва організації': 'Company registration number and name',
+"Зв'яжіться зі мною перед відправленням": 'Contact me before shipping',
 'Зачекайте…': 'Please wait…',
 'Самовивіз': 'Pickup',
 'Підтвердити замовлення': 'Confirm order',
