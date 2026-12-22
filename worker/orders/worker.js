@@ -31,11 +31,35 @@ function cors(origin, env) {
   return ok.includes(origin) ? { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' } : null;
 }
 
+// Телефон у вигляді +380XXXXXXXXX: такий Telegram робить натискним.
+const phone = v => { const d = v.replace(/\D/g, ''); return /^0\d{9}$/.test(d) ? '+38' + d : /^380\d{9}$/.test(d) ? '+' + d : v; };
+
+// Повідомлення для теми «Замовлення»: сума зверху, далі товари та клієнт окремими блоками.
 export function format(o, link) {
   const items = (o.items || []).slice(0, 30).map(i =>
-    `• ${esc(cut(i.name, 120))}${i.opt ? ' (' + esc(cut(i.opt, 80)) + ')' : ''} × ${Number(i.qty) || 1}${i.sum ? ' — ' + esc(cut(i.sum, 30)) : ''}`).join('\n');
-  const cust = (o.cust || []).slice(0, 12).map(([n, v]) => `${esc(cut(n, 40))}: <b>${esc(cut(v, 300))}</b>`).join('\n');
-  return `🛒 <b>Нове замовлення ${esc(cut(o.no, 60))}</b>\n\n${items}\n\n<b>Разом: ${esc(cut(o.total, 40))}</b>\n\n${cust}\n\n<i>eg.ua</i>${link ? ` · <a href="${esc(link)}">відкрити в EG Офіс</a>` : ''}`;
+    `<b>${esc(cut(i.name, 120))}</b>${i.opt ? ' (' + esc(cut(i.opt, 80)) + ')' : ''}\n${Number(i.qty) || 1} шт.${i.sum ? ' · ' + esc(cut(i.sum, 30)) : ''}`).join('\n\n');
+
+  // поля клієнта розкладаємо за підписом (сторінка може бути uk/en/fr); невідомі лишаються з підписом
+  const who = [], rest = [], notes = [];
+  for (const [n, v] of (o.cust || []).slice(0, 12)) {
+    const label = cut(n, 40), val = cut(v, 300).trim();
+    if (!val) continue;
+    if (/тел|phone|tél/i.test(label)) who.push('📞 ' + esc(phone(val)));
+    else if (/mail|пошта$|почта$/i.test(label) && val.includes('@')) who.push('✉️ ' + esc(val));
+    else if (/ім.?я|имя|піб|фио|name|^nom|прізвище|фамил/i.test(label)) who.unshift('👤 <b>' + esc(val) + '</b>');
+    else if (/комент|коммент|comment|примітк/i.test(label)) notes.push('💬 ' + esc(val));
+    else rest.push(label ? `${esc(label)}: ${esc(val)}` : esc(val));
+  }
+  const block = lines => lines.length ? `<blockquote>${lines.join('\n')}</blockquote>` : '';
+
+  return [
+    `🛒 <b>Замовлення № ${esc(cut(o.no, 60).replace(/^#\s*/, ''))}</b>\n💰 <b>${esc(cut(o.total, 40))}</b>`,
+    block(items ? [items] : []),
+    block(who),
+    block(rest),
+    block(notes),
+    link ? `<a href="${esc(link)}">Відкрити в EG Офіс →</a>` : ''
+  ].filter(Boolean).join('\n\n');
 }
 
 export default {
