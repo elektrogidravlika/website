@@ -3,7 +3,9 @@
 # Terms: blasting machine = exploseur, ED = DE (détonateur électrique), blasting circuit = circuit de tir, firing = tir.
 # Build: python3 tools/i18n/build.py  ->  i18n-fr.js
 F = {
-'Contact me before shipping': "Contactez-moi avant l'expédition",
+'Shipping': 'Expédition',
+'Ship right away': 'Expédier sans attendre',
+'Contact me first': 'Contactez-moi d’abord',
 # ---------- header / navigation ----------
 'Elektrogidravlika, home': 'Elektrogidravlika, accueil',
 'EG Elektrogidravlika': 'EG Elektrogidravlika',
