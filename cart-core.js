@@ -260,8 +260,9 @@ function tag(){
    adds it to the Telegram message from the confirmation page. A button, not an input: Weblium's form stays untouched. */
 const callSave=on=>{try{localStorage.setItem('egCall',JSON.stringify({v:on?1:0,t:Date.now()}))}catch(e){}};
 function callBox(panel){
- const go=panel.querySelector('form .egc-go');if(!go)return;const fm=go.closest('form');if(fm.querySelector('.egc-call'))return;
- let at=go;while(at.parentElement!==fm&&at.parentElement.classList.contains('egc-gw'))at=at.parentElement;
+ /* Weblium's order button is a link in the section footer, outside the <form>: do not look for it inside one */
+ const go=panel.querySelector('.egc-go');if(!go||panel.querySelector('.egc-call')||!panel.querySelector('form input:not([type=number])'))return;
+ let at=go;while(at.parentElement!==panel&&at.parentElement.classList.contains('egc-gw'))at=at.parentElement;
  const b=document.createElement('button');b.type='button';b.className='egc-call';b.setAttribute('role','checkbox');
  const on=fget().call==='1';b.setAttribute('aria-checked',on);b.innerHTML='<i></i><span></span>';b.lastChild.textContent=TT("Зв'яжіться зі мною перед відправленням");
  at.before(b);callSave(on);
