@@ -264,7 +264,7 @@ function tag(){
 /* «Відправлення»: ship right away or contact me first. Weblium does not send our own fields, so the choice is kept in
    localStorage (egCall) and order.js adds it to the Telegram message from the confirmation page. Same look as the other
    switches: a field at the end of the form with two buttons with a visible tick box each (no inputs, Weblium's data stays untouched). */
-const callSave=on=>{try{if(on===null)localStorage.removeItem('egCall');else localStorage.setItem('egCall',JSON.stringify({v:on?1:0,t:Date.now()}))}catch(e){}};
+const callSave=on=>{try{localStorage.setItem('egCall',JSON.stringify({v:on?1:0,t:Date.now()}))}catch(e){}};
 /* Daniel: every new page starts with nothing ticked. The customer's own click is kept in memory only (never in
    sessionStorage like the other fields), so it just survives Weblium redrawing the form. */
 let callPick=null;
@@ -279,7 +279,7 @@ function callBox(panel){
  {const st=document.createElement('span');st.className='egc-req';st.textContent=' *';f.firstChild.appendChild(st)}
  f.lastChild.textContent=TT('Оберіть один із варіантів, щоб оформити замовлення');
  const bs=f.querySelectorAll('button');[TT('Можна відправляти одразу'),TT("Зв'яжіться зі мною")].forEach((t,i)=>{bs[i].innerHTML='<i></i><span></span>';bs[i].lastChild.textContent=t});
- const set=v=>{bs.forEach(b=>b.setAttribute('aria-pressed',v!==null&&(b.dataset.call==='1')===v));if(v!==null){f.classList.remove('egc-miss');f.lastChild.hidden=true}callSave(v)};
+ const set=v=>{bs.forEach(b=>b.setAttribute('aria-pressed',v!==null&&(b.dataset.call==='1')===v));if(v!==null){f.classList.remove('egc-miss');f.lastChild.hidden=true;callSave(v)}};
  set(callPick);last.after(f);
  f.addEventListener('click',e=>{const b=e.target.closest('.egc-sb');if(!b)return;e.preventDefault();e.stopPropagation();callPick=b.dataset.call==='1';set(callPick)});
 }
