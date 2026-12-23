@@ -119,7 +119,7 @@ const CMP=false&&(id=='vykhor'||id=='mini')&&D.vykhor&&D.mini?[{k:'vykhor',n:D.v
 const CK={"Дроти":['wires','rb'],'JST':['jst','rb'],'XT30-M':['xt30','bb'],'XT60-M':['xt60','bb'],'XT90-M':['xt90','bb'],"Без роз'єму":['none','no']};
 const bvals=(B,i)=>Array.isArray(B.vals[0])?B.vals[i]:B.vals;
 const cnImg=(v,i)=>{const k=(CK[v]||CK["Дроти"])[0];return img(k=='none'?'bd-none.webp':`bd-${k}-${i?'r':'l'}.webp`)};
-const reel=(B,i)=>{const V=bvals(B,i),L=[V.length-1,...V.keys(),0];return `<div class="brl${i?' r':''}" data-reel="${i}" aria-hidden="true"><div class="tr">${L.map(j=>`<div class="ti" data-v="${V[j]}"><img src="${cnImg(V[j],i)}" alt="" loading="lazy" decoding="async"><b>${V[j]}</b></div>`).join('')}</div></div>`};
+const reel=(B,i)=>{const V=bvals(B,i),L=[0,1,2].flatMap(()=>[...V.keys()]);return `<div class="brl${i?' r':''}" data-reel="${i}" aria-hidden="true"><div class="tr">${L.map(j=>`<div class="ti" data-v="${V[j]}"><img src="${cnImg(V[j],i)}" alt="" loading="lazy" decoding="async"><b>${V[j]}</b></div>`).join('')}</div></div>`};
 const half=i=>`<div class="hf${i?' r':''}" data-half="${i}">${['rb','bb','no'].map(k=>`<img data-w="${k}" src="${img(`bd-body-${k}.webp`)}" alt="" loading="lazy" decoding="async">`).join('')}</div>`;
 root.innerHTML=`<style>
 :host{display:block;contain:inline-size;width:100%;max-width:100%;--k:#0A0A0A;--g1:#131313;--g2:#1C1C1C;--ln:#262626;--fog:#ECECE8;--w:#fff;--t2:#9E9E9A;--t3:#62625E;--r:#F3001B;--rd:#C80016;--gr:#3BE37A;
@@ -450,9 +450,9 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
 .bvw{container-type:inline-size}
 .bv{--T:21.6;--tw:5.8;--g:6px;--u:calc(100cqw/var(--T));position:relative;height:clamp(280px,calc(100vh - 530px),560px);max-height:calc(8.4*var(--u));border-radius:28px;overflow:hidden}
 .bv .brl{position:absolute;left:0;top:0;height:100%;width:calc(var(--tw)*var(--u) - var(--g)/2);overflow:hidden}.bv .brl.r{left:auto;right:0}
-.bv .tr{position:absolute;left:0;right:0;top:50%;transform:translateY(calc((4.1*var(--u) + var(--g))*-1*(var(--i,0) + 1) - 2.05*var(--u)));transition:transform .75s var(--out)}
+.bv .tr{position:absolute;left:0;right:0;top:50%;transform:translateY(calc((4.1*var(--u) + var(--g))*-1*var(--i,5) - 2.05*var(--u)));transition:transform .75s var(--out)}
 .bv .ti{position:relative;height:calc(4.1*var(--u));margin-bottom:var(--g);border-radius:10px;overflow:hidden;cursor:pointer;opacity:.34;transition:opacity .5s}
-.bv .ti:hover{opacity:.6}.bv .ti.on{opacity:1;cursor:default}
+.bv .ti:hover{opacity:.6}.bv .ti.on{opacity:1;cursor:ns-resize}.bv .brl.nt *{transition:none!important}
 .bv .ti img{position:absolute;left:0;top:0;width:calc(5.8*var(--u));height:100%;max-width:none}.bv .brl.r .ti img{left:auto;right:0}
 .bv .ti b{position:absolute;left:18px;bottom:14px;font:900 max(17px,calc(.58*var(--u)))/1 var(--hd);text-transform:uppercase;white-space:nowrap;opacity:0;transition:opacity .4s}.bv .brl.r .ti b{left:auto;right:18px}.bv .ti.on b{opacity:1}
 .bv .bbd{position:absolute;top:0;height:100%;left:calc(var(--tw)*var(--u) + var(--g)/2);right:calc(var(--tw)*var(--u) + var(--g)/2);border-radius:10px;overflow:hidden;background:#333436}
@@ -722,15 +722,33 @@ addEventListener('scroll',()=>requestAnimationFrame(tone),{passive:true});tone()
 
 /* connector constructor: a reel per side rolls to the chosen connector, the body half gets matching wires */
 const B=P.build,bsel=B?B.sides.map((_,i)=>bvals(B,i)[0]):[];
-function bdraw(i){const v=bsel[i],n=bvals(B,i).indexOf(v),w=(CK[v]||CK["Дроти"])[1],R=$(`[data-reel="${i}"]`);
- R.querySelector('.tr').style.setProperty('--i',n);R.querySelectorAll('.ti').forEach((t,j)=>t.classList.toggle('on',j==n+1));
+/* the reel is endless: three copies of the list, bpos stays in the middle one; when it leaves, the track is moved by a
+   whole list without animation (also mid-roll), so nothing jumps on screen */
+const bpos=bsel.map((_,i)=>bvals(B,i).length);
+function bdraw(i,step=0){const v=bsel[i],N=bvals(B,i).length,w=(CK[v]||CK["Дроти"])[1],R=$(`[data-reel="${i}"]`),T=R.querySelector('.tr'),ti=[...R.querySelectorAll('.ti')];
+ const mark=()=>ti.forEach((t,j)=>t.classList.toggle('on',j==bpos[i]));
+ const to=bpos[i]+step,sh=to<N?N:to>=2*N?-N:0;
+ if(sh){const y=new DOMMatrix(getComputedStyle(T).transform).m42,h=ti[N].getBoundingClientRect().top-ti[0].getBoundingClientRect().top;
+  R.classList.add('nt');T.style.transform=`translateY(${y-Math.sign(sh)*h}px)`;bpos[i]+=sh;mark();T.getBoundingClientRect();R.classList.remove('nt');T.getBoundingClientRect()}
+ bpos[i]+=step;T.style.setProperty('--i',bpos[i]);T.style.transform='';mark();
  $$(`[data-half="${i}"] img`).forEach(m=>m.classList.toggle('on',m.dataset.w==w));
  $$(`.bs[data-side="${i}"] button`).forEach(b=>{const on=b.dataset.v==v,o=b.parentNode;b.setAttribute('aria-pressed',on);if(on&&o.scrollWidth>o.clientWidth)o.scrollTo({left:b.offsetLeft-o.offsetLeft-(o.clientWidth-b.offsetWidth)/2,behavior:'smooth'})});
  $(`[data-sum="${i}"]`).textContent=v}
-function bpick(i,v){if(bsel[i]==v)return;bsel[i]=v;bdraw(i);const pv=bprice();if(pv)$$('[data-vf="price"]').forEach(x=>x.textContent=uah(pv))}
+/* step = how many tiles to roll (+ is down the list, round the end) */
+function broll(i,step){if(!step)return;const V=bvals(B,i),N=V.length;bsel[i]=V[((bpos[i]+step)%N+N)%N];bdraw(i,step);const pv=bprice();if(pv)$$('[data-vf="price"]').forEach(x=>x.textContent=uah(pv))}
+function bpick(i,v){const V=bvals(B,i),N=V.length;let d=((V.indexOf(v)-bpos[i])%N+N)%N;if(d>N/2)d-=N;broll(i,d)}
 if(B){bsel.forEach((_,i)=>bdraw(i));
  $$('.bs').forEach(c=>c.addEventListener('click',e=>{const b=e.target.closest('button');if(b)bpick(+c.dataset.side,b.dataset.v)}));
- $$('.bv .brl').forEach(c=>c.addEventListener('click',e=>{const t=e.target.closest('.ti');if(t)bpick(+c.dataset.reel,t.dataset.v)}))}
+ /* tiles out of the frame count as invisible for lazy loading: fetch them all once the block is near */
+ const lo=new IntersectionObserver(es=>{if(es[0].isIntersecting){lo.disconnect();$$('.bv img').forEach(m=>m.loading='eager')}},{rootMargin:'900px 0px'});lo.observe($('#build'));
+ /* mouse wheel over a reel rolls it instead of the page; a page scroll that is already going is not caught halfway */
+ let pageT=-1e4;addEventListener('wheel',e=>{if(!e.defaultPrevented)pageT=e.timeStamp},{passive:true});
+ $$('.bv .brl').forEach(c=>{const i=+c.dataset.reel;let acc=0,last=0,step=-1e4;
+  c.addEventListener('click',e=>{const t=e.target.closest('.ti');if(t)broll(i,[...c.querySelectorAll('.ti')].indexOf(t)-bpos[i])});
+  c.addEventListener('wheel',e=>{if(e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.timeStamp-pageT<250)return;
+   e.preventDefault();const d=e.deltaY*(e.deltaMode==1?33:e.deltaMode==2?400:1),t=e.timeStamp;
+   if(t-last>220||d*acc<0)acc=0;last=t;if(t-step<150)return;acc+=d;
+   if(Math.abs(acc)>=60){step=t;broll(i,Math.sign(acc));acc=0}},{passive:false})})}
 /* price of the chosen pair = price of the matching variant of the Weblium product */
 function bprice(){try{const v=window.__APP_DATA__.product.variants.find(x=>B.opts.every((o,i)=>x.values.some(y=>y.name==o&&y.value==nval(o,bsel[i]))));return v&&v.amount/100}catch(e){}}
 /* set Weblium's own option dropdowns (by option name) before adding to cart */
