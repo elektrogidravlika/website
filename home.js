@@ -23,7 +23,7 @@ async function egAdd(b){
  b.classList.add('busy');b.textContent='Додаємо…';
  try{const h=await fetch((window.EG_LANG==='en'||window.EG_LANG==='fr'?'/'+window.EG_LANG:'')+'/shop/'+slug,{credentials:'same-origin'}).then(r=>r.text());const a=h.indexOf('window.__APP_DATA__ = ')+22;
   const p=JSON.parse(h.slice(a,h.indexOf('</script>',a)).trim().replace(/;\s*$/,'')).product;
-  if(b.dataset.var){const v=(p.variants||[]).find(x=>(x.values||[]).some(o=>o.value==b.dataset.var));if(v)p.variant=v}
+  if(b.dataset.var){const v=(p.variants||[]).find(x=>(x.values||[]).some(o=>String(o.value).replace(/\s+/g,' ')==b.dataset.var.replace(/\s+/g,' ')));if(v)p.variant=v}
   const vid=p.variant.slug_id;
   try{localStorage.setItem('product-'+vid,JSON.stringify(p))}catch(e){}
   S.add({productId:p.slug_id,variantId:vid,name:p.name,behavior:p.behavior||'physical',quantity:1});
@@ -62,7 +62,7 @@ $('#cats').insertAdjacentHTML('afterbegin','<button data-cat="all" aria-pressed=
 $('#trk').innerHTML=P.map(p=>{
  const lenSel=p.len?`<div class="len">${p.len.map((l,i)=>`<button data-len="${p.id}" data-i="${i}" aria-pressed="${!i}">${l[0]}</button>`).join('')}</div>`:'';
  const lid=p.len?p.len[0][2]:p.id,url=SHOP+LINK[lid];
- const act=p.off?'<button class="add" disabled>Немає</button>':p.pr?`<button class="add" data-slug="${LINK[lid]}"${p.len?` data-var="${p.len[0][0]}"`:''}>У кошик</button>`:`<a class="add sec" href="${url}" style="display:inline-grid;place-items:center;text-decoration:none">Запитати</a>`;
+ const act=p.off?'<button class="add" disabled>Немає</button>':p.id=='s1d'?`<a class="add" href="${url}#build" data-fx-off style="display:inline-grid;place-items:center;text-decoration:none">Обрати роз'єми</a>`:p.pr?`<button class="add" data-slug="${LINK[lid]}"${p.len?` data-var="${p.len[0][0]}"`:''}>У кошик</button>`:`<a class="add sec" href="${url}" style="display:inline-grid;place-items:center;text-decoration:none">Запитати</a>`;
  return `<article class="card" data-c="${p.c}" data-pid="${p.id}">
  <div class="ph${p.img?' hasimg':''}">${p.b?`<span class="bdg">${p.b}</span>`:p.st?`<span class="bdg gr">${p.st}</span>`:''}${p.img?`<a class="pl" href="${url}" tabindex="-1" aria-label="${p.t} «${p.n}» — детальніше">`+`<img class="pimg p-${p.id}" src="${(typeof BASE!=='undefined'?BASE:'img/')}p-${p.id}.webp" alt="${p.t} «${p.n}»" loading="lazy">`+`</a>`:`<div class="tag"><b>Фото — Gemini</b>${p.ph}</div>`}</div>
  <div class="bd"><div class="tp">${p.t}</div><h3>${p.n}</h3>
