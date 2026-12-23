@@ -89,8 +89,10 @@ const L=P.ld=ld();
 let price=P.price,inStock=true;
 if(L&&L.offers){const o=[].concat(L.offers)[0];if(o&&+o.price)price=+o.price;if(o&&o.availability&&!/InStock|PreOrder/.test(o.availability))inStock=false}
 /* one Weblium product with an option (P.opt): our vars switch in place, price per variant from __APP_DATA__ */
+/* our labels use a narrow no-break space (60\u202fм), Weblium's option values a plain one: compare without that difference */
+const sp1=t=>String(t==null?'':t).replace(/\s+/g,' ').trim();
 let vk=id;const vlab=k=>((P.vars||[]).find(v=>v[1]==k)||[])[0];
-const vprice=k=>{try{const pr=window.__APP_DATA__.product,v=pr.variants.find(x=>(x.values||[]).some(o=>o.name==P.opt&&o.value==vlab(k)));if(v&&+v.amount)return v.amount/100}catch(e){}return (D[k]||{}).price};
+const vprice=k=>{try{const pr=window.__APP_DATA__.product,v=pr.variants.find(x=>(x.values||[]).some(o=>o.name==P.opt&&sp1(o.value)==sp1(vlab(k))));if(v&&+v.amount)return v.amount/100}catch(e){}return (D[k]||{}).price};
 if(P.opt)price=vprice(id)||price;
 const buyable=!!price&&!P.off;
 /* hide Weblium's product block and "similar products" on the real product page (kept in HTML for SEO and the cart) */
@@ -550,6 +552,7 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
  .tl h3,.tl p{font-size:12.5px;line-height:1.3}
 }
 /* phones: long section titles (ХАРАКТЕРИСТИКИ) must fit the width */
+@media(max-width:600px){.buy .bts [data-tobuild]{flex:1 0 auto;padding:0 18px}.buy [data-tobuild] .ar{display:none}}
 @media(max-width:600px){#specs h2,#how h2,#rel h2,#build h2,#cta h2,#cmp h2,.box h2{font-size:min(56px,12vw);overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.mask>span{transform:none}}
 </style>
@@ -566,7 +569,7 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
    ${P.vars?`<div class="vars rv d3" role="group" aria-label="${P.opt||'Варіант'}">${P.vars.map(v=>P.opt?`<button type="button" data-vk="${v[1]}"${v[1]==id?' aria-current="true"':''}>${v[0]}</button>`:`<a href="${SHOP}${(D[v[1]]||{}).slug||v[1]}"${v[1]==id?' aria-current="true"':''}>${v[0]}</a>`).join('')}</div>`:''}
    <div class="buy rv d3">
     <div class="pr">${price?`<span class="vx" data-vf="price">${uah(price)}</span>`:'<span class="na">Ціну уточнюйте</span>'}<small>${P.st||(inStock?'В наявності · доставка по Україні':'Уточніть наявність')}</small></div>
-    <div class="bts">${buyable?`<button class="btn red" data-buy>Купити <span class="ar">→</span></button>`:''}<a class="btn ghost" href="https://t.me/+380676100194" target="_blank" rel="noopener">Запитати</a></div>
+    <div class="bts">${buyable?(P.build?`<button class="btn red" data-tobuild>Обрати роз'єми <span class="ar">↓</span></button>`:`<button class="btn red" data-buy>Купити <span class="ar">→</span></button>`):''}<a class="btn ghost" href="https://t.me/+380676100194" target="_blank" rel="noopener">Запитати</a></div>
    </div>
    ${(P.chips||[]).length?`<div class="chw rv d4"><div class="chips"><i data-vf="chips" style="display:contents;font-style:normal">${P.chips.map(c=>`<span>${c}</span>`).join('')}</i></div>${P.opt&&P.vars?P.vars.map(v=>(D[v[1]]||{}).chips).filter(Boolean).map(ch=>`<div class="chips gh" aria-hidden="true">${ch.map(c=>`<span>${c}</span>`).join('')}</div>`).join(''):''}</div>`:''}
   </div>
@@ -580,7 +583,7 @@ ${P.build?`<section id="build"><div class="wrap">
  <div class="top"><div><h2><span class="mask"><span>${P.build.title}</span></span></h2><p class="lead rv d1">${P.build.lead}</p></div></div>
  <div class="bvw rv d1"><div class="bv">${reel(P.build,0)}<div class="bbd" role="img" aria-label="${P.name}">${half(0)}${half(1)}</div>${reel(P.build,1)}</div></div>
  <div class="bpk rv d2">${P.build.sides.map((sd,i)=>`<div class="bs" data-side="${i}"><h4>${sd}</h4><div class="o" role="group" aria-label="${sd}">${bvals(P.build,i).map((v,j)=>`<button type="button" data-v="${v}" aria-pressed="${!j}">${v}</button>`).join('')}</div></div>`).join('')}</div>
- <div class="bsum"><p>${P.build.sides[0]}: <b data-sum="0"></b> · ${P.build.sides[1]}: <b data-sum="1"></b></p><div class="r2">${price?`<div class="pr" data-vf="price">${uah(price)}</div>`:''}${buyable?`<button class="btn red" data-buy>Купити <span class="ar">→</span></button>`:''}</div></div>
+ <div class="bsum"><p>${P.build.sides[0]}: <b data-sum="0"></b> · ${P.build.sides[1]}: <b data-sum="1"></b></p><div class="r2">${price?`<div class="pr" data-vf="price">${uah(price)}</div>`:''}${buyable?`<button class="btn red" data-buy>У кошик <span class="ar">→</span></button>`:''}</div></div>
  ${P.build.note?`<p class="bnote rv d3">${P.build.note}</p>`:''}
 </div></section>`:''}
 
@@ -636,7 +639,7 @@ ${rel.length?`<section id="rel" class="lt"><div class="wrap">
 </div>
 <div class="wrap fw"><footer><img src="${img('logo-on-dark.png')}" alt="EG"><span>© 2000–2026 ТОВ «Електрогідравліка»</span><span>ЄДРПОУ 30847608</span><a href="https://res2.weblium.site/res/6318427287c983000e7073ef/6a61f1f9b148d71dbe17ab86" target="_blank" rel="noopener">Каталог PDF</a><a href="https://www.youtube.com/channel/UCvZ2HRa170asNK8kjFK1uTw" target="_blank" rel="noopener">YouTube</a></footer></div></section>
 </div>
-<div class="bb" aria-hidden="true"><b>${P.name}</b><span class="vx" data-vf="price">${price?uah(price):''}</span>${buyable?`<button class="btn red" data-buy tabindex="-1">Купити</button>`:`<a class="btn red" href="https://t.me/+380676100194" target="_blank" rel="noopener" tabindex="-1">Запитати</a>`}</div>
+<div class="bb" aria-hidden="true"><b>${P.name}</b><span class="vx" data-vf="price">${price?uah(price):''}</span>${buyable?(P.build?`<button class="btn red" data-tobuild tabindex="-1">Обрати роз'єми</button>`:`<button class="btn red" data-buy tabindex="-1">Купити</button>`):`<a class="btn red" href="https://t.me/+380676100194" target="_blank" rel="noopener" tabindex="-1">Запитати</a>`}</div>
 <div class="toast" role="status"></div>`;
 /* wide screens: zoom the whole block like the home page (design 1536x860), vw/vh rewritten to unzoomed units */
 {const st=root.querySelector('style');st.textContent=st.textContent.replace(/(\d*\.?\d+)(s|d)?v([wh])\b/g,(m,n,_,a)=>`calc(${n}*var(--u${a}))`);
@@ -691,8 +694,8 @@ if(how){new IntersectionObserver(es=>{inView=es[0].isIntersecting;if(inView)step
 const bb=$('.bb');
 new IntersectionObserver(es=>{const on=!es[0].isIntersecting&&es[0].boundingClientRect.top<0;bb.classList.toggle('on',on);bb.setAttribute('aria-hidden',!on);bb.querySelector('.btn').tabIndex=on?0:-1},{threshold:0}).observe($('#hero'));
 new IntersectionObserver(es=>{if(es[0].isIntersecting)bb.classList.remove('on')},{threshold:.3}).observe($('#cta'));
-/* desktop: the floating price pill would cover the constructor's own price row */
-if($('.bsum'))new IntersectionObserver(es=>{const h=es[0].isIntersecting&&innerWidth>900;bb.style.opacity=h?0:'';bb.style.pointerEvents=h?'none':''},{threshold:.2}).observe($('.bsum'));
+/* the floating pill leads to the constructor, so it is not needed (and would cover «У кошик») while the constructor is on screen */
+if($('#build'))new IntersectionObserver(es=>{const h=es[0].isIntersecting;bb.style.opacity=h?0:'';bb.style.visibility=h?'hidden':''},{rootMargin:'-35% 0px -35% 0px'}).observe($('#build'));
 
 /* specs view toggle */
 /* view switch: sliding thumb, old view fades out, new one grows to its height and its tiles/rows come in one by one */
@@ -750,19 +753,20 @@ if(B){bsel.forEach((_,i)=>bdraw(i));
    if(t-last>220||d*acc<0)acc=0;last=t;if(t-step<150)return;acc+=d;
    if(Math.abs(acc)>=60){step=t;broll(i,Math.sign(acc));acc=0}},{passive:false})})}
 /* price of the chosen pair = price of the matching variant of the Weblium product */
-function bprice(){try{const v=window.__APP_DATA__.product.variants.find(x=>B.opts.every((o,i)=>x.values.some(y=>y.name==o&&y.value==nval(o,bsel[i]))));return v&&v.amount/100}catch(e){}}
+function bvariant(sel){try{return window.__APP_DATA__.product.variants.find(x=>B.opts.every((o,i)=>x.values.some(y=>y.name==o&&y.value==nval(o,sel[i]))))}catch(e){}}
+function bprice(){const v=bvariant(bsel);return v&&v.amount/100}
 /* set Weblium's own option dropdowns (by option name) before adding to cart */
 const pause=t=>new Promise(r=>setTimeout(r,t));
 function nval(o,v){try{const op=(window.__APP_DATA__.product.options||[]).find(x=>x.name==o),vs=(op.values||[]).map(x=>x.value||x);if(!vs.includes(v)&&v=='Дроти')return "Без роз'єму"}catch(e){}return v}
 async function setNative(name,val){const o=[...document.querySelectorAll('.js-product-option')].find(e=>e.dataset.option==name);if(!o)return false;
- const inp=o.querySelector('.js-product-option-input'),cur=()=>inp?(inp.value||inp.placeholder):'';if(cur()==val)return true;
+ const inp=o.querySelector('.js-product-option-input'),cur=()=>inp?(inp.value||inp.placeholder):'';val=sp1(val);if(sp1(cur())==val)return true;
  /* Weblium builds the option dropdown only once its block has been on screen: show it invisibly for a moment */
  const w=o.closest('.eg-wb-hide'),ks=['position','left','top','width','opacity','pointerEvents','zIndex'];
  if(w){w.classList.remove('eg-wb-hide');Object.assign(w.style,{position:'fixed',left:'0',top:'0',width:'100vw',opacity:'0',pointerEvents:'none',zIndex:'-1'})}
  for(let t=0;t<15&&!cur();t++)await pause(150);
  const dd=o.querySelector('.js-product-option-dropdown');if(dd&&!dd.children.length){(inp||o).click();await pause(250)}
- const it=dd&&[...dd.children].find(e=>(e.textContent||'').trim()==val);if(it){it.click();await pause(250)}
- if(w){w.classList.add('eg-wb-hide');ks.forEach(k=>w.style[k]='')}return cur()==val}
+ const it=dd&&[...dd.children].find(e=>sp1(e.textContent)==val);if(it){it.click();await pause(250)}
+ if(w){w.classList.add('eg-wb-hide');ks.forEach(k=>w.style[k]='')}return sp1(cur())==val}
 /* buy: press Weblium's own "Додати у кошик" if it is on the page, else open the product page */
 if(P.opt)$$('[data-vk]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.vk,V=D[k];if(!V||k==vk)return;vk=k;
  $$('[data-vk]').forEach(x=>x.toggleAttribute('aria-current',x==b));eg.classList.add('vsw');
@@ -772,15 +776,35 @@ if(P.opt)$$('[data-vk]').forEach(b=>b.addEventListener('click',()=>{const k=b.da
   $$('[data-vt]').forEach(e=>{const t=(V.tiles||[])[+e.dataset.vt];if(t)e.innerHTML=f2(t.f,t.u)});
   $$('[data-vs]').forEach(e=>{const r=(V.specs||[])[+e.dataset.vs];if(r)e.textContent=r[1]});
   eg.classList.remove('vsw')},180)}));
-if(P.opt){const ql=new URLSearchParams(location.search).get('len'),b=ql&&$$('[data-vk]').find(x=>x.textContent==ql);if(b)b.click()}
+if(P.opt){const ql=new URLSearchParams(location.search).get('len'),b=ql&&$$('[data-vk]').find(x=>sp1(x.textContent)==sp1(ql));if(b)b.click()}
 const toast=t=>{const e=$('.toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)};
-root.addEventListener('click',async e=>{const b=e.target.closest('[data-buy]');if(!b)return;
- if(B){for(let i=0;i<B.sides.length;i++)if(B.opts&&B.opts[i])await setNative(B.opts[i],nval(B.opts[i],bsel[i]))}
- if(P.opt)await setNative(P.opt,vlab(vk));
- const n=nativeBtn();
- if(n){n.click();$$('[data-buy]').forEach(x=>{x.classList.add('ok');x.firstChild.textContent='У кошику ✓ '});toast(P.name+(B?' ('+bsel.join(' / ')+')':'')+(P.opt?' ('+vlab(vk)+')':'')+' — додано в кошик');setTimeout(()=>$$('[data-buy]').forEach(x=>{x.classList.remove('ok');x.firstChild.textContent='Купити '}),2200)}
- else location.href=SHOP+(P.slug||id);
+/* a product with a constructor goes to the cart only from the constructor; every other button leads there */
+function toBuild(smooth){const el=$('#build');if(!el)return;const K=parseFloat(getComputedStyle(host).zoom)||1,wide=innerWidth/K>1100,r=el.getBoundingClientRect();
+ /* the desktop section leaves room for the header in its own padding; on phones the header is counted here */
+ scrollTo({top:scrollY+r.top-(wide?0:Math.max(0,hh()-parseFloat(getComputedStyle(el).paddingTop)+12)),behavior:smooth&&!RM?'smooth':'instant'})}
+root.addEventListener('click',e=>{if(e.target.closest('[data-tobuild]'))toBuild(true)});
+if(B&&location.hash=='#build'){
+ /* photos above are still loading: hold the place until the page settles or the visitor scrolls */
+ let hold=true;const stop=()=>{hold=false};['wheel','touchstart','keydown','pointerdown'].forEach(n=>addEventListener(n,stop,{once:true,passive:true}));
+ const go=()=>{if(hold)toBuild(false)};go();[100,300,700,1200].forEach(t=>setTimeout(go,t));addEventListener('load',go,{once:true});setTimeout(stop,2500)}
+let adding=false;
+root.addEventListener('click',async e=>{const b=e.target.closest('[data-buy]');if(!b||adding)return;adding=true;
+ try{
+  if(B){const pick=[...bsel];let ok=true;for(let i=0;i<pick.length;i++)ok=await setNative(B.opts[i],nval(B.opts[i],pick[i]))&&ok;
+   const n=nativeBtn();if(!n){location.href=SHOP+(P.slug||id)+'#build';return}
+   /* Weblium's button adds the variant written on its block: make sure it is exactly the chosen pair, or do not add at all */
+   const sp=n.closest('.js-product-specs-template'),v=bvariant(pick);
+   if(sp&&v&&v.slug_id)sp.dataset.variantSlugId=v.slug_id;else if(!ok){toast(tt('Не вдалося додати. Оновіть сторінку і спробуйте ще раз'));return}
+   n.click();done(tt(P.name)+' ('+pick.map(tt).join(' / ')+')');return}
+  const ok=!P.opt||await setNative(P.opt,vlab(vk)),n=nativeBtn();
+  if(n&&!ok){toast(tt('Не вдалося додати. Оновіть сторінку і спробуйте ще раз'));return}
+  if(n){n.click();done(tt(P.name)+(P.opt?' ('+tt(vlab(vk))+')':''))}
+  else location.href=SHOP+(P.slug||id);
+ }finally{adding=false}
 });
+function done(what){$$('[data-buy]').forEach(x=>{const t=x.firstChild;if(x._t)clearTimeout(x._t);else x._l=t.textContent;x.classList.add('ok');t.textContent='У кошику ✓ ';x._t=setTimeout(()=>{x.classList.remove('ok');t.textContent=x._l;x._t=0},2200)});toast(what+' '+tt('— додано в кошик'))}
+/* one piece of text in the page language (the toast is built from pieces, the dictionary has them separately) */
+function tt(k){return window.EG_T?EG_T(k):k}
 /*FIT{*/
 /* phones (<=900px): each section fits one screen: shorter photo so price + «Купити» are on the first screen, compact specs, kit and warranty as a swipe pair (2026-12-19) */
 {const st=document.createElement('style');st.textContent=`@media(max-width:900px){

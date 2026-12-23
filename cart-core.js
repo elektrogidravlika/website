@@ -15,6 +15,11 @@ let test=false;try{const m=location.search.match(/[?&]egtest(=0)?/);if(m)localSt
 const LIVE=window.EG_CART_LIVE!==false;
 if(!LIVE&&!test)return;
 window.EG_PIMG=PIMG;
+/* chosen options as the customer saw them on the product page. Weblium joins the values with " / ";
+   СЕНСОР-1Д has two leads, so its pair is spelled out: «Вивід 1: XT60-M · Вивід 2: XT90-M» */
+const optText=(name,opt,sep=' · ')=>{const v=(opt||'').split(' / ').map(x=>TT(x.trim())).filter(Boolean);
+ return v.length===2&&/(СЕНСОР|SENSOR)[\s-]*1(Д|D)/i.test(name||'')?TT('Вивід 1')+': '+v[0]+sep+TT('Вивід 2')+': '+v[1]:v.join(' / ')};
+window.EG_OPT=optText;
 /* order confirmation page (/shop/order/<id>): our own screen */
 if(/^(\/(en|fr))?\/shop\/order\//.test(location.pathname)&&!window.__egOrder){const o=document.createElement('script');o.src=BASE+'order.js?v='+((document.currentScript&&document.currentScript.src.match(/v=(\w+)/)||[])[1]||Date.now());document.head.appendChild(o)}
 
@@ -142,6 +147,7 @@ html{scrollbar-gutter:stable!important}
 .egc .egc-nm[data-egl]::before{font-size:28px!important;line-height:1!important}
 .egc .egc-nm::before{white-space:normal!important;overflow-wrap:anywhere;content:attr(data-egn);display:block;font:800 40px/0.95 'Sofia Sans Extra Condensed','Arial Narrow',sans-serif!important;text-transform:uppercase;color:#fff}
 .egc .egc-opt{display:none!important}
+.egc .egc-nm[data-ego]:not([data-ego=""])::after{color:#C9C9C4}
 .egc .egc-nm::after{content:attr(data-egk) attr(data-ego) attr(data-egc);white-space:pre-wrap!important;white-space:pre;display:block;margin-top:10px;font:400 12px/1.6 'EG NB','JetBrains Mono',monospace!important;color:#7A7A76}
 /* quantity: − 1 + pill, native arrows hidden (still used under the hood) */
 .egc .egc-qty{height:44px!important;width:auto!important;min-width:0!important;max-width:none!important;padding:0!important;gap:0!important;cursor:default;user-select:none}
@@ -256,7 +262,8 @@ function tag(){
  panel.querySelectorAll('.egc-prow').forEach(r=>{let best=null;const cand=[];r.querySelectorAll('*').forEach(e=>{const t=own(e);if(!t||!(EN?/[A-Za-z]{2}/:/[А-ЯІЇЄҐа-яіїєґ]/).test(t)||e.closest('.egc-qty')||e.classList.contains('egc-pr')||/^[\d\s.,]+\s*(грн|₴)?$/.test(t))return;cand.push(e);if(!best||t.length>own(best).length)best=e});
   /* the product name is the link to its page; other texts in the row (e.g. chosen options) go under it as a caption */
   {const ln=[...r.querySelectorAll('a[href*="/shop/"]')].find(a=>own(a));if(ln)best=ln}
-  if(best){const op=cand.filter(e=>e!==best&&!e.contains(best)&&!best.contains(e)).map(e=>{T(e,'egc-opt');return own(e)}).join(' · ');const v=op?op+'\n':'';if(best.dataset.ego!==v)best.dataset.ego=v}
+  if(best){const oe=r.querySelector('[data-sub-item="options"]');if(oe&&!cand.includes(oe)&&own(oe))cand.push(oe); /* «XT60-M / XT90-M» has no Cyrillic, so the scan above misses it */
+   const op=cand.filter(e=>e!==best&&!e.contains(best)&&!best.contains(e)).map(e=>{T(e,'egc-opt');return e===oe?optText(own(best),own(e),'\n'):own(e)}).join(' · ');const v=op?op+'\n':'';if(best.dataset.ego!==v)best.dataset.ego=v}
   if(best){const t=own(best);if(best.__t!==t||best.dataset.egn==null){best.__t=t;const m=t.match(/^(.*?)\s*\(([^)]+)\)\s*$/);const nm=(m?m[1]:t).replace(/[«»"]/g,'').trim();best.dataset.egn=nm;if(nm.length>14)best.dataset.egl='1';else delete best.dataset.egl;best.dataset.egc=m?TT('арт.')+' '+m[2]:'';const h0=PIMG.find(x=>x[0].test(nm));best.dataset.egk=h0&&h0[2]?h0[2].toLowerCase()+'\n':'';}T(best,'egc-nm');
    {const pr=r.querySelector('.egc-pr'),qi=r.querySelector('input[type=number]');if(pr&&qi){const n=parseInt(qi.value)||1,tot=parseInt(own(pr).replace(/\D/g,''))||0;const u=n>1&&tot?Math.round(tot/n).toLocaleString('uk-UA').replace(/\u00a0/g,' ')+(EN?' UAH × ':' грн × ')+n:'';if(pr.dataset.egu!==u)pr.dataset.egu=u}}
    const hit=PIMG.find(x=>x[0].test(best.dataset.egn||''));const im=r.querySelector('img')||r.__img,th=r.querySelector('.egc-th');if(hit&&im&&!im.src.endsWith(hit[1])){im.removeAttribute('srcset');im.removeAttribute('sizes');im.src=BASE+hit[1];im.classList.add('egc-mine')}if(hit&&th&&!th.style.backgroundImage.includes(hit[1]))th.style.setProperty('background-image','url('+BASE+hit[1]+')','important')}});

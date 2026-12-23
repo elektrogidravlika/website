@@ -43,7 +43,7 @@ function draw(d){
  d.block.classList.add('eg-ord-hide');
  document.querySelectorAll('[data-block-name$="-footer"],[data-block-content-type="footer"]').forEach(f=>{const w=f.closest('.w-block-wrapper')||f;w.classList.add('eg-ord-hide')});
  const root=host.attachShadow({mode:'open'});
- const items=d.items.map(it=>{const o=ours(it);return `<li><div class="ph"><img src="${esc(o.img)}" alt="${esc(o.nm)}"></div><div class="in"><b>${esc(o.nm)}</b>${o.type||it.opt?`<span>${esc([o.type,it.opt].filter(Boolean).join(' · '))}</span>`:''}</div><div class="q">× ${it.qty||1}</div><div class="s">${esc(it.sum)}</div></li>`}).join('');
+ const items=d.items.map(it=>{const o=ours(it);return `<li><div class="ph"><img src="${esc(o.img)}" alt="${esc(o.nm)}"></div><div class="in"><b>${esc(o.nm)}</b>${o.type||it.opt?`<span>${esc([o.type,window.EG_OPT?EG_OPT(it.name,it.opt):it.opt].filter(Boolean).join(' · '))}</span>`:''}</div><div class="q">× ${it.qty||1}</div><div class="s">${esc(it.sum)}</div></li>`}).join('');
  const cust=d.cust.map(([n,v])=>`<div class="r"><span>${esc(lab(n))}</span><b>${esc(v)}</b></div>`).join('');
  root.innerHTML=`<style>
 :host{display:block;contain:inline-size;width:100%;--k:#0A0A0A;--ln:#262626;--t2:#9E9E9A;--t3:#62625E;--r:#F3001B;
