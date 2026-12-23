@@ -181,13 +181,18 @@ root.addEventListener('click',e=>{
  if(home()&&window.EGH_GO&&EGH_GO(id)){e.preventDefault();h.classList.remove('open')}
 });
 root.addEventListener('click',e=>{if(e.target.closest('.mm a'))h.classList.remove('open')});
-/* mail icon: on desktops without a mail client mailto: does nothing visible - copy the address and say so */
-root.addEventListener('click',e=>{
- const m=e.target.closest('a[href^="mailto:"]');if(!m||matchMedia('(pointer: coarse)').matches)return;
- const addr=m.getAttribute('href').slice(7);
- try{navigator.clipboard&&navigator.clipboard.writeText(addr)}catch(_){}
- let t=root.getElementById('mt');if(!t){t=document.createElement('div');t.id='mt';t.style.cssText='position:fixed;top:84px;right:20px;z-index:2147483001;background:#111;color:#fff;font:500 14px Geologica,system-ui,sans-serif;padding:12px 16px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);transition:opacity .3s;pointer-events:none';root.appendChild(t)}
- t.textContent='Пошта: '+addr+' (скопійовано)';t.style.opacity=1;clearTimeout(t._t);t._t=setTimeout(()=>t.style.opacity=0,3500)});
+/* every mail link on the page (header icon, contacts button, address): on desktops without a mail client mailto: does nothing visible - copy the address and say so.
+   Listens on document with composedPath(), because page blocks live in their own shadow roots. */
+document.addEventListener('click',e=>{
+ const m=e.composedPath().find(n=>n.tagName==='A'&&/^mailto:/i.test(n.getAttribute('href')||''));
+ if(!m||matchMedia('(pointer: coarse)').matches)return;
+ const addr=m.getAttribute('href').slice(7).split('?')[0],x=e.clientX,y=e.clientY,lang=(location.pathname.match(/^\/(en|fr)(\/|$)/)||[])[1];
+ const say=ok=>{let t=root.getElementById('mt');if(!t){t=document.createElement('div');t.id='mt';t.setAttribute('role','status');t.style.cssText='position:fixed;z-index:2147483001;background:#fff;color:#111;font:500 14px Geologica,system-ui,sans-serif;white-space:nowrap;padding:12px 16px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);transition:opacity .3s;pointer-events:none';root.appendChild(t)}
+  t.textContent=ok?{en:'Address copied: ',fr:'Adresse copiée\u202f: '}[lang]||'Пошту скопійовано: ':{en:'Our email: ',fr:'Notre e-mail\u202f: '}[lang]||'Наша пошта: ';t.textContent+=addr;
+  /* next to the click, inside the window */
+  const w=t.offsetWidth,h2=t.offsetHeight;t.style.left=Math.max(8,Math.min(x-w/2,document.documentElement.clientWidth-w-8))+'px';t.style.top=(y-h2-22>8?y-h2-22:y+26)+'px';
+  t.style.opacity=1;clearTimeout(t._t);t._t=setTimeout(()=>t.style.opacity=0,3500)};
+ navigator.clipboard?navigator.clipboard.writeText(addr).then(()=>say(1),()=>say(0)):say(0)});
 /* fallback tone on pages without the home block: none needed (solid) */
 window.EG_HDR={tone:t=>{if(ovl()){window.EG_HDR_TONED=1;setTone(t)}},mode:()=>mode(),el:host,height:()=>(innerWidth<=1000?64:76)*(matchMedia('(pointer: coarse)').matches?1:EG_K())};
 /* phones/tablets: the fixed header must not sit on top of headings - hide it while scrolling down, bring it back on scroll up */
