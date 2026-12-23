@@ -114,14 +114,13 @@ const CMR=['ЕД послідовно','ЕД паралельно','Напруг
 /* removed by Daniel 2026-12-17 (idea for later: compare devices by situation) */
 const CMP=false&&(id=='vykhor'||id=='mini')&&D.vykhor&&D.mini?[{k:'vykhor',n:D.vykhor.name,slug:D.vykhor.slug||'vykhor',price:D.vykhor.price,v:['до 50','до 4','400 В','2,4–150 Ом','0,5 кг','185×74×38']},{k:'mini',n:D.mini.name,slug:D.mini.slug||'mini',price:D.mini.price,v:['до 4','до 2','35 В','до 50 Ом','190 г','84×83×27']}]:null;
 
-const CN={
- "Без роз'єму":'<circle cx="60" cy="40" r="17" fill="none" stroke="#5a5a5a" stroke-width="3" stroke-dasharray="5 5"/><path d="M49 51L71 29" stroke="#5a5a5a" stroke-width="3" stroke-linecap="round"/>',
- "Дроти":'<path d="M120 34H52" stroke="#C8102E" stroke-width="7" stroke-linecap="round"/><path d="M120 46H52" stroke="#1b1b1b" stroke-width="7" stroke-linecap="round"/><path d="M52 34H30M52 46H30" stroke="#c9c2b0" stroke-width="3.2" stroke-linecap="round"/>',
- 'JST':'<path d="M120 36H86" stroke="#C8102E" stroke-width="6"/><path d="M120 44H86" stroke="#1b1b1b" stroke-width="6"/><rect x="34" y="24" width="54" height="32" rx="3" fill="#D92B23"/><rect x="34" y="24" width="54" height="7" rx="2" fill="#ef4a3e"/><rect x="40" y="33" width="12" height="15" rx="1.5" fill="#8f1510"/><rect x="58" y="33" width="12" height="15" rx="1.5" fill="#8f1510"/><rect x="43" y="37" width="6" height="7" fill="#d9b56a"/><rect x="61" y="37" width="6" height="7" fill="#d9b56a"/><rect x="76" y="30" width="8" height="20" rx="1" fill="#b51f18"/>',
- 'JST SM':'<path d="M120 36H88" stroke="#C8102E" stroke-width="6"/><path d="M120 44H88" stroke="#1b1b1b" stroke-width="6"/><rect x="30" y="22" width="60" height="36" rx="4" fill="#EDEBE4"/><rect x="30" y="22" width="60" height="8" rx="3" fill="#fff"/><rect x="44" y="14" width="18" height="10" rx="2" fill="#dcd9cf"/><rect x="36" y="34" width="14" height="16" rx="2" fill="#b9b5a8"/><rect x="54" y="34" width="14" height="16" rx="2" fill="#b9b5a8"/><rect x="72" y="30" width="12" height="24" rx="2" fill="#d8d5cb"/>',
- xt:(h,w,r,x0,x1,cl)=>`<path d="M120 ${40-w}H${x1}" stroke="#C8102E" stroke-width="${w*1.6}"/><path d="M120 ${40+w}H${x1}" stroke="#1b1b1b" stroke-width="${w*1.6}"/><path d="M${x0+cl} ${40-h}H${x1}V${40+h}H${x0+cl}l${-cl} ${-cl}V${40-h+cl}z" fill="#F2C200"/><path d="M${x0+cl} ${40-h}H${x1}v${cl}H${x0}z" fill="#ffd93a"/>${[x0+cl+r+2,x1-r-8].map(c=>`<circle cx="${c}" cy="40" r="${r}" fill="#7a6200"/><circle cx="${c}" cy="40" r="${r/2}" fill="#d9b56a"/>`).join('')}`};
+/* СЕНСОР-1Д constructor: 3D renders, 1 cm = var(--u); wires cross the frame seams at mid-height.
+   bd-<kind>-l/r.webp 5.8x4.1 cm, bd-body-<wires>.webp 10x8.4 cm: rb = red+black pair, bb = both black, no = no lead */
+const CK={"Дроти":['wires','rb'],'JST':['jst','rb'],'XT-30':['xt30','bb'],'XT-60':['xt60','bb'],'XT-90':['xt90','bb'],"Без роз'єму":['none','no']};
 const bvals=(B,i)=>Array.isArray(B.vals[0])?B.vals[i]:B.vals;
-const cnSvg=(v,f)=>`<svg viewBox="0 0 120 80" aria-hidden="true"${f?' style="transform:scaleX(-1)"':''}>${v=='XT-30'?CN.xt(14,3.75,5,34,84,6):v=='XT-60'?CN.xt(20,5,7,26,86,8):v=='XT-90'?CN.xt(26,6.25,9,18,88,10):CN[v]||CN["Дроти"]}</svg>`;
+const cnImg=(v,i)=>{const k=(CK[v]||CK["Дроти"])[0];return img(k=='none'?'bd-none.webp':`bd-${k}-${i?'r':'l'}.webp`)};
+const reel=(B,i)=>{const V=bvals(B,i),L=[V.length-1,...V.keys(),0];return `<div class="brl${i?' r':''}" data-reel="${i}" aria-hidden="true"><div class="tr">${L.map(j=>`<div class="ti" data-v="${V[j]}"><img src="${cnImg(V[j],i)}" alt="" loading="lazy" decoding="async"><b>${V[j]}</b></div>`).join('')}</div></div>`};
+const half=i=>`<div class="hf${i?' r':''}" data-half="${i}">${['rb','bb','no'].map(k=>`<img data-w="${k}" src="${img(`bd-body-${k}.webp`)}" alt="" loading="lazy" decoding="async">`).join('')}</div>`;
 root.innerHTML=`<style>
 :host{display:block;contain:inline-size;width:100%;max-width:100%;--k:#0A0A0A;--g1:#131313;--g2:#1C1C1C;--ln:#262626;--fog:#ECECE8;--w:#fff;--t2:#9E9E9A;--t3:#62625E;--r:#F3001B;--rd:#C80016;--gr:#3BE37A;
 --hd:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif;--bd:'Geologica',system-ui,sans-serif;--mono:'EG NB','JetBrains Mono',ui-monospace,monospace;
@@ -448,41 +447,33 @@ footer a{text-decoration:none;color:var(--t2)}footer a:hover{color:#fff}
 #build h2{font-size:clamp(52px,5.4vw,92px)}
 #build .top .lead{margin-top:18px}
 @media(min-width:1101px){#build{padding:calc(var(--hh) + 28px) 0 48px;min-height:100vh;display:flex;align-items:center}#build h2{font-size:clamp(48px,4.3vw,78px)}#build .top .lead{font-size:15px;margin-top:14px}}
-.bw{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr) minmax(0,330px);gap:clamp(16px,2vw,28px);align-items:center}
-.bs h4{font:500 12px/1 var(--mono);color:var(--t3);margin:0 0 12px;text-transform:uppercase}
-.bs.r h4{text-align:right}
-.bs .o{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.bs button{all:unset;box-sizing:border-box;cursor:pointer;display:block;text-align:center;padding:10px 10px 12px;border-radius:16px;border:1px solid #2A2A2A;background:#141414;transition:background .25s,border-color .25s,box-shadow .25s,transform .25s}
-.bs button svg{display:block;width:100%;height:58px}
-.bs button span{display:block;font:500 13px/1 var(--bd);color:var(--t2);margin-top:4px;transition:color .25s}
-.bs button:hover{border-color:#4a4a4a;transform:translateY(-1px)}
-.bs button[aria-pressed=true]{border-color:var(--r);background:rgba(243,0,27,.1);box-shadow:0 0 0 4px rgba(243,0,27,.12)}
-.bs button[aria-pressed=true] span{color:#fff}
-.bs button:focus-visible{outline:2px solid var(--r);outline-offset:2px}
-.bv{position:relative;border-radius:28px;border:1px solid var(--ln);background:radial-gradient(60% 80% at 50% 50%,#1b1b1b,#0c0c0c);min-height:380px;display:flex;align-items:center;padding:0 10px}
-.bv .cn{width:118px;flex:none;text-align:center;position:relative;transition:opacity .2s,transform .35s var(--out)}
-.bv .cn.sw{opacity:0;transform:scale(.85)}
-.bv .cn svg{display:block;width:118px;height:80px}
-.bv .cn .lb{position:absolute;left:0;right:0;top:100%}
-.bv .cn small{display:block;font:500 12px/1 var(--mono);color:var(--t2);margin-top:6px}
-.bv .cn b{display:block;font:800 26px/1 var(--hd);text-transform:uppercase;margin-top:6px;white-space:nowrap}
-.bv .wire{height:18px;flex:1;position:relative;min-width:14px}
-.bv .wire::before,.bv .wire::after{content:"";position:absolute;left:0;right:0;height:6px;border-radius:3px}
-.bv .wire::before{top:2px;background:#C8102E}.bv .wire::after{bottom:2px;background:#1c1c1c;box-shadow:inset 0 0 0 1px #333}
-.bv .dev{position:relative;width:200px;height:90px;border-radius:20px;background:linear-gradient(180deg,#1f1f1f,#0e0e0e);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 50px rgba(0,0,0,.6);display:grid;place-items:center;text-align:center;flex:none}
-.bv .dev b{display:block;font:600 11.5px/1.2 var(--bd);letter-spacing:.02em}
-.bv .dev i{display:block;width:11px;height:11px;border-radius:50%;margin:7px auto;background:var(--r);box-shadow:0 0 0 3px #3a0006,0 0 22px 6px rgba(243,0,27,.55);animation:bled 2.4s ease-in-out infinite}
-@keyframes bled{50%{box-shadow:0 0 0 3px #3a0006,0 0 10px 2px rgba(243,0,27,.3)}}
-.bv .dev::before,.bv .dev::after{content:"";position:absolute;top:27px;width:22px;height:36px;background:repeating-linear-gradient(90deg,#161616 0 4px,#2a2a2a 4px 6px);border-radius:6px}
-.bv .dev::before{left:-18px}.bv .dev::after{right:-18px}
-.bv .wire,.bv .dev::before,.bv .dev::after{transition:opacity .25s}.bv.n0 [data-w="0"],.bv.n1 [data-w="1"],.bv.n0 .dev::before,.bv.n1 .dev::after{opacity:0}
+.bvw{container-type:inline-size}
+.bv{--T:21.6;--tw:5.8;--g:6px;--u:calc(100cqw/var(--T));position:relative;height:clamp(280px,calc(100vh - 530px),560px);max-height:calc(8.4*var(--u));border-radius:28px;overflow:hidden}
+.bv .brl{position:absolute;left:0;top:0;height:100%;width:calc(var(--tw)*var(--u) - var(--g)/2);overflow:hidden}.bv .brl.r{left:auto;right:0}
+.bv .tr{position:absolute;left:0;right:0;top:50%;transform:translateY(calc((4.1*var(--u) + var(--g))*-1*(var(--i,0) + 1) - 2.05*var(--u)));transition:transform .75s var(--out)}
+.bv .ti{position:relative;height:calc(4.1*var(--u));margin-bottom:var(--g);border-radius:10px;overflow:hidden;cursor:pointer;opacity:.34;transition:opacity .5s}
+.bv .ti:hover{opacity:.6}.bv .ti.on{opacity:1;cursor:default}
+.bv .ti img{position:absolute;left:0;top:0;width:calc(5.8*var(--u));height:100%;max-width:none}.bv .brl.r .ti img{left:auto;right:0}
+.bv .ti b{position:absolute;left:18px;bottom:14px;font:900 max(17px,calc(.58*var(--u)))/1 var(--hd);text-transform:uppercase;white-space:nowrap;opacity:0;transition:opacity .4s}.bv .brl.r .ti b{left:auto;right:18px}.bv .ti.on b{opacity:1}
+.bv .bbd{position:absolute;top:0;height:100%;left:calc(var(--tw)*var(--u) + var(--g)/2);right:calc(var(--tw)*var(--u) + var(--g)/2);border-radius:10px;overflow:hidden;background:#333436}
+.bv .hf{position:absolute;left:0;top:0;width:50%;height:100%;overflow:hidden}.bv .hf.r{left:50%}
+.bv .hf img{position:absolute;top:50%;left:100%;width:calc(10*var(--u));height:calc(8.4*var(--u));max-width:none;transform:translate(-50%,-50%);opacity:0;z-index:1;transition:opacity 0s .4s}.bv .hf.r img{left:0}
+.bv .hf img.on{opacity:1;z-index:2;transition:opacity .35s}
+.bpk{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3.6vw,56px);margin-top:22px}
+.bs{min-width:0}.bs h4{font:500 14px/1 var(--bd);color:var(--t2);margin:0 0 12px}
+.bs .o{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.bs button{all:unset;box-sizing:border-box;cursor:pointer;display:block;text-align:center;padding:0 8px;height:48px;border-radius:999px;border:1px solid #2A2A2A;background:#141414;font:500 14px/46px var(--bd);color:var(--t2);white-space:nowrap;transition:border-color .25s,box-shadow .25s,color .25s}
+.bs button:hover{border-color:#4a4a4a;color:#fff}
+.bs button[aria-pressed=true]{border-color:var(--r);color:#fff;box-shadow:0 0 0 3px rgba(243,0,27,.22)}
+.bs button:focus-visible{outline:2px solid var(--r);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.bv .tr,.bv .ti,.bv .ti b,.bv .hf img,.bv .hf img.on{transition:none}}
 .bsum{margin-top:clamp(20px,2.4vw,32px);display:flex;align-items:center;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;padding:16px 16px 16px 26px;border-radius:999px;border:1px solid #262626}
 .bsum p{font-size:15px;color:var(--t2)}.bsum p b{color:#fff;font-weight:500}
 .bsum .r2{display:flex;align-items:center;gap:18px}.bsum .pr{font-size:28px}
 .bnote{margin-top:12px;font-size:13px;color:var(--t3)}
-@media(max-width:1100px){.bw{grid-template-columns:1fr 1fr}.bv{grid-column:1/-1;order:-1;min-height:260px}.bs.r h4{text-align:left}.bs .o{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1100px){.bpk{grid-template-columns:1fr;gap:16px}.bv{height:clamp(260px,38vw,420px)}}
 @media(max-width:900px){.bsum{border-radius:24px}}
-@media(max-width:600px){.bw{grid-template-columns:1fr}.bv{min-height:200px;padding:0 4px}.bv .cn,.bv .cn svg{width:76px}.bv .cn svg{height:52px}.bv .cn b{font-size:18px}.bv .dev{width:120px;height:62px;border-radius:14px}.bv .dev b{font-size:8px}.bv .dev::before,.bv .dev::after{top:15px;height:30px;width:16px}.bv .dev::before{left:-12px}.bv .dev::after{right:-12px}}
+@media(max-width:600px){.bv{--T:17.4;--tw:4.6;--g:4px}.bv .ti b{left:12px;bottom:9px}.bv .brl.r .ti b{right:12px}}
 
 @media(max-width:1100px){
  .tiles[class*=" g"]{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;grid-template-areas:none;grid-auto-rows:170px;height:auto}
@@ -587,10 +578,9 @@ ${P.figs?`<section id="figs"><div class="wrap">${P.figs.map((f,i)=>`<div class="
 
 ${P.build?`<section id="build"><div class="wrap">
  <div class="top"><div><h2><span class="mask"><span>${P.build.title}</span></span></h2><p class="lead rv d1">${P.build.lead}</p></div></div>
- <div class="bw rv d1">
-  ${P.build.sides.map((sd,i)=>`<div class="bs${i?' r':''}" data-side="${i}"><h4>${sd}</h4><div class="o" role="group" aria-label="${sd}">${bvals(P.build,i).map((v,j)=>`<button type="button" data-v="${v}" aria-pressed="${!j}">${cnSvg(v)}<span>${v}</span></button>`).join('')}</div></div>`).join(`<div class="bv"><div class="cn" data-cn="0"></div><div class="wire" data-w="0"></div><div class="dev"><div><b>ДЕТЕКТОР ПОТЕНЦІАЛУ</b><i></i><b>«${P.name}»</b></div></div><div class="wire" data-w="1"></div><div class="cn" data-cn="1"></div></div>`)}
- </div>
- <div class="bsum rv d2"><p>${P.build.sides[0]}: <b data-sum="0"></b> · ${P.build.sides[1]}: <b data-sum="1"></b></p><div class="r2">${price?`<div class="pr" data-vf="price">${uah(price)}</div>`:''}${buyable?`<button class="btn red" data-buy>Купити <span class="ar">→</span></button>`:''}</div></div>
+ <div class="bvw rv d1"><div class="bv">${reel(P.build,0)}<div class="bbd" role="img" aria-label="${P.name}">${half(0)}${half(1)}</div>${reel(P.build,1)}</div></div>
+ <div class="bpk rv d2">${P.build.sides.map((sd,i)=>`<div class="bs" data-side="${i}"><h4>${sd}</h4><div class="o" role="group" aria-label="${sd}">${bvals(P.build,i).map((v,j)=>`<button type="button" data-v="${v}" aria-pressed="${!j}">${v}</button>`).join('')}</div></div>`).join('')}</div>
+ <div class="bsum"><p>${P.build.sides[0]}: <b data-sum="0"></b> · ${P.build.sides[1]}: <b data-sum="1"></b></p><div class="r2">${price?`<div class="pr" data-vf="price">${uah(price)}</div>`:''}${buyable?`<button class="btn red" data-buy>Купити <span class="ar">→</span></button>`:''}</div></div>
  ${P.build.note?`<p class="bnote rv d3">${P.build.note}</p>`:''}
 </div></section>`:''}
 
@@ -701,6 +691,8 @@ if(how){new IntersectionObserver(es=>{inView=es[0].isIntersecting;if(inView)step
 const bb=$('.bb');
 new IntersectionObserver(es=>{const on=!es[0].isIntersecting&&es[0].boundingClientRect.top<0;bb.classList.toggle('on',on);bb.setAttribute('aria-hidden',!on);bb.querySelector('.btn').tabIndex=on?0:-1},{threshold:0}).observe($('#hero'));
 new IntersectionObserver(es=>{if(es[0].isIntersecting)bb.classList.remove('on')},{threshold:.3}).observe($('#cta'));
+/* desktop: the floating price pill would cover the constructor's own price row */
+if($('.bsum'))new IntersectionObserver(es=>{const h=es[0].isIntersecting&&innerWidth>900;bb.style.opacity=h?0:'';bb.style.pointerEvents=h?'none':''},{threshold:.2}).observe($('.bsum'));
 
 /* specs view toggle */
 /* view switch: sliding thumb, old view fades out, new one grows to its height and its tiles/rows come in one by one */
@@ -728,14 +720,17 @@ const tone=()=>{if(!window.EG_HDR||!EG_HDR.tone)return;let t='dk';
 addEventListener('scroll',()=>requestAnimationFrame(tone),{passive:true});tone();setTimeout(tone,600);setTimeout(tone,2000);
 
 
-/* connector constructor: each side picks a connector or none; drawn as SVG at the wire end */
+/* connector constructor: a reel per side rolls to the chosen connector, the body half gets matching wires */
 const B=P.build,bsel=B?B.sides.map((_,i)=>bvals(B,i)[0]):[];
-function bdraw(i){const g=$(`[data-cn="${i}"]`);if(!g)return;const v=bsel[i];g.classList.add('sw');
- const no=v=="Без роз'єму"&&Array.isArray(B.vals[0]);$('.bv').classList.toggle('n'+i,no);
- setTimeout(()=>{g.innerHTML=(no?'<svg viewBox="0 0 120 80"></svg>':cnSvg(v,i==1))+`<div class="lb"><small>${B.sides[i].toLowerCase()}</small><b>${v}</b></div>`;g.classList.remove('sw')},160);
+function bdraw(i){const v=bsel[i],n=bvals(B,i).indexOf(v),w=(CK[v]||CK["Дроти"])[1],R=$(`[data-reel="${i}"]`);
+ R.querySelector('.tr').style.setProperty('--i',n);R.querySelectorAll('.ti').forEach((t,j)=>t.classList.toggle('on',j==n+1));
+ $$(`[data-half="${i}"] img`).forEach(m=>m.classList.toggle('on',m.dataset.w==w));
+ $$(`.bs[data-side="${i}"] button`).forEach(b=>{const on=b.dataset.v==v,o=b.parentNode;b.setAttribute('aria-pressed',on);if(on&&o.scrollWidth>o.clientWidth)o.scrollTo({left:b.offsetLeft-o.offsetLeft-(o.clientWidth-b.offsetWidth)/2,behavior:'smooth'})});
  $(`[data-sum="${i}"]`).textContent=v}
+function bpick(i,v){if(bsel[i]==v)return;bsel[i]=v;bdraw(i);const pv=bprice();if(pv)$$('[data-vf="price"]').forEach(x=>x.textContent=uah(pv))}
 if(B){bsel.forEach((_,i)=>bdraw(i));
- $$('.bs').forEach(c=>c.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+c.dataset.side;bsel[i]=b.dataset.v;c.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));bdraw(i);const pv=bprice();if(pv)$$('[data-vf="price"]').forEach(x=>x.textContent=uah(pv))}))}
+ $$('.bs').forEach(c=>c.addEventListener('click',e=>{const b=e.target.closest('button');if(b)bpick(+c.dataset.side,b.dataset.v)}));
+ $$('.bv .brl').forEach(c=>c.addEventListener('click',e=>{const t=e.target.closest('.ti');if(t)bpick(+c.dataset.reel,t.dataset.v)}))}
 /* price of the chosen pair = price of the matching variant of the Weblium product */
 function bprice(){try{const v=window.__APP_DATA__.product.variants.find(x=>B.opts.every((o,i)=>x.values.some(y=>y.name==o&&y.value==nval(o,bsel[i]))));return v&&v.amount/100}catch(e){}}
 /* set Weblium's own option dropdowns (by option name) before adding to cart */
@@ -812,13 +807,13 @@ root.addEventListener('click',async e=>{const b=e.target.closest('[data-buy]');i
 :host #build{min-height:0;box-sizing:border-box;padding-top:56px;padding-bottom:36px}
 :host #build .top{margin-bottom:14px}
 :host #build .top .lead{margin-top:8px;font-size:13.5px;line-height:1.45}
-:host #build .bw{gap:12px}
+:host #build .bpk{gap:12px;margin-top:14px}
 :host #build .bs h4{margin-bottom:8px}
 :host #build .bs .o{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 calc(-1*var(--pad));padding:2px var(--pad) 4px;scroll-padding:0 var(--pad)}
 :host #build .bs .o::-webkit-scrollbar{display:none}
-:host #build .bs button{flex:0 0 92px;scroll-snap-align:start;padding:6px 6px 9px;border-radius:14px}
-:host #build .bs button svg{height:40px}
-:host #build .bv{min-height:0;height:150px}
+:host #build .bs button{flex:0 0 auto;scroll-snap-align:start;height:42px;line-height:40px;padding:0 17px}
+:host #build .bvw{margin:0 calc(-1*var(--pad))}
+:host #build .bv{height:clamp(170px,27svh,250px);border-radius:0}
 :host #build .bsum{margin-top:12px}
 
 }
@@ -829,7 +824,7 @@ root.addEventListener('click',async e=>{const b=e.target.closest('[data-buy]');i
 :host #specs .acc{display:none}
 :host #specs,:host #kit,:host #rel,:host #cta,:host #build{padding-top:58px}
 :host #build .top .lead{display:none}
-:host #build .bv{height:120px}
+:host #build .bv{height:150px}
 :host #kit .box{padding:20px}
 :host #kit .box h2{font-size:34px}
 :host #kit .box ol li{padding-top:6px;padding-bottom:6px;font-size:14px}
