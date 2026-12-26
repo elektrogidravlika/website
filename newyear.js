@@ -4,7 +4,7 @@
 if(window.EG_NY)return;window.EG_NY=1;
 /* фон (Gemini, фото Данила): це фон самої плашки: на широкому екрані вона широка (ВИХОР ліворуч, ялинка праворуч, текст між ними), на вузькому — картинка зверху */
 const BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
-const V='?v=5'; /* міняти разом із картинками ny-*.webp */
+const V='?v=6'; /* міняти разом із картинками ny-*.webp */
 const WIDE='(min-width:1100px) and (min-aspect-ratio:1/1)';
 /* на /lab (перегляд) показується при кожному оновленні сторінки */
 const test=/[?&]egny\b/.test(location.search)||/\/lab\/?$/.test(location.pathname),now=Date.now();
@@ -41,7 +41,7 @@ sh.innerHTML=`<style>
 @media ${WIDE}{.o .c{max-width:1120px;padding-left:320px;padding-right:320px;background:#0a0c11}.c .s{position:absolute;inset:0}.c .yr{display:none}
 .s:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 35% 105% at 48% 45%,rgba(10,11,15,.9) 46%,rgba(10,11,15,.5) 74%,transparent)}
 .s .l{left:-22px}.c ul{max-width:424px}}
-@media not all and ${WIDE}{.c .s{display:block;margin:-28px -22px 8px;height:clamp(140px,calc(100vh - 462px),270px);height:clamp(140px,calc(100svh - 462px),270px);-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}.s .l{left:7%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 84%,transparent)}.s .r{right:-8%}.c .tag,.c .yr,.c .lead{display:none}.c h2{margin-top:0}.c ul{margin-top:16px}}
+@media not all and ${WIDE}{.c .s{display:block;margin:-28px -22px 8px;height:clamp(140px,calc(100vh - 462px),270px);height:clamp(140px,calc(100svh - 462px),270px);-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}.s .l{left:7%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 84%,transparent)}.s .r{right:0}.c .tag,.c .yr,.c .lead{display:none}.c h2{margin-top:0}.c ul{margin-top:16px}}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .c{position:relative;margin:auto;width:100%;max-width:560px;padding:40px 40px 34px;background:#0F0F0F;border:1px solid #262626;border-radius:28px;color:#fff;overflow:hidden;outline:0;transform:translateY(18px) scale(.97);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .o.on .c{transform:none}
