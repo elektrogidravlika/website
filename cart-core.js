@@ -23,6 +23,9 @@ window.EG_OPT=optText;
 /* order confirmation page (/shop/order/<id>): our own screen */
 if(/^(\/(en|fr))?\/shop\/order\//.test(location.pathname)&&!window.__egOrder){const o=document.createElement('script');o.src=BASE+'order.js?v='+((document.currentScript&&document.currentScript.src.match(/v=(\w+)/)||[])[1]||Date.now());document.head.appendChild(o)}
 
+/* Nova Poshta branch picker for the address field (np.js, test mode inside) */
+{const n=document.createElement('script');n.src=BASE+'np.js?v='+((document.currentScript&&document.currentScript.src.match(/v=(\w+)/)||[])[1]||Date.now());document.head.appendChild(n)}
+
 /* hide the empty embed block that loaded us (only if it holds nothing visible) */
 
 
