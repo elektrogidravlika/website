@@ -1,4 +1,4 @@
-/* EG: новорічна плашка з графіком відправки. Підключається з header.js, сама зникає 3 січня 2027.
+/* EG: новорічна плашка з графіком відправки. Підключається з header.js, сама зникає 4 січня 2027.
    Показується раз на добу одному відвідувачу. Примусовий показ для перевірки: ?egny */
 (()=>{
 if(window.EG_NY)return;window.EG_NY=1;
@@ -8,18 +8,18 @@ const V='?v=5'; /* міняти разом із картинками ny-*.webp *
 const WIDE='(min-width:1100px) and (min-aspect-ratio:1/1)';
 /* на /lab (перегляд) показується при кожному оновленні сторінки */
 const test=/[?&]egny\b/.test(location.search)||/\/lab\/?$/.test(location.pathname),now=Date.now();
-if(!test&&now>=Date.parse('2027-01-03T00:00:00+02:00'))return;
+if(!test&&now>=Date.parse('2027-01-04T00:00:00+02:00'))return;
 const day=new Date(now+2*36e5).toISOString().slice(0,10); /* доба за Києвом */
 try{if(!test&&localStorage.getItem('eg-ny')===day)return}catch(e){}
 const lg=(location.pathname.match(/^\/(en|fr)(\/|$)/)||[])[1]||'uk';
 const past=now>=Date.parse('2027-01-01T00:00:00+02:00');
 const T={
- uk:{tag:'Святковий графік',h:[past?'З\u00a0Новим':'З\u00a0наступаючим',past?'роком!':'Новим роком!'],lead:'Вітаємо вас! Ось як ми відправляємо замовлення на свята.',
-  rows:[['31.12','Відправляємо замовлення, оформлені до 31\u00a0грудня'],['01.01','Вихідний'],['02.01','Починаємо відправляти замовлення, оформлені 31\u00a0грудня та 1\u00a0січня']],from:'з',btn:'Дякую, зрозуміло',close:'Закрити'},
- en:{tag:'Holiday schedule',h:['Happy','New Year!'],lead:'Season’s greetings! Here is when we ship orders over the holidays.',
-  rows:[['31.12','We ship orders placed before 31\u00a0December'],['01.01','Day off'],['02.01','We start shipping orders placed on 31\u00a0December and 1\u00a0January']],from:'from',btn:'Got it, thanks',close:'Close'},
- fr:{tag:'Horaires des fêtes',h:['Bonne','année\u00a0!'],lead:'Meilleurs vœux ! Voici nos expéditions pendant les fêtes.',
-  rows:[['31.12','Nous expédions les commandes passées avant le 31\u00a0décembre'],['01.01','Jour férié'],['02.01','Début des expéditions des commandes des 31\u00a0décembre et 1er\u00a0janvier']],from:'dès',btn:'Merci, c’est noté',close:'Fermer'}
+ uk:{tag:'Святковий графік',h:[past?'З\u00a0Новим':'З\u00a0наступаючим',past?'роком!':'Новим роком!'],lead:'Вітаємо вас! Ось як ми працюємо на свята.',
+  rows:[['31.12','Працюємо до\u00a015:00'],['01–03.01','Вихідні. Замовлення на\u00a0сайті можна залишати й\u00a0в\u00a0ці дні'],['04.01','З\u00a0понеділка працюємо у\u00a0звичайному\u00a0режимі']],from:'з',btn:'Дякую, зрозуміло',close:'Закрити'},
+ en:{tag:'Holiday schedule',h:['Happy','New Year!'],lead:'Season’s greetings! Here are our holiday working hours.',
+  rows:[['31.12','We are open until 15:00'],['01–03.01','Days off. You can still place orders on\u00a0the\u00a0website'],['04.01','From Monday we are back to our regular\u00a0hours']],from:'from',btn:'Got it, thanks',close:'Close'},
+ fr:{tag:'Horaires des fêtes',h:['Bonne','année\u00a0!'],lead:'Meilleurs vœux ! Voici nos horaires pendant les fêtes.',
+  rows:[['31.12','Nous travaillons jusqu’à 15\u00a0h\u00a000'],['01–03.01','Jours de repos. Vous pouvez toujours commander sur le\u00a0site'],['04.01','À partir de lundi, nous reprenons nos horaires habituels']],from:'dès',btn:'Merci, c’est noté',close:'Fermer'}
 }[lg];
 
 const show=()=>{
@@ -55,11 +55,11 @@ h2 span{display:block}
 h2 span+span{color:#F3001B}
 .lead{margin-top:16px;max-width:400px;font-size:15px;line-height:1.55;font-weight:300;color:#9E9E9A}
 ul{list-style:none;margin-top:24px;border-top:1px solid #262626}
-li{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid #262626;font-size:15px;line-height:1.45;font-weight:300;color:#fff}
+li{display:grid;grid-template-columns:114px 1fr;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid #262626;font-size:15px;line-height:1.45;font-weight:300;color:#fff}
 .d{font:900 34px/1 'Sofia Sans Extra Condensed','Arial Narrow',sans-serif;letter-spacing:.01em}
 .d small{display:block;margin-bottom:2px;font:500 10px/1 'Geologica',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#62625E}
 li.off{color:#FF4152}
-li.off .d{color:#FF4152}
+li.off .d{color:#FF4152;white-space:nowrap}
 .b{margin-top:26px;display:inline-flex;align-items:center;gap:14px;height:54px;padding:0 8px 0 26px;border:0;border-radius:99px;background:#F3001B;color:#fff;font:500 16px 'Geologica',system-ui,sans-serif;cursor:pointer;transition:background .2s}
 .b:hover{background:#C80016}
 .b span{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center}
@@ -68,7 +68,7 @@ li.off .d{color:#FF4152}
 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media ${WIDE} and (max-height:700px){.c{padding-top:28px;padding-bottom:24px}h2{margin-top:16px;font-size:60px}ul{margin-top:16px}li{padding:10px 0}.b{margin-top:18px;height:48px}}
 @media(min-width:561px) and (max-width:1099px),(min-width:561px) and (max-aspect-ratio:999/1000){.c .s{margin:-40px -40px 12px}}
-@media(max-width:560px){.o{padding:12px}.c{padding:28px 22px 24px;border-radius:24px}h2{font-size:clamp(36px,12.2vw,58px);margin-top:20px}.yr{font-size:130px;top:44px}li{grid-template-columns:72px 1fr;gap:12px;font-size:14px;padding:9px 0;line-height:1.4}.d{font-size:28px}.b{width:100%;justify-content:space-between;margin-top:18px;height:50px}.c{padding-bottom:18px}}
+@media(max-width:560px){.o{padding:12px}.c{padding:28px 22px 24px;border-radius:24px}h2{font-size:clamp(36px,12.2vw,58px);margin-top:20px}.yr{font-size:130px;top:44px}li{grid-template-columns:94px 1fr;gap:12px;font-size:14px;padding:9px 0;line-height:1.4}.d{font-size:28px}.b{width:100%;justify-content:space-between;margin-top:18px;height:50px}.c{padding-bottom:18px}}
 @media(prefers-reduced-motion:reduce){.o,.c{transition:none}canvas{display:none}}
 </style>
 <div class="o">
