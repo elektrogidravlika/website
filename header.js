@@ -9,7 +9,7 @@ const BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^/
 /* restyle of the Weblium cart popup (test mode inside cart.js) */
 if(BASE&&!window.__egCart){const c=document.createElement('script');c.src=BASE+'cart.js';c.async=true;document.head.appendChild(c)}
 /* новорічна плашка з графіком відправки. ПОКИ ЛИШЕ на прихованій eg.ua/lab (перегляд); щоб показати всім, прибрати перевірку адреси */
-if(BASE&&!window.EG_NY&&/^(\/(en|fr))?\/lab\/?$/.test(location.pathname)){const n=document.createElement('script');n.src=BASE+'newyear.js?v=5';n.async=true;document.head.appendChild(n)}
+if(BASE&&!window.EG_NY&&/^(\/(en|fr))?\/lab\/?$/.test(location.pathname)){const n=document.createElement('script');n.src=BASE+'newyear.js?v=6';n.async=true;document.head.appendChild(n)}
 /* фоновий сніг. ПОКИ ЛИШЕ на прихованій eg.ua/lab (перегляд); щоб увімкнути всім, прибрати перевірку адреси */
 if(BASE&&!window.EG_SNOW&&/^(\/(en|fr))?\/lab\/?$/.test(location.pathname)){const n=document.createElement('script');n.src=BASE+'snow.js?v=1';n.async=true;document.head.appendChild(n)}
 /* menu items are sections of the home page; while the new home lives on /new its address is window.EG_HOME (change in one place when it moves to /) */
