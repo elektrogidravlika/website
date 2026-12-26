@@ -19,8 +19,8 @@ const cities=async q=>((await call('searchSettlements',{CityName:q,Limit:'20',Pa
 const points=async(ref,q,mode)=>{
  const p={CityRef:ref,Limit:'150',Page:'1'};
  if(mode==='box')p.TypeOfWarehouseRef=POSTOMAT;
- if(/^\d+$/.test(q))p.WarehouseId=q;else if(q)p.FindByString=q;
- return (await call('getWarehouses',p)).filter(w=>(w.CategoryOfWarehouse==='Postomat')===(mode==='box')).map(w=>({label:w.Description}))};
+ const num=/^\d+$/.test(q)?q:'';if(q)p.FindByString=num?'№'+num:q;
+ return (await call('getWarehouses',p)).filter(w=>(w.CategoryOfWarehouse==='Postomat')===(mode==='box')).sort((a,b)=>(b.Number===num)-(a.Number===num)).map(w=>({label:w.Description}))};
 
 /* state lives outside the DOM: Weblium redraws the form, the choice must survive that and a reopened cart */
 let st={mode:'branch',city:null,point:null};
