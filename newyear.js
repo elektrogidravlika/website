@@ -5,7 +5,8 @@ if(window.EG_NY)return;window.EG_NY=1;
 /* фон (Gemini, фото Данила): це фон самої плашки: на широкому екрані вона широка (ВИХОР ліворуч, ялинка праворуч, текст між ними), на вузькому — картинка зверху */
 const BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 const WIDE='(min-width:1100px) and (min-aspect-ratio:1/1)';
-const test=/[?&]egny\b/.test(location.search),now=Date.now();
+/* на /lab (перегляд) показується при кожному оновленні сторінки */
+const test=/[?&]egny\b/.test(location.search)||/\/lab\/?$/.test(location.pathname),now=Date.now();
 if(!test&&now>=Date.parse('2027-01-03T00:00:00+02:00'))return;
 const day=new Date(now+2*36e5).toISOString().slice(0,10); /* доба за Києвом */
 try{if(!test&&localStorage.getItem('eg-ny')===day)return}catch(e){}
@@ -28,7 +29,7 @@ const sh=host.attachShadow({mode:'open'});
 sh.innerHTML=`<style>
 :host{all:initial}
 *{box-sizing:border-box;margin:0;padding:0}
-.o{position:fixed;inset:0;z-index:2147482000;display:flex;overflow:auto;padding:20px;background:rgba(4,4,4,.74);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);opacity:0;transition:opacity .4s;font-family:'Geologica',system-ui,sans-serif}
+.o{position:fixed;inset:0;z-index:2147483600;display:flex;overflow:auto;padding:20px;background:rgba(4,4,4,.74);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);opacity:0;transition:opacity .4s;font-family:'Geologica',system-ui,sans-serif}
 .o.on{opacity:1}
 /* картинка всередині плашки: прилад, ялинка і сніг між ними */
 .c .s{overflow:hidden;pointer-events:none}
