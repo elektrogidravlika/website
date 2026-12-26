@@ -1,12 +1,10 @@
 /* EG: вибір відділення / поштомата Нової пошти в кошику Weblium (поле «Адреса доставки»).
    Вибране пишемо в рідне поле, тож замовлення (пошта, Telegram, офіс) приходить як і раніше.
    Ключ API тут не потрібен і не зберігається (репозиторій публічний). Не відповіла Нова пошта — лишається звичайне поле.
-   Тестовий режим: лише на /lab або після ?egnp (вимкнути: ?egnp=0). Для всіх: window.EG_NP_LIVE=true. */
+   Меню видно лише тоді, коли в «Спосіб доставки» вибрано «Нова Пошта». Вимкнути для всіх: window.EG_NP_LIVE=false. */
 (()=>{
 if(window.__egNp)return;window.__egNp=1;
-let on=!!window.EG_NP_LIVE||/^\/lab(\/|$)/.test(location.pathname);
-try{const m=location.search.match(/[?&]egnp(=0)?/);if(m)localStorage.setItem('egnp',m[1]?'':'1');if(localStorage.getItem('egnp'))on=true}catch(e){}
-if(!on)return;
+if(window.EG_NP_LIVE===false)return;
 const API='https://api.novaposhta.ua/v2.0/json/';
 const POSTOMAT='f9316480-5f2d-425d-bc2c-ac7cd29decf0';
 const EN=window.EG_LANG==='en'||window.EG_LANG==='fr';const TT=k=>EN&&window.EG_T?window.EG_T(k):k;
@@ -93,6 +91,8 @@ function build(fld,native){
  return box;
 }
 
+/* the customer has picked Nova Poshta in the «Спосіб доставки» switch (cart-core draws it as pill buttons) */
+const chosen=()=>[...document.querySelectorAll('.egc .egc-seg button.egc-sb[aria-pressed="true"]')].some(b=>/нова\s*пошта|nova\s*po/i.test(b.textContent));
 function run(){
  document.querySelectorAll('.egc form .w-form__field').forEach(fld=>{
   const l=(fld.querySelector('.w-form__label')||{}).textContent||'';if(!/адрес|address|adresse/i.test(l)||/mail|пошт/i.test(l))return;
@@ -100,6 +100,8 @@ function run(){
   let box=fld.__egNpBox;
   /* pickup from our office (cart-core hides the field): no Nova Poshta picker then */
   if(fld.__egPick){if(box)box.style.display='none';return}
+  /* no menus before Nova Poshta is picked: the form stays as it was */
+  if(!chosen()){if(box&&box.style.display!=='none'){box.style.display='none';fld.style.display='';if(value()&&native.value===value())setv(native,'')}return}
   if(box&&box.isConnected){if(box.style.display==='none'){box.style.display='';if(st.mode!=='own'){fld.style.display='none';setv(native,value())}}
    else if(st.mode!=='own'&&fld.style.display!=='none')fld.style.display='none';return}
   if(!document.getElementById('eg-np-css')){const s=document.createElement('style');s.id='eg-np-css';s.textContent=css;document.head.appendChild(s)}
