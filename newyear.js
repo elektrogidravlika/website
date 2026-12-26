@@ -2,9 +2,9 @@
    Показується раз на добу одному відвідувачу. Примусовий показ для перевірки: ?egny */
 (()=>{
 if(window.EG_NY)return;window.EG_NY=1;
-/* фон (Gemini, фото Данила): на широкому екрані ВИХОР і ялинка по краях від плашки, на вузькому — картинка зверху плашки */
+/* фон (Gemini, фото Данила): це фон самої плашки: на широкому екрані вона широка (ВИХОР ліворуч, ялинка праворуч, текст між ними), на вузькому — картинка зверху */
 const BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
-const WIDE='(min-width:1000px) and (min-aspect-ratio:1/1)';
+const WIDE='(min-width:1100px) and (min-aspect-ratio:1/1)';
 const test=/[?&]egny\b/.test(location.search),now=Date.now();
 if(!test&&now>=Date.parse('2027-01-03T00:00:00+02:00'))return;
 const day=new Date(now+2*36e5).toISOString().slice(0,10); /* доба за Києвом */
@@ -28,17 +28,17 @@ const sh=host.attachShadow({mode:'open'});
 sh.innerHTML=`<style>
 :host{all:initial}
 *{box-sizing:border-box;margin:0;padding:0}
-.o{position:fixed;inset:0;z-index:2147482000;display:flex;overflow:auto;padding:20px;background:#0a0c11;opacity:0;transition:opacity .4s;font-family:'Geologica',system-ui,sans-serif}
+.o{position:fixed;inset:0;z-index:2147482000;display:flex;overflow:auto;padding:20px;background:rgba(4,4,4,.74);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);opacity:0;transition:opacity .4s;font-family:'Geologica',system-ui,sans-serif}
 .o.on{opacity:1}
-/* висота сцени = min(екран, ширина мінус плашка): тоді прилад уміщується ліворуч від неї */
-.s{position:fixed;left:0;right:0;bottom:0;height:min(100%,calc(100vw - 560px));pointer-events:none;display:none;-webkit-mask-image:linear-gradient(transparent,#000 16%);mask-image:linear-gradient(transparent,#000 16%)}
+/* картинка всередині плашки: прилад, ялинка і сніг між ними */
+.c .s{overflow:hidden;pointer-events:none}
 .s i{position:absolute;bottom:0;height:100%}
 .fl{left:0;right:0;background:url(${BASE}ny-floor.webp) center bottom/auto 100% repeat-x}
 .l{left:0;aspect-ratio:683/1300;background:url(${BASE}ny-left.webp) 0 0/100% 100%;-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}
 .r{right:0;aspect-ratio:878/1300;background:url(${BASE}ny-right.webp) 0 0/100% 100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%);mask-image:linear-gradient(90deg,transparent,#000 14%)}
-@media ${WIDE}{.s{display:block}}
-.c .top{display:none}
-@media not all and ${WIDE}{.c .top{display:block;position:relative;overflow:hidden;margin:-28px -22px 8px;height:clamp(140px,calc(100vh - 462px),270px);height:clamp(140px,calc(100svh - 462px),270px);-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}.top i{position:absolute;bottom:0;height:100%}.top .l{left:7%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 84%,transparent)}.top .r{right:-8%}.c .tag,.c .yr,.c .lead{display:none}.c h2{margin-top:0}.c ul{margin-top:16px}}
+@media ${WIDE}{.o .c{max-width:1120px;padding-left:320px;padding-right:320px;background:#0a0c11}.c .s{position:absolute;inset:0}.c .yr{display:none}
+.s:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 40% 105% at 50% 45%,rgba(10,11,15,.9) 46%,rgba(10,11,15,.55) 75%,transparent)}}
+@media not all and ${WIDE}{.c .s{display:block;margin:-28px -22px 8px;height:clamp(140px,calc(100vh - 462px),270px);height:clamp(140px,calc(100svh - 462px),270px);-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}.s .l{left:7%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 84%,transparent)}.s .r{right:-8%}.c .tag,.c .yr,.c .lead{display:none}.c h2{margin-top:0}.c ul{margin-top:16px}}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .c{position:relative;margin:auto;width:100%;max-width:560px;padding:40px 40px 34px;background:#0F0F0F;border:1px solid #262626;border-radius:28px;color:#fff;overflow:hidden;outline:0;transform:translateY(18px) scale(.97);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .o.on .c{transform:none}
@@ -64,15 +64,14 @@ li.off .d{color:#FF4152}
 .x:hover{border-color:#fff}
 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media ${WIDE} and (max-height:700px){.c{padding-top:28px;padding-bottom:24px}h2{margin-top:16px;font-size:60px}ul{margin-top:16px}li{padding:10px 0}.b{margin-top:18px;height:48px}}
-@media(min-width:561px){.c .top{margin:-40px -40px 12px}}
+@media(min-width:561px) and (max-width:1099px),(min-width:561px) and (max-aspect-ratio:999/1000){.c .s{margin:-40px -40px 12px}}
 @media(max-width:560px){.o{padding:12px}.c{padding:28px 22px 24px;border-radius:24px}h2{font-size:clamp(36px,12.2vw,58px);margin-top:20px}.yr{font-size:130px;top:44px}li{grid-template-columns:72px 1fr;gap:12px;font-size:14px;padding:9px 0;line-height:1.4}.d{font-size:28px}.b{width:100%;justify-content:space-between;margin-top:18px;height:50px}.c{padding-bottom:18px}}
 @media(prefers-reduced-motion:reduce){.o,.c{transition:none}canvas{display:none}}
 </style>
 <div class="o">
- <div class="s" aria-hidden="true"><i class="fl"></i><i class="l"></i><i class="r"></i></div>
  <canvas aria-hidden="true"></canvas>
  <div class="c" role="dialog" tabindex="-1" aria-modal="true" aria-label="${T.h.join(' ')}">
-  <div class="top" aria-hidden="true"><i class="fl"></i><i class="l"></i><i class="r"></i></div>
+  <div class="s" aria-hidden="true"><i class="fl"></i><i class="l"></i><i class="r"></i></div>
   <div class="yr" aria-hidden="true">27</div>
   <button class="x" aria-label="${T.close}"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
   <div class="tag"><i></i>${T.tag}</div>
