@@ -9,7 +9,7 @@ const BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^/
 /* restyle of the Weblium cart popup (test mode inside cart.js) */
 if(BASE&&!window.__egCart){const c=document.createElement('script');c.src=BASE+'cart.js';c.async=true;document.head.appendChild(c)}
 /* новорічна плашка з графіком відправки. Для всіх з 26.12.2026, сама зникає 4 січня; на /lab показується при кожному оновленні */
-if(BASE&&!window.EG_NY){const n=document.createElement('script');n.src=BASE+'newyear.js?v=6';n.async=true;document.head.appendChild(n)}
+if(BASE&&!window.EG_NY){const n=document.createElement('script');n.src=BASE+'newyear.js?v=7';n.async=true;document.head.appendChild(n)}
 /* фоновий сніг. Для всіх з 26.12.2026; сам вимикається 1 березня 2027 (див. snow.js) */
 if(BASE&&!window.EG_SNOW){const n=document.createElement('script');n.src=BASE+'snow.js?v=1';n.async=true;document.head.appendChild(n)}
 /* menu items are sections of the home page; while the new home lives on /new its address is window.EG_HOME (change in one place when it moves to /) */
