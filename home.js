@@ -18,9 +18,10 @@ const SHOP="https://eg.ua/shop/",LINK={"vykhor": "vykhor", "mini": "vihor-mini",
 /* «У кошик»: add to the native Weblium cart (CartStore) without leaving the page */
 async function egAdd(b){
  const slug=b.dataset.slug+(b.dataset.var?'?len='+encodeURIComponent(b.dataset.var):''),txt=b.textContent;if(b.classList.contains('busy'))return;
- const wr=window.__webpack_require__;let S;try{S=wr&&wr('../client/editor-next/src/components/block-components/ecommerce/shopping-cart-next-view/cart-store.js').default}catch(e){}
- if(!S||!S.add){location.href=SHOP+slug;return}
  b.classList.add('busy');b.textContent='Додаємо…';
+ /* Weblium exposes its cart as window.CartStore once its lazy cart script has loaded */
+ let S=window.CartStore;for(let i=0;!S&&i<40;i++){await new Promise(r=>setTimeout(r,200));S=window.CartStore}
+ if(!S||!S.add){b.classList.remove('busy');b.textContent=txt;location.href=SHOP+slug;return}
  try{const h=await fetch((window.EG_LANG==='en'||window.EG_LANG==='fr'?'/'+window.EG_LANG:'')+'/shop/'+slug,{credentials:'same-origin'}).then(r=>r.text());const a=h.indexOf('window.__APP_DATA__ = ')+22;
   const p=JSON.parse(h.slice(a,h.indexOf('</script>',a)).trim().replace(/;\s*$/,'')).product;
   if(b.dataset.var){const v=(p.variants||[]).find(x=>(x.values||[]).some(o=>String(o.value).replace(/\s+/g,' ')==b.dataset.var.replace(/\s+/g,' ')));if(v)p.variant=v}
