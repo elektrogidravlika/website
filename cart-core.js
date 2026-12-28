@@ -227,6 +227,7 @@ function tag(){
   if(!b.closest('.egc-call,.egc-inv')&&/оформ|замов|підтверд|відправ|надіслати|купити|order|checkout|confirm|send|submit|buy/i.test(t)&&!b.parentElement.closest('.egc-go')){T(b,'egc-go');let w=b.parentElement;for(let i=0;i<2&&w&&w!==panel;i++,w=w.parentElement)T(w,'egc-gw')}
  });
  callBox(panel);
+ mailNote(panel);
  if(getComputedStyle(panel).position==='static')panel.style.position='relative';
  if(!ov.querySelector('.egc-x')){const pr=panel.getBoundingClientRect();let best=null,bd=1e9;
   ov.querySelectorAll('button,[role=button],a,div,span,i,svg').forEach(e=>{if(e.closest('.egc-go,.egc-prow,form'))return;const r=e.getBoundingClientRect();if(!r.width||r.width>70||r.height>70)return;
@@ -280,10 +281,30 @@ const callSave=on=>{try{localStorage.setItem('egCall',JSON.stringify({v:on?1:0,t
 /* Daniel: every new page starts with nothing ticked. The customer's own click is kept in memory only (never in
    sessionStorage like the other fields), so it just survives Weblium redrawing the form. */
 let callPick=null;
+/* Confirmation e-mail (Weblium «Листи клієнтам»). Weblium does not send our own «Відправлення» plates, so the choice is
+   written into a real Weblium cart field labelled «Дзвінок» (hidden from the customer); Weblium then prints it in the
+   letter and in the company mail. No such field = nothing happens. The text is Ukrainian, as the letter is.
+   Also a note under the e-mail field. Both read the DOM only, so they are safe to run again and again. */
+const NOTE=/^\s*(Дзвінок|Call|Appel)\s*\*?\s*$/i;
+const isNote=f=>{const l=f.querySelector('.w-form__label,label');return !!l&&NOTE.test(l.textContent)};
+function mailNote(panel){
+ panel.querySelectorAll('.w-form__field').forEach(f=>{
+  if(f.classList.contains('egc-call')||!isNote(f))return;
+  const inp=f.querySelector('input,textarea');if(!inp)return;
+  if(!f.classList.contains('egc-hid')){f.classList.add('egc-hid');inp.tabIndex=-1}
+  const on=panel.querySelector('.egc-call [aria-pressed="true"]');
+  const v=!on?'':on.dataset.call==='1'?"Менеджер зв'яжеться з вами":'Не телефонуємо, одразу готуємо замовлення';
+  if(inp.value===v)return;
+  const proto=inp.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto,'value').set.call(inp,v);
+  inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))});
+ const em=panel.querySelector('input[type="email"]'),mf=em&&em.closest('.w-form__field');
+ if(mf&&!mf.querySelector('.egc-mailh')){const h=document.createElement('div');h.className='egc-hint egc-mailh';h.textContent=TT('На цю адресу надійде підтвердження замовлення');mf.appendChild(h)}
+}
 function callBox(panel){
  if(panel.querySelector('.egc-call'))return;
  const inp=panel.querySelector('form input:not([type=number])');if(!inp)return;
- const last=[...inp.closest('form').querySelectorAll('.w-form__field')].pop();if(!last)return;
+ const last=[...inp.closest('form').querySelectorAll('.w-form__field')].filter(x=>!isNote(x)).pop();if(!last)return;
  const lab=last.querySelector('.w-form__label');
  const f=document.createElement('div');f.className=last.className+' egc-call';
  f.innerHTML='<div></div><div class="egc-seg" role="group"><button type="button" class="egc-sb" data-call="0"></button><button type="button" class="egc-sb" data-call="1"></button></div><div class="egc-hint egc-need" role="alert" hidden></div>';
@@ -293,12 +314,12 @@ function callBox(panel){
  const bs=f.querySelectorAll('button');[TT('Можна відправляти одразу'),TT("Зв'яжіться зі мною")].forEach((t,i)=>{bs[i].innerHTML='<i></i><span></span>';bs[i].lastChild.textContent=t});
  const set=v=>{bs.forEach(b=>b.setAttribute('aria-pressed',v!==null&&(b.dataset.call==='1')===v));if(v!==null){f.classList.remove('egc-miss');f.lastChild.hidden=true;callSave(v)}};
  set(callPick);last.after(f);
- f.addEventListener('click',e=>{const b=e.target.closest('.egc-sb');if(!b)return;e.preventDefault();e.stopPropagation();callPick=b.dataset.call==='1';set(callPick)});
+ f.addEventListener('click',e=>{const b=e.target.closest('.egc-sb');if(!b)return;e.preventDefault();e.stopPropagation();callPick=b.dataset.call==='1';set(callPick);mailNote(panel)});
 }
 /* one of the two must be picked before ordering. Capture on window runs before Weblium's own handlers.
    Fail open: if our field is not there or not visible, the order goes through as usual. */
 const callGate=e=>{const go=e.target&&e.target.closest&&e.target.closest('.egc-go');if(!go)return;const pn=go.closest('.egc');const f=pn&&pn.querySelector('.egc-call');if(!f||!f.getClientRects().length)return;
- const on=f.querySelector('[aria-pressed="true"]');if(on){callSave(on.dataset.call==='1');return}
+ const on=f.querySelector('[aria-pressed="true"]');if(on){callSave(on.dataset.call==='1');mailNote(pn);return}
  e.preventDefault();e.stopImmediatePropagation();f.classList.add('egc-miss');f.querySelector('.egc-need').hidden=false;f.scrollIntoView({block:'center',behavior:'smooth'})};
 addEventListener('click',callGate,true);
 /* «Потрібна видаткова накладна»: only when the buyer switch is on a private person (any option but «Організація»).
