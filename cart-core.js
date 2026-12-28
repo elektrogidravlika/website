@@ -314,12 +314,12 @@ function callBox(panel){
  const bs=f.querySelectorAll('button');[TT('Можна відправляти одразу'),TT("Зв'яжіться зі мною")].forEach((t,i)=>{bs[i].innerHTML='<i></i><span></span>';bs[i].lastChild.textContent=t});
  const set=v=>{bs.forEach(b=>b.setAttribute('aria-pressed',v!==null&&(b.dataset.call==='1')===v));if(v!==null){f.classList.remove('egc-miss');f.lastChild.hidden=true;callSave(v)}};
  set(callPick);last.after(f);
- f.addEventListener('click',e=>{const b=e.target.closest('.egc-sb');if(!b)return;e.preventDefault();e.stopPropagation();callPick=b.dataset.call==='1';set(callPick)});
+ f.addEventListener('click',e=>{const b=e.target.closest('.egc-sb');if(!b)return;e.preventDefault();e.stopPropagation();callPick=b.dataset.call==='1';set(callPick);mailNote(panel)});
 }
 /* one of the two must be picked before ordering. Capture on window runs before Weblium's own handlers.
    Fail open: if our field is not there or not visible, the order goes through as usual. */
 const callGate=e=>{const go=e.target&&e.target.closest&&e.target.closest('.egc-go');if(!go)return;const pn=go.closest('.egc');const f=pn&&pn.querySelector('.egc-call');if(!f||!f.getClientRects().length)return;
- const on=f.querySelector('[aria-pressed="true"]');if(on){callSave(on.dataset.call==='1');return}
+ const on=f.querySelector('[aria-pressed="true"]');if(on){callSave(on.dataset.call==='1');mailNote(pn);return}
  e.preventDefault();e.stopImmediatePropagation();f.classList.add('egc-miss');f.querySelector('.egc-need').hidden=false;f.scrollIntoView({block:'center',behavior:'smooth'})};
 addEventListener('click',callGate,true);
 /* «Потрібна видаткова накладна»: only when the buyer switch is on a private person (any option but «Організація»).
