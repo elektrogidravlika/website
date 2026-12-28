@@ -25,7 +25,7 @@ function read(){
   else if(s==='quantity'&&cur)cur.qty=parseInt(txt(e))||1;
   else if(s==='amount'&&cur)cur.sum=txt(e)});
  const total=txt(os.querySelector('[data-sub-item="total-price"]'));
- const cust=cd?[...cd.querySelectorAll('.js-order-customer-details-list li')].map(li=>{const n=txt(li.querySelector('[data-sub-item="name"]'));const all=txt(li);return [n,n?all.slice(n.length).replace(/^\s*:\s*/,''):all]}).filter(r=>r[1]):[];
+ const cust=cd?[...cd.querySelectorAll('.js-order-customer-details-list li')].map(li=>{const n=txt(li.querySelector('[data-sub-item="name"]'));const all=txt(li);return [n,n?all.slice(n.length).replace(/^\s*:\s*/,''):all]}).filter(r=>r[1]&&!/^(Дзвінок|Call|Appel)$/i.test(r[0])):[];
  const block=os.closest('.w-block-wrapper');
  return {no,items,total,cust,block};
 }
