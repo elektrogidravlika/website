@@ -399,9 +399,9 @@
   ],
   "grid": "gX uni",
   "ga": [
-   "ed par ohm v35 b200",
-   "t t usb hr ip",
-   "g190 g250 dim dim adc"
+   "ed ip par ohm usb",
+   "t t hr v35 g190",
+   "b200 g250 dim dim adc"
   ],
   "tiles": [
    {
