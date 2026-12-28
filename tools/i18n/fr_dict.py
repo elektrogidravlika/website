@@ -6,6 +6,9 @@ F = {
 'Shipping': 'Expédition',
 'Ship right away': 'Expédier sans attendre',
 'Contact me first': 'Contactez-moi d’abord',
+'I need a delivery note': 'J’ai besoin d’un bon de livraison',
+'Delivery note': 'Bon de livraison',
+'Needed': 'Nécessaire',
 'Choose one option to place your order': 'Choisissez une option pour passer la commande',
 # ---------- header / navigation ----------
 'Elektrogidravlika, home': 'Elektrogidravlika, accueil',
