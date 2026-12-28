@@ -285,15 +285,16 @@ let callPick=null;
    written into a real Weblium cart field labelled «Дзвінок» (hidden from the customer); Weblium then prints it in the
    letter and in the company mail. No such field = nothing happens. The text is Ukrainian, as the letter is.
    Also a note under the e-mail field. Both read the DOM only, so they are safe to run again and again. */
-const NOTE=/^\s*(Дзвінок|Call|Appel)\s*\*?\s*$/i;
-const isNote=f=>{const l=f.querySelector('.w-form__label,label');return !!l&&NOTE.test(l.textContent)};
+const NOTE=/^\s*(Дзвінок|Call|Appel)\s*\*?\s*$/i,NOTE_INV=/^\s*(Видаткова накладна|Invoice|Facture)\s*\*?\s*$/i;
+const noteKind=f=>{const l=f.querySelector('.w-form__label,label'),t=l?l.textContent:'';return NOTE.test(t)?'call':NOTE_INV.test(t)?'inv':''};
+const isNote=f=>!!noteKind(f);
 function mailNote(panel){
  panel.querySelectorAll('.w-form__field').forEach(f=>{
-  if(f.classList.contains('egc-call')||!isNote(f))return;
+  const kind=!f.classList.contains('egc-call')&&!f.classList.contains('egc-inv')&&noteKind(f);if(!kind)return;
   const inp=f.querySelector('input,textarea');if(!inp)return;
   if(!f.classList.contains('egc-hid')){f.classList.add('egc-hid');inp.tabIndex=-1}
   const on=panel.querySelector('.egc-call [aria-pressed="true"]');
-  const v=!on?'':on.dataset.call==='1'?"Менеджер зв'яжеться з вами":'Не телефонуємо, одразу готуємо замовлення';
+  const v=kind==='inv'?(panel.querySelector('.egc-inv:not([hidden]) [aria-pressed="true"]')?'Потрібна':''):!on?'':on.dataset.call==='1'?"Менеджер зв'яжеться з вами":'Не телефонуємо, одразу готуємо замовлення';
   if(inp.value===v)return;
   const proto=inp.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;
   Object.getOwnPropertyDescriptor(proto,'value').set.call(inp,v);
@@ -334,12 +335,12 @@ function invBox(panel){
   f=document.createElement('div');f.className=fld.className+' egc-inv';f.hidden=true;
   f.innerHTML='<div class="egc-seg" role="group"><button type="button" class="egc-sb"><i></i><span></span></button></div>';
   const b=f.querySelector('button');b.querySelector('span').textContent=TT('Потрібна видаткова накладна');b.setAttribute('aria-pressed',invPick);
-  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();invPick=!invPick;b.setAttribute('aria-pressed',invPick);invSave(invPick)});
+  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();invPick=!invPick;b.setAttribute('aria-pressed',invPick);invSave(invPick);mailNote(panel)});
   fld.after(f)}
  const on=sg&&sg.querySelector('[aria-pressed="true"]');const hide=!on||ORG.test(on.textContent);
- if(f.hidden!==hide)f.hidden=hide}
+ if(f.hidden!==hide){f.hidden=hide;mailNote(panel)}}
 /* what is on screen at the moment of ordering wins over anything saved earlier */
-addEventListener('click',e=>{const go=e.target&&e.target.closest&&e.target.closest('.egc-go');if(!go)return;const pn=go.closest('.egc');invSave(!!(pn&&pn.querySelector('.egc-inv:not([hidden]) [aria-pressed="true"]')))},true);
+addEventListener('click',e=>{const go=e.target&&e.target.closest&&e.target.closest('.egc-go');if(!go)return;const pn=go.closest('.egc');invSave(!!(pn&&pn.querySelector('.egc-inv:not([hidden]) [aria-pressed="true"]')));if(pn)mailNote(pn)},true);
 function segs(panel){
  panel.querySelectorAll('[data-element="select"]').forEach(f=>{
   const inp=f.querySelector('.js-product-option-input'),dd=f.querySelector('.js-product-option-dropdown'),box=f.querySelector('[data-sub-item="input-field"]');
