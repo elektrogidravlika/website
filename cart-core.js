@@ -47,16 +47,17 @@ html{scrollbar-gutter:stable!important}
 .egc .egc-nm{font-weight:500!important;font-size:16px!important;color:#fff!important}
 .egc label,.egc .egc-fl{color:#9E9E9A!important;font-size:14px!important;font-weight:400!important}
 .egc label *{color:inherit}
-.egc .egc-call button.egc-sb{display:flex;align-items:center;gap:10px;text-align:left;line-height:1.25;padding:8px 14px}
+.egc .egc-call button.egc-sb,.egc .egc-inv button.egc-sb{display:flex;align-items:center;gap:10px;text-align:left;line-height:1.25;padding:8px 14px}
 /* [hidden] must win over .egc * rules */
 .egc .egc-call .egc-need[hidden]{display:none!important}
 .egc .egc-call .egc-need{color:#FF4D5E!important}
 .egc .egc-call.egc-miss button.egc-sb{border-color:#F3001B!important}
 .egc .egc-call.egc-miss button.egc-sb i{border-color:#F3001B!important}
 @media(max-width:600px){.egc .egc-call .egc-seg{flex-direction:column}.egc .egc-call button.egc-sb{flex:none!important}}
-.egc .egc-call button.egc-sb i{flex:none;width:20px;height:20px;border-radius:6px;border:1px solid #4A4A4A!important;display:flex;align-items:center;justify-content:center;transition:background-color .2s,border-color .2s}
-.egc .egc-call button.egc-sb[aria-pressed=true] i{background-color:#F3001B!important;border-color:#F3001B!important}
-.egc .egc-call button.egc-sb[aria-pressed=true] i::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.egc .egc-inv[hidden]{display:none!important}
+.egc .egc-call button.egc-sb i,.egc .egc-inv button.egc-sb i{flex:none;width:20px;height:20px;border-radius:6px;border:1px solid #4A4A4A!important;display:flex;align-items:center;justify-content:center;transition:background-color .2s,border-color .2s}
+.egc .egc-call button.egc-sb[aria-pressed=true] i,.egc .egc-inv button.egc-sb[aria-pressed=true] i{background-color:#F3001B!important;border-color:#F3001B!important}
+.egc .egc-call button.egc-sb[aria-pressed=true] i::after,.egc .egc-inv button.egc-sb[aria-pressed=true] i::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 .egc .egc-req{color:#F3001B!important}
 .egc img{border-radius:12px!important;background:#1C1C1C!important}
 .egc input,.egc textarea,.egc select{background:#1A1A1A!important;color:#fff!important;border:1px solid #2A2A2A!important;border-radius:14px!important;min-height:52px;padding-left:16px!important;font-size:15px!important;outline:none!important;transition:border-color .2s}
@@ -223,7 +224,7 @@ function tag(){
  });
  panel.querySelectorAll('button,[role=button],input[type=submit],a').forEach(b=>{
   const t=(b.textContent||b.value||'').trim();
-  if(!b.closest('.egc-call')&&/оформ|замов|підтверд|відправ|надіслати|купити|order|checkout|confirm|send|submit|buy/i.test(t)&&!b.parentElement.closest('.egc-go')){T(b,'egc-go');let w=b.parentElement;for(let i=0;i<2&&w&&w!==panel;i++,w=w.parentElement)T(w,'egc-gw')}
+  if(!b.closest('.egc-call,.egc-inv')&&/оформ|замов|підтверд|відправ|надіслати|купити|order|checkout|confirm|send|submit|buy/i.test(t)&&!b.parentElement.closest('.egc-go')){T(b,'egc-go');let w=b.parentElement;for(let i=0;i<2&&w&&w!==panel;i++,w=w.parentElement)T(w,'egc-gw')}
  });
  callBox(panel);
  if(getComputedStyle(panel).position==='static')panel.style.position='relative';
@@ -245,6 +246,7 @@ function tag(){
   panel.querySelectorAll('.egc-t,.egc-l,.egc-prow,.egc-sum,input:not([type=number]),textarea,.egc-go').forEach(e=>{let el=e.matches('input,textarea')?e.parentElement:e;if(seen.has(el))return;seen.add(el);el.style.setProperty('--d',d++);T(el,'egc-in')})}
  {const sm=panel.querySelector('.egc-sum');if(sm&&!panel.querySelector('.egc-trust')){const t=document.createElement('div');t.className='egc-trust';t.innerHTML=EN?TT('<span>гарантія 36 місяців</span><span>доставка по Україні</span><span>менеджер підтвердить замовлення</span>'):'<span>гарантія 36 місяців</span><span>доставка по Україні</span><span>менеджер підтвердить замовлення</span>';const lb=[...panel.querySelectorAll('.egc-l')].find(e=>/залиш|оформ|контакт|contact|place (an|your) order|coordonn|pass(er|ez) (la|votre|une) commande/i.test(e.textContent));if(lb)lb.before(t);else{let a=sm;while(a.parentElement&&a.parentElement!==panel&&a.parentElement.children.length===1)a=a.parentElement;a.after(t)}}}
  segs(panel);
+ invBox(panel);
  const sum=panel.querySelector('.egc-sum');if(sum){const v=sum.textContent;if(sum.__v&&sum.__v!==v){sum.classList.remove('egc-pulse');void sum.offsetWidth;sum.classList.add('egc-pulse')}sum.__v=v}
  panel.querySelectorAll('input[type=number]').forEach(i=>{let p=i.parentElement;
   /* wrapper = smallest ancestor that also holds the arrows */
@@ -299,6 +301,24 @@ const callGate=e=>{const go=e.target&&e.target.closest&&e.target.closest('.egc-g
  const on=f.querySelector('[aria-pressed="true"]');if(on){callSave(on.dataset.call==='1');return}
  e.preventDefault();e.stopImmediatePropagation();f.classList.add('egc-miss');f.querySelector('.egc-need').hidden=false;f.scrollIntoView({block:'center',behavior:'smooth'})};
 addEventListener('click',callGate,true);
+/* «Потрібна видаткова накладна»: only when the buyer switch is on a private person (any option but «Організація»).
+   Same road as «Відправлення»: localStorage (egInv), then order.js adds it to the order. Optional, never ticked by itself. */
+const ORG=/організац|organi[sz]ation|company|entreprise|société/i;
+const invSave=on=>{try{localStorage.setItem('egInv',JSON.stringify({v:on?1:0,t:Date.now()}))}catch(e){}};
+let invPick=false;
+function invBox(panel){
+ const sg=[...panel.querySelectorAll('[data-element="select"] .egc-seg')].find(s=>[...s.children].some(b=>ORG.test(b.textContent)));
+ let f=panel.querySelector('.egc-inv');
+ if(!f){if(!sg)return;const fld=sg.closest('[data-element="select"]');
+  f=document.createElement('div');f.className=fld.className+' egc-inv';f.hidden=true;
+  f.innerHTML='<div class="egc-seg" role="group"><button type="button" class="egc-sb"><i></i><span></span></button></div>';
+  const b=f.querySelector('button');b.querySelector('span').textContent=TT('Потрібна видаткова накладна');b.setAttribute('aria-pressed',invPick);
+  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();invPick=!invPick;b.setAttribute('aria-pressed',invPick);invSave(invPick)});
+  fld.after(f)}
+ const on=sg&&sg.querySelector('[aria-pressed="true"]');const hide=!on||ORG.test(on.textContent);
+ if(f.hidden!==hide)f.hidden=hide}
+/* what is on screen at the moment of ordering wins over anything saved earlier */
+addEventListener('click',e=>{const go=e.target&&e.target.closest&&e.target.closest('.egc-go');if(!go)return;const pn=go.closest('.egc');invSave(!!(pn&&pn.querySelector('.egc-inv:not([hidden]) [aria-pressed="true"]')))},true);
 function segs(panel){
  panel.querySelectorAll('[data-element="select"]').forEach(f=>{
   const inp=f.querySelector('.js-product-option-input'),dd=f.querySelector('.js-product-option-dropdown'),box=f.querySelector('[data-sub-item="input-field"]');
@@ -347,11 +367,11 @@ const fset=(k,v)=>{try{const o=fget();if(v)o[k]=v;else delete o[k];sessionStorag
 if(/^(\/(en|fr))?\/shop\/order\//.test(location.pathname))try{sessionStorage.removeItem(FK)}catch(e){}
 const fkey=el=>{const f=el.closest('.w-form__field');const l=f&&f.querySelector('.w-form__label');return l?(l.textContent||'').replace(/\*/g,'').replace(/\s+/g,' ').trim():''};
 document.addEventListener('input',e=>{const el=e.target;if(!el.matches||!el.matches('.egc form input,.egc form textarea')||el.matches('.js-product-option-input,[type=checkbox],[type=radio]'))return;const k=fkey(el);if(k)fset(k,el.value)},true);
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.egc-sb');if(b&&e.isTrusted&&!b.closest('.egc-call')){const sg=b.closest('.egc-seg');fset('sel:'+(sg?fkey(sg):''),b.textContent)}},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.egc-sb');if(b&&e.isTrusted&&!b.closest('.egc-call,.egc-inv')){const sg=b.closest('.egc-seg');fset('sel:'+(sg?fkey(sg):''),b.textContent)}},true);
 function forms(){const sv=fget();if(!Object.keys(sv).length)return;
  const setv=(el,v)=>{const proto=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};
  document.querySelectorAll('.egc form input,.egc form textarea').forEach(el=>{if(el.__egr||el.matches('.js-product-option-input,[type=checkbox],[type=radio],[type=hidden]'))return;const k=fkey(el);if(!k)return;el.__egr=1;if(sv[k]&&!el.value&&document.activeElement!==el)setv(el,sv[k])});
- document.querySelectorAll('.egc .egc-seg').forEach(sg=>{if(sg.__egr||sg.closest('.egc-call'))return;sg.__egr=1;const v=sv['sel:'+fkey(sg)];if(!v)return;const b=[...sg.querySelectorAll('.egc-sb')].find(x=>x.textContent===v);if(b&&b.getAttribute('aria-pressed')!=='true')b.click()})}
+ document.querySelectorAll('.egc .egc-seg').forEach(sg=>{if(sg.__egr||sg.closest('.egc-call,.egc-inv'))return;sg.__egr=1;const v=sv['sel:'+fkey(sg)];if(!v)return;const b=[...sg.querySelectorAll('.egc-sb')].find(x=>x.textContent===v);if(b&&b.getAttribute('aria-pressed')!=='true')b.click()})}
 /* phone: Ukrainian format, fixed «+38 0» start, shaped as +38 0XX XXX XX XX */
 const isPhone=el=>/^(телефон|phone|t[ée]l[ée]phone)/i.test(fkey(el));
 let phBusy=false;

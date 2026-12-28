@@ -128,9 +128,12 @@ function notify(d){try{const k='egOrdSent:'+d.no;if(isOld(d.no)||localStorage.ge
  /* «Зв'яжіться зі мною» from the cart form; no field at all if the form had no checkbox (old cached page, another device) */
  if(typeof d.call==='boolean')o.call=d.call;
  fetch(NOTIFY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),keepalive:true})
-  .then(r=>{if(r.ok){localStorage.setItem(k,'1');localStorage.removeItem('egCall')}}).catch(()=>{})}catch(e){}}
+  .then(r=>{if(r.ok){localStorage.setItem(k,'1');localStorage.removeItem('egCall');localStorage.removeItem('egInv')}}).catch(()=>{})}catch(e){}}
+/* «Потрібна видаткова накладна» from the cart (private buyers only). Kept per order number, like the call choice. */
+function invOf(no){try{const k='egOrdInv:'+no,s=localStorage.getItem(k);if(s)return s==='1';
+ const c=JSON.parse(localStorage.getItem('egInv'));if(c&&Date.now()-c.t<36e5){localStorage.setItem(k,c.v?'1':'0');return !!c.v}}catch(e){}return false}
 let done=false;
-const tryIt=()=>{if(done)return;const d=read();if(!d||!d.block)return;done=true;mo.disconnect();d.call=callOf(d.no);notify(d);draw(d);requestAnimationFrame(()=>requestAnimationFrame(()=>window.egOrdUncover&&window.egOrdUncover()))};
+const tryIt=()=>{if(done)return;const d=read();if(!d||!d.block)return;done=true;mo.disconnect();d.call=callOf(d.no);if(invOf(d.no))d.cust.push(['Видаткова накладна','Потрібна']);notify(d);draw(d);requestAnimationFrame(()=>requestAnimationFrame(()=>window.egOrdUncover&&window.egOrdUncover()))};
 const mo=new MutationObserver(tryIt);mo.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 tryIt();
 })();
