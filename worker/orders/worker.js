@@ -42,10 +42,12 @@ export function format(o, link) {
 
   // поля клієнта розкладаємо за підписом (сторінка може бути uk/en/fr); невідомі лишаються з підписом
   const who = [], rest = [], notes = [];
+  let invoice = '';
   for (const [n, v] of (o.cust || []).slice(0, 12)) {
     const label = cut(n, 40), val = cut(v, 300).trim();
     if (!val) continue;
-    if (/тел|phone|tél/i.test(label)) who.push('📞 ' + esc(phone(val)));
+    if (label === 'Видаткова накладна') invoice = '🧾 <b>Потрібна видаткова накладна</b>';
+    else if (/тел|phone|tél/i.test(label)) who.push('📞 ' + esc(phone(val)));
     else if (/mail|пошта$|почта$/i.test(label) && val.includes('@')) who.push('✉️ ' + esc(val));
     else if (/ім.?я|имя|піб|фио|name|^nom|прізвище|фамил/i.test(label)) who.unshift('👤 <b>' + esc(val) + '</b>');
     else if (/комент|коммент|comment|примітк/i.test(label)) notes.push('💬 ' + esc(val));
@@ -56,9 +58,12 @@ export function format(o, link) {
   // true/false з галочки на сайті; якщо поля нема, рядок не пишемо
   const call = o.call === true ? "❗️ <b>ПОТРІБНО ЗВ'ЯЗАТИСЯ</b>" : o.call === false ? '✅ <b>Можна відправляти</b>' : '';
 
+  // накладна стоїть одразу під рядком про відправку
+  const marks = [call, invoice].filter(Boolean).join('\n');
+
   return [
     `🛒 <b>Замовлення № ${esc(cut(o.no, 60).replace(/^#\s*/, ''))}</b>\n💰 <b>${esc(cut(o.total, 40))}</b>`,
-    call,
+    marks,
     block(items ? [items] : []),
     block(who),
     block(rest),
