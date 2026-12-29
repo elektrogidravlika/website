@@ -132,6 +132,7 @@ function trkCat(c,instant){
 }
 function syncTrk(){
  const max=trk.scrollWidth-trk.clientWidth,k=max?trk.scrollLeft/max:0,vis=trk.clientWidth/trk.scrollWidth;
+ trk.style.setProperty('--gx',Math.max(0,trk.offsetWidth-$('#meter').parentNode.offsetWidth)+'px');trk.classList.toggle('more',max-trk.scrollLeft>2);
  const m=$('#meter');m.style.width=(vis*100)+'%';m.style.transform=`translateX(${k*(1/vis-1)*100}%)`;
 }
 /* keep the track height constant across category filters (cards differ in height: no layout jump) */
@@ -195,8 +196,8 @@ function siteHeader(){ /* height of a fixed/sticky site header covering the top 
 function stickyBroken(){let el=host.parentElement;while(el&&el!==document.body&&el!==document.documentElement){const cs=getComputedStyle(el);if(/(hidden|auto|scroll)/.test(cs.overflowY+cs.overflowX))return true;el=el.parentElement}return false}
 /* phones: the address bar hiding/showing changes innerHeight on scroll; freeze --uh/--vh until the width changes, or photos rescale (jump) */let vhW=-1,vhH=0;function layout(){
  flow=reduce||mqFlow.matches||stickyBroken();host.classList.toggle('flow',flow);
- const K=flow?1:egK();host.style.zoom=K===1?'':K;host.style.setProperty('--uw',innerWidth/K/100+'px');if(!flow||innerWidth!==vhW){vhW=innerWidth;vhH=innerHeight}host.style.setProperty('--uh',vhH/K/100+'px');
- hh=flow?0:siteHeader();host.style.setProperty('--hh',hh/K+'px');host.style.setProperty('--vh',vhH/K+'px');
+ const K=flow?1:egK();host.style.zoom=K===1?'':K;host.style.setProperty('--uw',innerWidth/K/100+'px');if(!flow||innerWidth!==vhW){vhW=innerWidth;vhH=innerHeight}const peek=flow?0:44;host.style.setProperty('--uh',(vhH/K-peek)/100+'px');
+ hh=flow?0:siteHeader();host.style.setProperty('--hh',hh/K+'px');host.style.setProperty('--vh',(vhH/K-peek)+'px');host.style.setProperty('--peek',peek+'px');
  base=host.getBoundingClientRect().top+scrollY;
  let y=base-hh;tops=secs.map(s=>{const t=y;y+=s.getBoundingClientRect().height;return t});
  paint();syncTrk();if(typeof lockTrk=='function')lockTrk();
@@ -226,7 +227,7 @@ function paint(){
   if(secs[a].id=='build')showTab(tIdx);
   if(secs[a].id=='scheme'&&!sIdx)setTimeout(()=>showStep(1),800);
  }
- $('#dots').classList.toggle('off',flow||y<tops[0]-vh*.5||y>tops[tops.length-1]+vh*.5);
+ $('#dots').classList.toggle('off',flow||secs[a].id=='line'||y<tops[0]-vh*.5||y>tops[tops.length-1]+vh*.5);
 }
 $('#dots').innerHTML=secs.map((s,i)=>`<button data-i="${i}" aria-label="${s.dataset.name}"><span>${s.dataset.name}</span><i></i></button>`).join('');
 $('#dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
@@ -293,6 +294,35 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
  else{const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){io.unobserve(en.target);ld(en.target)}}),{rootMargin:'60% 0px'});all().forEach(e=>io.observe(e));
   /* desktop snaps between screens: after the page settles, fetch the rest (in view or not) so a quick wheel never meets an empty photo; phones fetch on demand only */
   if(!matchMedia('(max-width:900px)').matches)addEventListener('load',()=>setTimeout(()=>all().forEach(e=>{io.unobserve(e);ld(e)}),4000))}}
+/*HINT{*/
+/* scroll hints (2026-12-29): desktop catalog bleeds to the screen edge so the next card peeks in; the next screen's top edge shows at the bottom */
+{const st=document.createElement('style');st.textContent=`
+@media(min-width:901px){
+#line .trk{margin-right:calc(50% - 50*var(--uw,1vw))}
+#line .trk::after{content:'';flex:0 0 max(0px,calc(100*var(--uw,1vw) - 100cqw - 14px))}
+#line .trk .card{width:min(calc((200cqw - 100*var(--uw,1vw) - 42px)/4),calc((100cqw - 146px)/4))}
+#line .trk.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - var(--gx,0px)),rgba(0,0,0,.12));mask-image:linear-gradient(90deg,#000 calc(100% - var(--gx,0px)),rgba(0,0,0,.12))}
+}
+@media(min-width:901px) and (max-width:1180px){#line .trk .card{width:min(calc((200cqw - 100*var(--uw,1vw) - 28px)/3),calc((100cqw - 132px)/3))}}
+:host(:not(.flow)) main>section:last-child{height:calc(var(--vh) + var(--peek,0px) - var(--hh,0px))}
+:host(:not(.flow)) main>section+section{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 -10px 24px rgba(0,0,0,.35)}
+@media(min-width:901px) and (max-height:780px){
+:host(:not(.flow)) #line>.sc{padding-top:80px;padding-bottom:8px}
+:host(:not(.flow)) #line .top{margin-bottom:8px}
+:host(:not(.flow)) #line h2{font-size:52px}
+:host(:not(.flow)) #line .cats{margin-bottom:10px}
+:host(:not(.flow)) #line .card .ph{height:clamp(112px,calc(100*var(--uh,1vh) - 520px),200px)}
+:host(:not(.flow)) #line .card .ph img{object-fit:contain}
+:host(:not(.flow)) #line .card .bd{padding:10px 16px 12px;gap:4px}
+:host(:not(.flow)) #line .card .more{height:32px;margin-top:6px}
+:host(:not(.flow)) #line .meter{margin-top:8px}
+:host(:not(.flow)) #scheme>.sc{padding-top:80px;padding-bottom:8px}
+:host(:not(.flow)) #scheme .sd .sdp{aspect-ratio:4/3}
+:host(:not(.flow)) #scheme .srr{margin-top:10px}
+:host(:not(.flow)) #scheme .fpv{margin-top:8px;padding:8px 18px}
+}
+`;root.appendChild(st)}
+/*}HINT*/
 /*FIT{*/
 /* phones (<=900px): every section fits one screen; the scheme is 5 tabs (4 stages + FPV) instead of a long stepper (2026-12-19) */
 {const st=document.createElement('style');st.textContent=`@media(max-width:900px){

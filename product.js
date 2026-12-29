@@ -805,6 +805,11 @@ root.addEventListener('click',async e=>{const b=e.target.closest('[data-buy]');i
 function done(what){$$('[data-buy]').forEach(x=>{const t=x.firstChild;if(x._t)clearTimeout(x._t);else x._l=t.textContent;x.classList.add('ok');t.textContent='У кошику ✓ ';x._t=setTimeout(()=>{x.classList.remove('ok');t.textContent=x._l;x._t=0},2200)});toast(what+' '+tt('— додано в кошик'))}
 /* one piece of text in the page language (the toast is built from pieces, the dictionary has them separately) */
 function tt(k){return window.EG_T?EG_T(k):k}
+/*HINT{*/
+{const st=document.createElement('style');st.textContent=`/* scroll hint (2026-12-29): the next block's top edge shows under the first screen */
+@media(min-width:901px){#hero{min-height:calc(100vh - 44px)!important;min-height:calc(100svh - 44px)!important}#hero+section{border-radius:32px 32px 0 0;background:#131313;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}}
+@media(min-width:901px) and (max-height:760px){#hero .wrap{padding-top:calc(var(--hh) + 6px);padding-bottom:12px}#hero .lead{margin-top:10px}#hero h1{font-size:min(17vh,calc(min(620px,44vw)*2.05/var(--n)))}#hero h1.fit{font-size:17vh}.scroll{display:none}}`;root.appendChild(st)}
+/*}HINT*/
 /*FIT{*/
 /* phones (<=900px): each section fits one screen: shorter photo so price + «Купити» are on the first screen, compact specs, kit and warranty as a swipe pair (2026-12-19) */
 {const st=document.createElement('style');st.textContent=`@media(max-width:900px){
