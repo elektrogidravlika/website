@@ -307,8 +307,10 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
 @media(min-width:901px) and (max-width:1180px){#line .trk .card{width:min(calc((200cqw - 100*var(--uw,1vw) - 28px)/3),calc((100cqw - 132px)/3))}}
 :host(:not(.flow)) main>section:last-child{height:calc(var(--vh) + var(--peek,0px) - var(--hh,0px))}
 :host(:not(.flow)) main>section+section{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 -10px 24px rgba(0,0,0,.35)}
-/* light screen: its colour continues under the rounded corners of the next one */
-:host(:not(.flow)) main>section.lt{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 -10px 24px rgba(0,0,0,.35),0 40px 0 var(--fog)}
+/* each screen's colour continues under the rounded corners of the next one; listed first so it covers the screen's own dark shadow */
+:host(:not(.flow)) main>section.lt{box-shadow:0 40px 0 var(--fog),inset 0 1px 0 rgba(255,255,255,.22),0 -10px 24px rgba(0,0,0,.35)}
+:host(:not(.flow)) main>section.dk{box-shadow:0 40px 0 var(--k),inset 0 1px 0 rgba(255,255,255,.22),0 -10px 24px rgba(0,0,0,.35)}
+:host(:not(.flow)) main>section:first-child.dk{box-shadow:0 40px 0 #050607}
 @media(min-width:901px) and (max-height:780px){
 :host(:not(.flow)) #line>.sc{padding-top:80px;padding-bottom:8px}
 :host(:not(.flow)) #line .top{margin-bottom:8px}
