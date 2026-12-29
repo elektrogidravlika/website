@@ -808,7 +808,17 @@ function tt(k){return window.EG_T?EG_T(k):k}
 /*HINT{*/
 {const st=document.createElement('style');st.textContent=`/* scroll hint (2026-12-29): the next block's top edge shows under the first screen */
 @media(min-width:901px){#hero{min-height:calc(100vh - 44px)!important;min-height:calc(100svh - 44px)!important}#hero+section{border-radius:32px 32px 0 0;background:#131313;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}}
-@media(min-width:901px) and (max-height:760px){#hero .wrap{padding-top:calc(var(--hh) + 6px);padding-bottom:12px}#hero .lead{margin-top:10px}#hero h1{font-size:min(17vh,calc(min(620px,44vw)*2.05/var(--n)))}#hero h1.fit{font-size:17vh}.scroll{display:none}}`;root.appendChild(st)}
+@media(min-width:901px) and (max-height:760px){#hero .wrap{padding-top:calc(var(--hh) + 6px);padding-bottom:12px}#hero .lead{margin-top:10px}#hero h1{font-size:min(17vh,calc(min(620px,44vw)*2.05/var(--n)))}#hero h1.fit{font-size:17vh}.scroll{display:none}}.egdn{position:fixed;left:50%;bottom:5px;width:56px;height:34px;margin:0 0 0 -28px;padding:0;border:0;background:none;cursor:pointer;z-index:60;transition:opacity .4s}
+.egdn svg{display:block;margin:auto;width:30px;height:24px;fill:none;stroke:#F3001B;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:egdn 2.2s ease-in-out infinite}
+.egdn path+path{opacity:.45}
+.egdn.off{opacity:0;pointer-events:none}
+@keyframes egdn{0%,100%{transform:translateY(-3px);opacity:.55}50%{transform:translateY(4px);opacity:1}}
+@media(max-width:900px){.egdn{display:none}}
+@media(prefers-reduced-motion:reduce){.egdn svg{animation:none}}
+`;root.appendChild(st);
+const dn=document.createElement('button');dn.type='button';dn.className='egdn off';dn.setAttribute('aria-label','Далі');dn.innerHTML='<svg viewBox="0 0 30 24"><path d="M5 4l10 8 10-8"/><path d="M5 13l10 8 10-8"/></svg>';root.appendChild(dn);
+const hero=root.querySelector('#hero'),upd=()=>dn.classList.toggle('off',!hero||scrollY>80||hero.getBoundingClientRect().bottom>innerHeight-20);
+dn.addEventListener('click',()=>scrollBy({top:hero.getBoundingClientRect().bottom-(innerHeight*.2),behavior:'smooth'}));addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();setTimeout(upd,1500)}
 /*}HINT*/
 /*FIT{*/
 /* phones (<=900px): each section fits one screen: shorter photo so price + «Купити» are on the first screen, compact specs, kit and warranty as a swipe pair (2026-12-19) */

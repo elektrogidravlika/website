@@ -227,6 +227,7 @@ function paint(){
   if(secs[a].id=='build')showTab(tIdx);
   if(secs[a].id=='scheme'&&!sIdx)setTimeout(()=>showStep(1),800);
  }
+ const eb=root.querySelector('.egdn');if(eb)eb.classList.toggle('off',flow||a==secs.length-1||y<tops[0]-vh*.5);
  $('#dots').classList.toggle('off',flow||secs[a].id=='line'||y<tops[0]-vh*.5||y>tops[tops.length-1]+vh*.5);
 }
 $('#dots').innerHTML=secs.map((s,i)=>`<button data-i="${i}" aria-label="${s.dataset.name}"><span>${s.dataset.name}</span><i></i></button>`).join('');
@@ -321,7 +322,17 @@ requestAnimationFrame(()=>secs[0].classList.add('in'));
 :host(:not(.flow)) #scheme .srr{margin-top:10px}
 :host(:not(.flow)) #scheme .fpv{margin-top:8px;padding:8px 18px}
 }
-`;root.appendChild(st)}
+.egdn{position:fixed;left:50%;bottom:5px;width:56px;height:34px;margin:0 0 0 -28px;padding:0;border:0;background:none;cursor:pointer;z-index:60;transition:opacity .4s}
+.egdn svg{display:block;margin:auto;width:30px;height:24px;fill:none;stroke:#F3001B;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:egdn 2.2s ease-in-out infinite}
+.egdn path+path{opacity:.45}
+.egdn.off{opacity:0;pointer-events:none}
+@keyframes egdn{0%,100%{transform:translateY(-3px);opacity:.55}50%{transform:translateY(4px);opacity:1}}
+@media(max-width:900px){.egdn{display:none}}
+@media(prefers-reduced-motion:reduce){.egdn svg{animation:none}}
+:host(.flow) .egdn{display:none}
+`;root.appendChild(st);
+const dn=document.createElement('button');dn.type='button';dn.className='egdn off';dn.setAttribute('aria-label','Далі');dn.innerHTML='<svg viewBox="0 0 30 24"><path d="M5 4l10 8 10-8"/><path d="M5 13l10 8 10-8"/></svg>';root.appendChild(dn);
+dn.addEventListener('click',()=>go(active+1));paint()}
 /*}HINT*/
 /*FIT{*/
 /* phones (<=900px): every section fits one screen; the scheme is 5 tabs (4 stages + FPV) instead of a long stepper (2026-12-19) */
