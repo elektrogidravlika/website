@@ -808,13 +808,16 @@ function tt(k){return window.EG_T?EG_T(k):k}
 /*HINT{*/
 {const st=document.createElement('style');st.textContent=`/* scroll hint (2026-12-29): the next block's top edge shows under the first screen */
 @media(min-width:901px){#hero{min-height:calc(100vh - 44px)!important;min-height:calc(100svh - 44px)!important}#hero+section{border-radius:32px 32px 0 0;background:#131313;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}}
-@media(min-width:901px) and (max-height:760px){#hero .wrap{padding-top:calc(var(--hh) + 6px);padding-bottom:12px}#hero .lead{margin-top:10px}#hero h1{font-size:min(17vh,calc(min(620px,44vw)*2.05/var(--n)))}#hero h1.fit{font-size:17vh}.scroll{display:none}}.egdn{position:fixed;left:50%;bottom:5px;width:56px;height:34px;margin:0 0 0 -28px;padding:0;border:0;background:none;cursor:pointer;z-index:60;transition:opacity .4s}
-.egdn svg{display:block;margin:auto;width:30px;height:24px;fill:none;stroke:#F3001B;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:egdn 2.2s ease-in-out infinite}
-.egdn path+path{opacity:.45}
+@media(min-width:901px) and (max-height:760px){#hero .wrap{padding-top:calc(var(--hh) + 6px);padding-bottom:12px}#hero .lead{margin-top:10px}#hero h1{font-size:min(17vh,calc(min(620px,44vw)*2.05/var(--n)))}#hero h1.fit{font-size:17vh}.scroll{display:none}}.egdn{position:fixed;left:50%;bottom:6px;width:76px;height:36px;margin:0 0 0 -38px;padding:0;border:0;border-radius:18px;background:#F3001B;cursor:pointer;z-index:60;transition:opacity .4s,background .2s;animation:egdn 2.2s ease-in-out infinite}
+.egdn:hover{background:#C80016}
+.egdn::after{content:'';position:absolute;inset:0;border-radius:inherit;border:2px solid #F3001B;pointer-events:none;animation:egdnr 2.2s ease-out infinite}
+.egdn svg{display:block;margin:auto;width:30px;height:24px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.egdn path+path{opacity:.65}
 .egdn.off{opacity:0;pointer-events:none}
-@keyframes egdn{0%,100%{transform:translateY(-3px);opacity:.55}50%{transform:translateY(4px);opacity:1}}
+@keyframes egdn{0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}
+@keyframes egdnr{0%{transform:scale(1);opacity:.8}70%,100%{transform:scale(1.35,1.6);opacity:0}}
 @media(max-width:900px){.egdn{display:none}}
-@media(prefers-reduced-motion:reduce){.egdn svg{animation:none}}
+@media(prefers-reduced-motion:reduce){.egdn,.egdn::after{animation:none}.egdn::after{display:none}}
 `;root.appendChild(st);
 const dn=document.createElement('button');dn.type='button';dn.className='egdn off';dn.setAttribute('aria-label','Далі');dn.innerHTML='<svg viewBox="0 0 30 24"><path d="M5 4l10 8 10-8"/><path d="M5 13l10 8 10-8"/></svg>';root.appendChild(dn);
 const hero=root.querySelector('#hero'),upd=()=>dn.classList.toggle('off',!hero||scrollY>80||hero.getBoundingClientRect().bottom>innerHeight-20);
